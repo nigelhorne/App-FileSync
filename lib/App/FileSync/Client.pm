@@ -1156,7 +1156,7 @@ sub _delta_bytes :Private {
 
 	my ($offset, $length) = @{$op}{qw(off len)};
 	$self->_throw('client.bad_copy', { path => $path })
-		unless defined $offset && $offset =~ /\A\d+\z/ && defined $length && $length =~ /\A\d+\z/
+		unless defined $offset && $offset =~ /\A\d+\z/a && defined $length && $length =~ /\A\d+\z/a
 			&& $offset + $length <= $local_size;
 
 	return '' unless $length;

@@ -193,7 +193,7 @@ sub new {
 		push @command, '-i', $identity;
 	}
 	if (defined(my $port = _given($args->{port}))) {
-		_check('port', $port, $port =~ /\A\d{1,5}\z/ && $port > 0 && $port <= $MAX_PORT);
+		_check('port', $port, $port =~ /\A\d{1,5}\z/a && $port > 0 && $port <= $MAX_PORT);
 		push @command, '-p', $port;
 	}
 	for my $extra (@{ $args->{extra_args} || [] }) {

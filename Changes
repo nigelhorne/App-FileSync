@@ -4,8 +4,29 @@ Revision history for App-FileSync
 	[ Testing ]
 	- Added white-box testing
 	- Added black-box unit tests of every public routine (t/unit.t)
+	- Added destructive, boundary and security tests (t/edge_cases.t)
 
 	[ Bug Fixes ]
+	- An ignore pattern with many stars, such as "*a*a*a*a*a*a*a*a*c",
+	  could take minutes to test against one path, stalling every client the
+	  repo config reached.  Matching is now linear, with the same results.
+	- An error text holding a long run of tabs (which a server can send)
+	  took minutes to clean up for display.
+	- A max_delete_percent of NaN switched the mass-deletion guard off;
+	  numeric arguments of NaN are now refused.
+	- Dates, epochs, ports and lengths written in other scripts' digits
+	  (such as Arabic-Indic) were accepted and read as 0; only 0-9 count
+	  now.  An epoch of more than 15 digits, which cannot be held exactly,
+	  is refused instead of becoming Inf.
+	- A conflict copy of a long UTF-8 name could be cut part-way through a
+	  character, giving a name macOS refuses.
+	- Reading a directory as a file (a configuration path that is a
+	  directory, say) gave an internal Perl message; it is now "Cannot
+	  read PATH: Is a directory".
+	- Calling a public routine with an odd number of arguments gave an
+	  internal "Usage: Params::Get->..." message.
+	- The internal open_file helper ran its path as a shell command when
+	  given a pipe mode; no caller did that, and it now refuses.
 	- Opening a file with an invalid mode could report whatever earlier
 	  error was left over ("No such file or directory" on Perl 5.42)
 	  instead of the real reason.

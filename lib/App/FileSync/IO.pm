@@ -18,13 +18,12 @@ use File::Copy ();
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp ();
-use Scalar::Util ();
 use Readonly;
 use Sub::Private { mode => 'enforce' };
 use Time::HiRes ();
 
 use App::FileSync::Constants qw($MODE_MASK $TEMP_PREFIX $STAT_MODE $STAT_MTIME $SHA_BITS);
-use App::FileSync::I18N qw(throw os_error strip_location);
+use App::FileSync::I18N qw(throw message os_error strip_location);
 
 use version; our $VERSION = version->declare('0.003.0');
 
@@ -43,6 +42,10 @@ Readonly my %OPEN_KEY => (
 	'>'  => 'io.write',
 	'>>' => 'io.append',
 );
+
+# A mode open_file accepts: one of those, optionally followed by I/O layers
+# such as ":raw".  Pipes ("-|", "|-") and read-write ("+<") are refused.
+Readonly my $MODE => qr/\A(>>|<|>)((?::[A-Za-z0-9_]+(?:\([A-Za-z0-9_-]*\))?)*)\z/;
 
 # The permission bits a new file would get from open() under the current
 # umask.  File::Temp creates 0600 files, which would otherwise leak into the
@@ -76,7 +79,10 @@ names the path and carries the operating system's reason.
 
 Purpose: open a file in binary mode.
 
-Args: C<$path>, C<$mode> (C<< < >>, C<< > >> or C<<< >> >>>).
+Args: C<$path>, C<$mode> (C<< < >>, C<< > >> or C<<< >> >>>, optionally followed by
+I/O layers such as C<:raw>).  Any other mode, such as a pipe (C<-|>) or
+read-write (C<< +< >>), is refused rather than passed to C<open>, so a path can
+never be run as a command.
 
 Returns: the filehandle.
 
@@ -99,7 +105,7 @@ Usage:
 
 	[
 		{ name => 'path', type => 'string', min => 1 },
-		{ name => 'mode', type => 'string', memberof => [ '<', '>', '>>' ] },
+		{ name => 'mode', type => 'string', matches => qr/\A(?:>>|<|>)(?::\w+(?:\([\w-]*\))?)*\z/ },
 	]
 
 =head4 OUTPUT
@@ -112,11 +118,13 @@ Usage:
 	io.read    the file cannot be opened        check it exists and is readable
 	io.write   the file cannot be created       check the directory is writable
 	io.append  the file cannot be appended to   check permissions and free space
+	io.read    the mode is not one of the above (the reason is io.bad_mode)
 
 =head3 FORMAL SPECIFICATION
 
 	open_file : PATH × MODE ↛ HANDLE
-	pre  mode ∈ {<, >, >>} ∧ (mode = < ⇒ path ∈ dom FS)
+	pre  base(mode) ∈ {<, >, >>} ∧ (base(mode) = < ⇒ path ∈ dom FS)
+	base(mode) ∉ {<, >, >>} ⇒ raises io.read (io.bad_mode)
 	post mode = > ⇒ FS'(path) = ⟨⟩
 
 =cut
@@ -125,14 +133,15 @@ sub open_file {
 	my ($path, $mode) = @_;
 	local $@;	# its evals must not clear the caller's $@
 
+	# Only the documented modes: a pipe mode such as "-|" would run $path as
+	# a shell command, and "+<" would open the file for writing.
+	my ($base) = defined $mode ? $mode =~ $MODE : ();
+	throw('io.read', { path => $path, error => message('io.bad_mode', { mode => $mode // '' }) })
+		unless defined $base;
+
 	my $fh;
 	unless (eval { open $fh, $mode, $path; 1 }) {
-		# An invalid mode dies with a plain string and no errno; its text says
-		# why.  $! then still holds some earlier, unrelated error, so it is
-		# only read for a real autodie failure.
-		my $error = Scalar::Util::blessed($@) ? os_error($@) : q{};
-		$error = strip_location($@) unless length $error;
-		throw($OPEN_KEY{$mode} || 'io.read', { path => $path, error => $error });
+		throw($OPEN_KEY{$base}, { path => $path, error => os_error($@) });
 	}
 	binmode $fh;
 
@@ -171,6 +180,7 @@ Usage:
 
 	Key       Meaning                     Resolution
 	io.read   the file cannot be opened   check it exists and is readable
+	io.read   the path is a directory     pass a file
 
 =head3 FORMAL SPECIFICATION
 
@@ -182,10 +192,13 @@ Usage:
 
 sub read_text {
 	my ($path) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $fh = open_file($path, '<');
 	my $text = do { local $/; <$fh> };
-	close $fh;
+	# A directory opens for reading on Unix; the failure only shows when the
+	# read is checked, which autodie does at close.
+	eval { close $fh; 1 } or throw('io.read', { path => $path, error => os_error($@) });
 
 	return defined $text ? $text : '';
 }

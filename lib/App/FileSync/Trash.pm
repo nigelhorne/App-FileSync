@@ -33,9 +33,9 @@ use version; our $VERSION = version->declare('0.003.0');
 # The three levels of a day bucket, as strftime writes them and as the
 # patterns recognise them.
 Readonly::Scalar my $BUCKET_FORMAT => '%Y/%m/%d';
-Readonly my $YEAR  => qr/\A\d{4}\z/;
-Readonly my $MONTH => qr/\A\d{2}\z/;
-Readonly my $DAY   => qr/\A\d{2}\z/;
+Readonly my $YEAR  => qr/\A\d{4}\z/a;
+Readonly my $MONTH => qr/\A\d{2}\z/a;
+Readonly my $DAY   => qr/\A\d{2}\z/a;
 
 # Windows has no POSIX permission bits worth restoring on a directory.
 Readonly::Scalar my $HAS_MODES => $^O ne 'MSWin32';
@@ -291,7 +291,7 @@ sub versions {
 
 	my @parts = split m{/}, $args->{rel};
 	my $name = pop @parts;
-	my $stored = qr/\A\Q$name\E(?:\.(\d+))?\z/;
+	my $stored = qr/\A\Q$name\E(?:\.(\d+))?\z/a;
 
 	# Collect [ path, date, suffix ] so the order is numeric: a plain string
 	# sort would put "a.txt.10" before "a.txt.9".
@@ -398,7 +398,7 @@ Usage:
 
 =head4 OUTPUT
 
-	{ type => 'string', optional => 1, matches => qr/\A\d{4}-\d{2}-\d{2}\z/ }
+	{ type => 'string', optional => 1, matches => qr/\A\d{4}-\d{2}-\d{2}\z/a }
 
 =head3 MESSAGES
 
@@ -413,7 +413,7 @@ None.
 sub date_of {
 	my ($path) = @_;
 
-	my @date = defined $path ? $path =~ m{[/\\](\d{4})[/\\](\d{2})[/\\](\d{2})[/\\]} : ();
+	my @date = defined $path ? $path =~ m{[/\\](\d{4})[/\\](\d{2})[/\\](\d{2})[/\\]}a : ();
 	return @date ? join('-', @date) : undef;
 }
 

@@ -26,6 +26,7 @@ use App::FileSync::Client;
 use App::FileSync::Config;
 use App::FileSync::Delta;
 use App::FileSync::I18N qw(strip_location);
+use App::FileSync::IO;
 use App::FileSync::Ignore;
 use App::FileSync::Merge;
 use App::FileSync::Process;
@@ -33,6 +34,7 @@ use App::FileSync::Protocol;
 use App::FileSync::Scan;
 use App::FileSync::Server;
 use App::FileSync::Settings;
+use App::FileSync::Snapshot;
 use App::FileSync::Store;
 use App::FileSync::Transport::Local;
 use App::FileSync::Transport::SSH;
@@ -1515,6 +1517,71 @@ subtest 'JSON: a wide character is escaped, not printed as UTF-8' => sub {
 	is_deeply(\@warnings, [], 'no warning');
 	is(App::FileSync::json_decode($text)->{p}, "caf\xe9", 'the Latin-1 byte survives');
 	is(App::FileSync::json_encode({ p => "caf\xe9" }), qq({"p":"caf\xe9"}), 'text without wide characters is unchanged');
+};
+
+subtest 'IO: open_file refuses a pipe mode instead of running a command' => sub {
+	# Old: any mode went to open(), so open_file("touch $file", '-|') ran
+	# the "path" through the shell and created $file.
+	my $dir = tempdir(CLEANUP => 1);
+	my $marker = File::Spec->catfile($dir, 'ran');
+	throws_ok { App::FileSync::IO::open_file("echo > $marker", '-|') } qr/Unknown open\(\) mode '-\|'/, 'refused';
+	ok(!-e $marker, 'nothing ran');
+	ok(App::FileSync::IO::open_file($0, '<:raw'), 'a mode with a layer still works');
+};
+
+subtest 'IO: read_text of a directory is io.read' => sub {
+	# Old: a directory opens for reading on Unix, and read_text died with
+	# autodie's "Can't close(GLOB(0x...)) filehandle", which is uncatalogued.
+	plan skip_all => 'Windows cannot open a directory as a file' if $^O eq 'MSWin32';
+	my $dir = tempdir(CLEANUP => 1);
+	my $reason = do { local $! = Errno::EISDIR(); "$!" };
+	throws_ok { App::FileSync::IO::read_text($dir) } qr/\ACannot read \Q$dir\E: \Q$reason\E/, 'catalogued';
+};
+
+subtest 'Args: NaN no longer turns off the deletion guard' => sub {
+	# Old: NaN passed min => 0, max => 100, and "deletions > NaN" is false,
+	# so max_delete_percent => 'nan' allowed every deletion.
+	throws_ok { App::FileSync::Merge::check_delete_limit(deletions => 1000, base_size => 1000, max_delete_percent => 'nan') }
+		qr/'max_delete_percent' must be a number, not 'nan'/, 'refused';
+};
+
+subtest 'Args: an odd-length argument list is a catalogued error' => sub {
+	# Old: Params::Get died with "Usage: Params::Get->App::FileSync::Args::named()".
+	throws_ok { App::FileSync::Lock::acquire('/tmp/x.lock') } qr/\ALock::acquire: arguments must be a hashref or name => value pairs/, 'one value';
+};
+
+subtest 'Validation: digits from other scripts are not digits' => sub {
+	# Old: \d matched "\x{663}" (Arabic-Indic three), which Perl numifies as
+	# 0, so it passed as an epoch, a date, a block count and a length.
+	my $three = "\x{663}";
+	throws_ok { App::FileSync::parse_since($three) } qr/\ABad --since/, 'parse_since';
+	is(App::FileSync::Snapshot::is_date("$three$three$three$three-$three$three-$three$three"), 0, 'is_date');
+	is(App::FileSync::Trash::date_of("/t/$three$three$three$three/$three$three/$three$three/x"), undef, 'date_of');
+	throws_ok { App::FileSync::Delta::decode_signature('', $three) } qr/\ABad signature block count/, 'decode_signature';
+	# Old: a 400-digit epoch became Inf.
+	throws_ok { App::FileSync::parse_since('9' x 400) } qr/\ABad --since/, 'an epoch too long to be exact';
+};
+
+subtest 'conflict_name: a trimmed stem stays valid UTF-8' => sub {
+	# Old: the stem was cut at a byte count, splitting a two-byte character;
+	# macOS refuses a file name that is not valid UTF-8.
+	my $name = App::FileSync::conflict_name(("\xc3\xa9" x 150) . '.txt', 'pc', 0);
+	ok(utf8::decode(my $copy = $name), 'valid UTF-8');
+};
+
+subtest 'ReDoS: strip_location and Ignore patterns stay linear' => sub {
+	# Old: strip_location's "(?:\t[^\n]*\n?)*" tried every split of a run of
+	# tabs, and "*a*a...*c" globs retried every split of the path; both took
+	# minutes on inputs of a few hundred bytes.
+	local $SIG{ALRM} = sub { die "timed out\n" };
+	alarm 10;
+	my $text = App::FileSync::I18N::strip_location("boom\n at x line 1.\n" . ("\t\t" x 50_000) . "x\ny");
+	my $ignore = App::FileSync::Ignore->new(patterns => [ ('*a' x 30) . '*c' ]);
+	my $matched = $ignore->match(('a' x 29) . ('b' x 50) . 'c');
+	alarm 0;
+	like($text, qr/\Aboom/, 'strip_location finishes');
+	is($matched, 0, 'the glob finishes, with the right answer');
+	is(App::FileSync::Ignore->new(patterns => [ '*a*b' ])->match('xaxb'), 1, '... and still matches what it should');
 };
 
 done_testing();

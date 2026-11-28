@@ -35,8 +35,8 @@ Readonly::Scalar my $COPY     => 'copy';
 # A snapshot date (as strftime writes it and as the pattern recognises it),
 # and an interrupted attempt's directory.
 Readonly::Scalar my $DATE_FORMAT => '%Y-%m-%d';
-Readonly my $DATE      => qr/\A\d{4}-\d{2}-\d{2}\z/;
-Readonly my $TEMP_DIR  => qr/\A\.tmp-\d+-\d+\z/;
+Readonly my $DATE      => qr/\A\d{4}-\d{2}-\d{2}\z/a;
+Readonly my $TEMP_DIR  => qr/\A\.tmp-\d+-\d+\z/a;
 Readonly my $TEMP_FILE => qr/\A\Q$TEMP_PREFIX\E/;
 
 # Windows has no POSIX permission bits worth restoring on a directory.
@@ -206,7 +206,7 @@ Usage:
 
 	{
 		root => { type => 'string', min => 1 },
-		date => { type => 'string', optional => 1, matches => qr/\A\d{4}-\d{2}-\d{2}\z/ },
+		date => { type => 'string', optional => 1, matches => qr/\A\d{4}-\d{2}-\d{2}\z/a },
 		now  => { type => 'number', optional => 1 },
 		mode => { type => 'string', optional => 1, memberof => [ 'hardlink', 'copy' ] },
 	}

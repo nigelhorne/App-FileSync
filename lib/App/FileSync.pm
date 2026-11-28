@@ -24,6 +24,14 @@ package App::FileSync;
 # TODO: warn when the client cache is damaged: the run silently re-hashes
 #	every file (no data is at risk; the merge base is on the server).
 #
+# Portability:
+# TODO: validate_relpath accepts names Windows treats specially: "a.txt:x"
+#	(an alternate data stream of a.txt), reserved device names (CON,
+#	NUL, COM1, ...) and components ending in a dot or space.  A Windows
+#	client writing one either fails or writes somewhere unexpected; decide
+#	whether to refuse them everywhere or only on Windows clients
+#	(t/edge_cases.t has a TODO test).
+#
 # Post-release roadmap: features.
 # TODO: incremental manifests (a change journal or Merkle summary), so an
 #	idle run costs almost nothing instead of O(files).
@@ -90,6 +98,11 @@ our $MAX_COMPONENT_BYTES = 255;
 Readonly::Scalar my $CONFLICT_NAME_BYTES => 200;
 Readonly::Scalar my $MIN_STEM_BYTES      => 16;
 
+# The first bytes of three- and four-byte UTF-8 sequences, used to tell
+# whether a trimmed name ends part-way through a character.
+Readonly::Scalar my $UTF8_LEAD_THREE => 0xE0;
+Readonly::Scalar my $UTF8_LEAD_FOUR  => 0xF0;
+
 # The alphabet of a repo or client id: it becomes a directory name.
 Readonly my $ID_PATTERN => qr/\A[A-Za-z0-9][A-Za-z0-9._-]*\z/;
 
@@ -98,6 +111,10 @@ Readonly::Scalar my $UNKNOWN_CLIENT => 'unknown';
 
 # format_utc's ISO 8601 basic format: 20261104T014157Z.
 Readonly::Scalar my $UTC_STAMP => '%Y%m%dT%H%M%SZ';
+
+# The most digits an epoch may have: a double holds every whole number up to
+# 2**53 (16 digits) exactly, so a longer one would be rounded, or become Inf.
+Readonly::Scalar my $MAX_EPOCH_DIGITS => 15;
 
 # JSON::MaybeXS picks Cpanel::JSON::XS, then JSON::XS, then the core JSON::PP,
 # and installing it pulls in Cpanel::JSON::XS wherever there is a compiler.  On
@@ -523,7 +540,8 @@ Usage:
 =head3 MESSAGES
 
 	Key        Meaning                              Resolution
-	when.bad   neither a date nor an epoch          use YYYY-MM-DD or digits
+	when.bad   neither a date nor an epoch of at most   use YYYY-MM-DD or digits
+	           15 ASCII digits
 
 =head3 FORMAL SPECIFICATION
 
@@ -574,7 +592,8 @@ Usage:
 =head3 MESSAGES
 
 	Key        Meaning                              Resolution
-	when.bad   neither a date nor an epoch          use YYYY-MM-DD or digits
+	when.bad   neither a date nor an epoch of at most   use YYYY-MM-DD or digits
+	           15 ASCII digits
 
 =head3 FORMAL SPECIFICATION
 
@@ -599,13 +618,15 @@ sub _parse_when :Private {
 	my ($value, $option) = @_;
 	local $@;	# its evals must not clear the caller's $@
 
+	# ASCII digits only: \d also matches other scripts' digits, which Perl
+	# then numifies as 0.
 	# timegm croaks on a date that does not exist (2026-13-01, 2026-02-30);
 	# that is the same mistake as any other bad value.
 	my $date = sub { my $epoch = eval { Time::Local::timegm(0, 0, 0, $_[2], $_[1] - 1, $_[0]) }; defined $epoch ? [ $epoch, 1 ] : undef };
 	my $parsed =
 		  !defined $value                          ? [ undef, 0 ]
-		: $value =~ /\A\d+\z/                      ? [ $value + 0, 0 ]
-		: $value =~ /\A(\d{4})-(\d{2})-(\d{2})\z/  ? $date->($1, $2, $3)
+		: $value =~ /\A[0-9]{1,$MAX_EPOCH_DIGITS}\z/  ? [ $value + 0, 0 ]
+		: $value =~ /\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/  ? $date->($1, $2, $3)
 		: undef;
 
 	throw('when.bad', { option => $option, value => $value }) unless $parsed;
@@ -638,7 +659,7 @@ Usage:
 
 =head4 OUTPUT
 
-	{ type => 'string', matches => qr/\A\d{8}T\d{6}Z\z/ }
+	{ type => 'string', matches => qr/\A\d{8}T\d{6}Z\z/a }
 
 =head3 MESSAGES
 
@@ -765,7 +786,8 @@ Args: C<$path>, C<$client_id> (may be undef), C<$epoch> (default now).
 Returns: the original name with C<.conflict-CLIENT-TIMESTAMP> inserted before
 the extension, kept within 200 bytes so it fits common filesystems.  An
 extension too long to keep is trimmed as part of the stem, and the marker goes
-at the end.
+at the end.  A stem is never cut part-way through a UTF-8 character, so a
+name that was valid UTF-8 stays valid (macOS refuses one that is not).
 
 Side Effects: none.
 
@@ -800,7 +822,9 @@ None.
 
 	let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
 	let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
-	conflict_name(p, c, when) = join(d, s[1..room] ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
+	utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
+	                   through a UTF-8 sequence
+	conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
 
 =cut
 
@@ -828,9 +852,29 @@ sub conflict_name {
 	# Keep the whole name inside the 255-byte limit of common filesystems.
 	my $room = $CONFLICT_NAME_BYTES - length($tail);
 	$room = $MIN_STEM_BYTES if $room < $MIN_STEM_BYTES;
-	$stem = substr($stem, 0, $room) if length($stem) > $room;
+	$stem = _trim_utf8(substr($stem, 0, $room)) if length($stem) > $room;
 
 	return _join_dir($dir, $stem . $tail);
+}
+
+# _trim_utf8
+# Purpose:     drop a UTF-8 sequence that a byte cut left incomplete.
+# Entry:       $bytes is a byte string just cut to length.
+# Exit:        returns $bytes without a trailing partial character, so a
+#              name that was valid UTF-8 still is (macOS refuses one that
+#              is not).  Bytes that were never UTF-8 lose at most the
+#              trailing bytes that look like the start of a sequence.
+# Side effects: none.
+sub _trim_utf8 :Private {
+	my ($bytes) = @_;
+
+	return $bytes if utf8::is_utf8($bytes);
+	if ($bytes =~ /([\xC0-\xF7])([\x80-\xBF]*)\z/) {
+		my ($lead, $continuation) = (ord $1, length $2);
+		my $needed = $lead >= $UTF8_LEAD_FOUR ? 3 : $lead >= $UTF8_LEAD_THREE ? 2 : 1;
+		substr($bytes, -1 - $continuation) = '' if $continuation < $needed;
+	}
+	return $bytes;
 }
 
 # _join_dir

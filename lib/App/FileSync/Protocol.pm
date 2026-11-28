@@ -420,7 +420,7 @@ sub read_data {
 
 	my $length = defined $message->{len} ? $message->{len} : 0;
 	$self->_throw('protocol.bad_length')
-		unless $length =~ /\A\d+\z/ && $length <= $MAX_WIRE;
+		unless $length =~ /\A\d+\z/a && $length <= $MAX_WIRE;
 
 	my $wire = $length ? $self->read_bytes($length) : '';
 	$self->{received_bytes} += length $wire;

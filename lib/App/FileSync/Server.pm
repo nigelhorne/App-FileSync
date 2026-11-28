@@ -58,8 +58,8 @@ Readonly::Scalar my $DELTA_OVERHEAD => 64;
 
 # Unsigned decimal integers, and mtimes (which may be fractional or, for a
 # file dated before 1970, negative).
-Readonly my $UINT  => qr/\A\d+\z/;
-Readonly my $MTIME => qr/\A-?\d+(?:\.\d+)?\z/;
+Readonly my $UINT  => qr/\A\d+\z/a;
+Readonly my $MTIME => qr/\A-?\d+(?:\.\d+)?\z/a;
 
 # The protocol's commands and the method that serves each.
 Readonly my %COMMANDS => (

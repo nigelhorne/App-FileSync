@@ -1083,7 +1083,7 @@ sub _format_bytes :Private {
 sub _bytes_exact :Private {
 	my ($bytes) = @_;
 
-	$bytes = 0 unless defined $bytes && $bytes =~ /\A\d+\z/;
+	$bytes = 0 unless defined $bytes && $bytes =~ /\A\d+\z/a;
 	1 while $bytes =~ s/(\d)(\d{3})(?!\d)/$1,$2/;
 	return message('cli.size.exact', { value => $bytes });
 }

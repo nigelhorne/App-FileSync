@@ -38,7 +38,7 @@ Readonly my @META_DIRS => qw(clients trash journal locks);
 Readonly my $JOURNAL_FILE => qr/\.jsonl\z/;
 
 # A trash date argument.
-Readonly my $DATE => qr/\A\d{4}-\d{2}-\d{2}\z/;
+Readonly my $DATE => qr/\A\d{4}-\d{2}-\d{2}\z/a;
 
 # Arguments most methods take.
 my %REPO = (repo => { type => 'string', min => 1 });

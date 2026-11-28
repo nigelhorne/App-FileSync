@@ -31,6 +31,7 @@ our %MESSAGES = (
 	'args.not_one_of'  => q{%{what}s must be one of %{list}s, not '%{value}s'},
 	'args.extra'       => { _by => 'count', one => '%{routine}s: takes at most %{count}d argument, not %{given}d', other => '%{routine}s: takes at most %{count}d arguments, not %{given}d' },
 	'args.bad_form'    => q{%{what}s is not in the expected form: '%{value}s'},
+	'args.not_pairs'   => 'arguments must be a hashref or name => value pairs',
 
 	# ------------------------------------------------------- shared words
 	'word.file'      => { _by => 'count', one => '%{count}d file', other => '%{count}d files' },
@@ -77,6 +78,7 @@ our %MESSAGES = (
 	'io.seek'        => 'Cannot seek in %{path}s: %{error}s',
 	'io.utime'       => 'Cannot set the modification time of %{path}s: %{error}s',
 	'io.short'       => 'Unexpected end of %{path}s',
+	'io.bad_mode'    => q{Unknown open() mode '%{mode}s'},
 
 	# ------------------------------------------------------- configuration
 	'config.no_home'    => 'Cannot determine your home directory; set FILESYNC_HOME',

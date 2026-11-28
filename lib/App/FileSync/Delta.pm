@@ -311,7 +311,7 @@ sub decode_signature {
 	my ($bytes, $count) = @_;
 
 	$count = 0 unless defined $count;
-	throw('delta.bad_count', { count => $count }) unless $count =~ /\A\d+\z/;
+	throw('delta.bad_count', { count => $count }) unless $count =~ /\A\d+\z/a;
 
 	my $length = defined $bytes ? length $bytes : 0;
 	throw('delta.bad_length', { length => $length, expected => $count * $RECORD_BYTES })

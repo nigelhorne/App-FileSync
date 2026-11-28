@@ -333,7 +333,8 @@ Usage:
 
 ```perl
     Key        Meaning                              Resolution
-    when.bad   neither a date nor an epoch          use YYYY-MM-DD or digits
+    when.bad   neither a date nor an epoch of at most   use YYYY-MM-DD or digits
+               15 ASCII digits
 ```
 
 #### Formal Specification
@@ -387,7 +388,8 @@ Usage:
 
 ```perl
     Key        Meaning                              Resolution
-    when.bad   neither a date nor an epoch          use YYYY-MM-DD or digits
+    when.bad   neither a date nor an epoch of at most   use YYYY-MM-DD or digits
+               15 ASCII digits
 ```
 
 #### Formal Specification
@@ -429,7 +431,7 @@ Usage:
 ##### Output
 
 ```perl
-    { type => 'string', matches => qr/\A\d{8}T\d{6}Z\z/ }
+    { type => 'string', matches => qr/\A\d{8}T\d{6}Z\z/a }
 ```
 
 #### Messages
@@ -551,7 +553,8 @@ Args: `$path`, `$client_id` (may be undef), `$epoch` (default now).
 Returns: the original name with `.conflict-CLIENT-TIMESTAMP` inserted before
 the extension, kept within 200 bytes so it fits common filesystems.  An
 extension too long to keep is trimmed as part of the stem, and the marker goes
-at the end.
+at the end.  A stem is never cut part-way through a UTF-8 character, so a
+name that was valid UTF-8 stays valid (macOS refuses one that is not).
 
 Side Effects: none.
 
@@ -595,7 +598,9 @@ None.
 ```
     let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
     let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
-    conflict_name(p, c, when) = join(d, s[1..room] ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
+    utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
+                       through a UTF-8 sequence
+    conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
 ```
 
 ### Write\_Atomic

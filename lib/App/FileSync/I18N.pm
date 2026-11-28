@@ -710,8 +710,10 @@ sub strip_location {
 
 	# throw() ends its message with a newline, so croak's location (and a
 	# confess trace) always starts on a fresh line and cannot be confused
-	# with a path inside the message.
-	$text =~ s/\n\s*at [^\n]+ line \d+[^\n]*\.\n(?:\t[^\n]*\n?)*\z/\n/;
+	# with a path inside the message.  Each trace line but the last ends in
+	# a newline: with that newline optional, a run of tabs could be split
+	# into lines in exponentially many ways before the match failed.
+	$text =~ s/\n\s*at [^\n]+ line \d+[^\n]*\.\n(?:\t[^\n]*\n)*(?:\t[^\n]*)?\z/\n/;
 
 	# autodie and plain die put the location on the same line instead.  A
 	# die inside a string eval names "(eval N)", which has a space in it.
