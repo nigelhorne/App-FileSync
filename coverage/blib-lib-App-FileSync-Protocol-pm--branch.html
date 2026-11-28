@@ -20,24 +20,25 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/App/FileSync/Protocol.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">73.1%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">96.4%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L238">238</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $@</td></tr>
-<tr><td class="h"><a id="L239">239</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless ref $message eq &quot;HASH&quot;</td></tr>
-<tr><td class="h"><a id="L292">292</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $bytes and length $bytes</td></tr>
-<tr><td class="h"><a id="L344">344</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">defined $bytes ? :</td></tr>
-<tr><td class="h"><a id="L348">348</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $message</td></tr>
-<tr><td class="h"><a id="L350">350</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $compressed</td></tr>
-<tr><td class="h"><a id="L411">411</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">defined $message-&gt;{&#39;len&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L412">412</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $length =~ /\A\d+\z/ and $length &lt;= $MAX_WIRE</td></tr>
-<tr><td class="h"><a id="L415">415</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$length ? :</td></tr>
-<tr><td class="h"><a id="L418">418</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$message-&gt;{&#39;z&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L486">486</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $length &lt; 0</td></tr>
-<tr><td class="h"><a id="L588">588</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$self-&gt;{&#39;transport_failed&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L633">633</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;closed&#39;}</td></tr>
+<tr><td class="h"><a id="L246">246</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $@</td></tr>
+<tr><td class="h"><a id="L247">247</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $message eq &quot;HASH&quot;</td></tr>
+<tr><td class="h"><a id="L300">300</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $bytes and length $bytes</td></tr>
+<tr><td class="h"><a id="L352">352</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $bytes ? :</td></tr>
+<tr><td class="h"><a id="L356">356</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $message</td></tr>
+<tr><td class="h"><a id="L358">358</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $compressed</td></tr>
+<tr><td class="h"><a id="L419">419</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">defined $message-&gt;{&#39;len&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L420">420</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $length =~ /\A\d+\z/ and $length &lt;= $MAX_WIRE</td></tr>
+<tr><td class="h"><a id="L423">423</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$length ? :</td></tr>
+<tr><td class="h"><a id="L426">426</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$message-&gt;{&#39;z&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L489">489</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $from &gt; $MAX_LINE</td></tr>
+<tr><td class="h"><a id="L502">502</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $length &lt; 0</td></tr>
+<tr><td class="h"><a id="L604">604</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$self-&gt;{&#39;transport_failed&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L649">649</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;closed&#39;}</td></tr>
 </table>
 </body>
 </html>

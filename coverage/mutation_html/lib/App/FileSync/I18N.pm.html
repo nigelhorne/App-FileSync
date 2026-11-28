@@ -1,0 +1,1203 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>File: lib/App/FileSync/I18N.pm</title>
+<style>
+
+/* --------------------------------------------------
+   CSS Variables (Light Mode Default)
+-------------------------------------------------- */
+
+:root {
+    --bg: #ffffff;
+    --text: #000000;
+    --table-header: #333;
+    --table-header-text: #ffffff;
+
+    --survived-1: #f8d7da;
+    --survived-2: #f5b7b1;
+    --survived-3: #ec7063;
+
+    --killed: #d4edda;
+    --border: #cccccc;
+}
+
+/* --------------------------------------------------
+   Dark Mode Overrides
+-------------------------------------------------- */
+
+html[data-theme='dark'] {
+    --bg: #1e1e1e;
+    --text: #dddddd;
+    --table-header: #222;
+    --table-header-text: #ffffff;
+
+    --survived-1: #5c2b2e;
+    --survived-2: #7b2c2f;
+    --survived-3: #a93226;
+
+    --killed: #1e4620;
+    --border: #555;
+}
+
+/* --------------------------------------------------
+   Global Styles
+-------------------------------------------------- */
+
+body {
+	font-family: sans-serif;
+	background: var(--bg);
+	color: var(--text);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--table-header-text);
+}
+
+.survived-1 { background-color: var(--survived-1); }
+.survived-2 { background-color: var(--survived-2); }
+.survived-3 { background-color: var(--survived-3); }
+
+.killed { background-color: var(--killed); }
+
+.legend {
+    border: 1px solid #ccc;
+    background: #fafafa;
+    padding: 10px;
+    margin: 15px 0;
+    font-size: 0.9em;
+}
+
+.legend pre {
+    background: #f4f4f4;
+    padding: 5px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 20px;
+    vertical-align: middle;
+    border: 1px solid var(--border);
+}
+
+/* White box for non-mutated lines */
+.legend-box.none {
+	background-color: var(--bg);
+}
+
+/* --------------------------------------------------
+   Suggested Test Box Styling
+   Theme-aware and readable in light & dark modes
+-------------------------------------------------- */
+
+.suggested-test {
+    margin-top: 6px;
+    margin-bottom: 12px;
+
+    /* Use theme variables instead of hardcoded colors */
+    background: var(--bg);
+    color: var(--text);
+
+    padding: 8px;
+    border-radius: 4px;
+
+    /* Subtle border for visual separation */
+    border: 1px solid var(--border);
+}
+
+/* Label styling */
+.suggest-label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* Ensure the test code block inherits readable colors */
+.suggested-test pre {
+    background: transparent;   /* Prevent nested dark blocks */
+    color: inherit;            /* Match theme text color */
+    margin: 0;
+    font-family: monospace;
+}
+
+pre { line-height: 1.4; }
+
+pre > details {
+    margin: 0.2em 0;
+}
+
+pre > details:first-child {
+    margin-top: 0;
+}
+
+pre > details:last-child {
+    margin-bottom: 0;
+}
+
+pre details,
+pre summary,
+pre ul,
+pre li {
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.nav { margin-bottom: 1em; }
+
+.toggle {
+    float: right;
+    cursor: pointer;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* Tooltip container */
+.tooltip {
+	position: relative;
+	cursor: help;
+}
+
+/* Tooltip bubble */
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background: var(--table-header);
+    color: var(--table-header-text);
+    padding: 6px 10px;
+    white-space: normal;
+    max-width: 300px;
+    min-width: 30ch;
+    font-size: 12px;
+    border-radius: 6px;
+    z-index: 1000;
+    margin-left: 10ch;   /* move tooltip ~10 characters to the right */
+}
+
+.mutant-details {
+	margin-left: 2em;
+	font-size: 0.9em;
+}
+
+/* Indent the list of mutations that displays when expanding by 8 characters */
+pre details.mutant-details ul {
+	padding-left: 8ch;
+	margin: 0.2em 0;
+}
+
+.mutant-details summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.lcsaj-dot {
+    color: #5555ff;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-dot-uncovered {
+    color: #cc4444;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-tip {
+	position: relative;
+	display: inline-block;
+}
+
+.lcsaj-tip .lcsaj-tip-text {
+	visibility: hidden;
+	background-color: #333;
+	color: #fff;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	white-space: nowrap;
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+}
+
+.lcsaj-tip:hover .lcsaj-tip-text {
+	visibility: visible;
+}
+
+.cpd-dot {
+    color: #cc8800;
+    font-size: 10px;
+    margin-right: 3px;
+    cursor: help;
+    text-decoration: none;
+}
+a.cpd-dot { cursor: pointer; }
+a.cpd-dot:hover { color: #ff8800; }
+
+.cpd-tip {
+    position: relative;
+    display: inline-block;
+}
+
+.cpd-tip .cpd-tip-text {
+    visibility: hidden;
+    background-color: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.cpd-tip:hover .cpd-tip-text {
+    visibility: visible;
+}
+
+/* CPD drill-down page styles */
+.dup-line { background-color: #fff3cd; display: block; }
+.dup-line:hover { background-color: #ffe082; }
+.intra-dot { color: #9944cc; margin-right: 4px; cursor: help; text-decoration: none; }
+a.intra-dot { cursor: pointer; }
+a.intra-dot:hover { color: #7700bb; }
+.cpd-legend {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    display: inline-block;
+    padding: 6px 10px;
+    margin-bottom: 1em;
+    font-size: 0.9em;
+}
+
+</style>
+</head>
+<body>
+<button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+<h1>lib/App/FileSync/I18N.pm</h1>
+<div class="nav"><a href="Platform.pm.html">⬅ Previous</a> <a href="../../../../index.html">Index</a>
+</div><div class='summary'>
+<strong>Structural Coverage (Approximate)</strong><p>
+TER1 (Statement): 100.00%<br>
+TER2 (Branch): 100.00%<br>
+TER3 (LCSAJ): 100.0% (3/3)<br>
+Approximate LCSAJ segments: 39<br>
+</div>
+
+    <div class="legend">
+        <h3>LCSAJ Legend</h3>
+
+        <p>
+        <span class="lcsaj-dot">●</span>
+        <b>Covered</b> — this LCSAJ path was executed during testing.
+        </p>
+
+        <p>
+        <span class="lcsaj-dot-uncovered">●</span>
+        <b>Not covered</b> — this LCSAJ path was never executed. These are the paths to focus on.
+        </p>
+
+        <p>
+        Multiple dots on a line indicate that multiple control-flow paths begin at that line.
+        Hovering over any dot shows:
+        </p>
+
+        <pre>
+        start → end → jump
+        </pre>
+
+        <ul>
+        <li><b>start</b> – first line of the linear sequence</li>
+        <li><b>end</b> – last line before control flow changes</li>
+        <li><b>jump</b> – line execution jumps to next</li>
+        </ul>
+
+        <p>
+        Uncovered paths show <b>[NOT COVERED]</b> in the tooltip.
+	</p>
+    </div>
+
+		<div class="legend">
+			<h3>Mutant Testing Legend</h3>
+			<span class="legend-box survived-1"></span> Survived (tests missed this)
+			<span class="legend-box killed"></span> Killed (tests detected this)
+			<span class="legend-box none"></span> No mutation
+		</div>
+	<pre>
+<span class="">    1: package App::FileSync::I18N;
+</span><span class="">    2: 
+</span><span class="">    3: # Message catalogue lookup, interpolation and error raising for App::FileSync.
+</span><span class="">    4: # Every user-facing string in the distribution is a key here, so a translation
+</span><span class="">    5: # is one new catalogue rather than a hunt through the code.
+</span><span class="">    6: 
+</span><span class="">    7: use App::FileSync::Platform;
+</span><span class="">    8: 
+</span><span class="">    9: use strict;
+</span><span class="">   10: use warnings;
+</span><span class="">   11: use autodie qw(:all);
+</span><span class="">   12: 
+</span><span class="">   13: use Carp qw(croak carp confess);
+</span><span class="">   14: use Exporter qw(import);
+</span><span class="">   15: use Readonly;
+</span><span class="">   16: use Sub::Private { mode =&gt; &#39;enforce&#39; };
+</span><span class="">   17: use Scalar::Util qw(blessed);
+</span><span class="">   18: 
+</span><span class="">   19: use App::FileSync::I18N::en;
+</span><span class="">   20: 
+</span><span class="">   21: use version; our $VERSION = version-&gt;declare(&#39;0.002.3&#39;);
+</span><span class="">   22: 
+</span><span class="">   23: our @EXPORT_OK = qw(message throw warning os_error strip_location);
+</span><span class="">   24: 
+</span><span class="">   25: # Croak and carp report the first caller outside the message machinery, not
+</span><span class="">   26: # the line inside it that raised the error.
+</span><span class="">   27: $Carp::Internal{ (__PACKAGE__) }++;
+</span><span class="">   28: 
+</span><span class="">   29: # The language every lookup falls back to, and the catalogue that must hold
+</span><span class="">   30: # every key.
+</span><span class="">   31: Readonly::Scalar my $FALLBACK =&gt; &#39;en&#39;;
+</span><span class="">   32: 
+</span><span class="">   33: # Selector keys inside a catalogue entry, see &quot;CATALOGUE FORMAT&quot; below.
+</span><span class="">   34: Readonly::Scalar my $SELECT_KEY    =&gt; &#39;_by&#39;;
+</span><span class="">   35: Readonly::Scalar my $SELECT_COUNT  =&gt; &#39;count&#39;;
+</span><span class="">   36: Readonly::Scalar my $SELECT_GENDER =&gt; &#39;gender&#39;;
+</span><span class="">   37: Readonly::Scalar my $OTHER         =&gt; &#39;other&#39;;
+</span><span class="">   38: 
+</span><span class="">   39: # Environment variables consulted, in order, when no language is configured.
+</span><span class="">   40: # FILESYNC_LANG lets a cron job choose a language without touching the
+</span><span class="">   41: # C library&#39;s locale.
+</span><span class="">   42: Readonly my @LOCALE_VARIABLES =&gt; qw(FILESYNC_LANG LC_ALL LC_MESSAGES LANG);
+</span><span class="">   43: 
+</span><span class="">   44: # Territory to language, for a locale whose language has no catalogue but whose
+</span><span class="">   45: # country does (for example &quot;xx_DE&quot; or a bare &quot;DE&quot;).  Keys are upper case; the
+</span><span class="">   46: # lookup upper-cases its input, so &quot;gb&quot; and &quot;Gb&quot; work too.
+</span><span class="">   47: Readonly my %COUNTRY_LANGUAGE =&gt; (
+</span><span class="">   48: 	AT =&gt; &#39;de&#39;, AU =&gt; &#39;en&#39;, BE =&gt; &#39;fr&#39;, CA =&gt; &#39;en&#39;, CH =&gt; &#39;de&#39;, CN =&gt; &#39;zh&#39;,
+</span><span class="">   49: 	DE =&gt; &#39;de&#39;, ES =&gt; &#39;es&#39;, FR =&gt; &#39;fr&#39;, GB =&gt; &#39;en&#39;, HK =&gt; &#39;zh&#39;, IE =&gt; &#39;en&#39;,
+</span><span class="">   50: 	IN =&gt; &#39;en&#39;, IT =&gt; &#39;it&#39;, JP =&gt; &#39;ja&#39;, KR =&gt; &#39;ko&#39;, NL =&gt; &#39;nl&#39;, NZ =&gt; &#39;en&#39;,
+</span><span class="">   51: 	PT =&gt; &#39;pt&#39;, SG =&gt; &#39;zh&#39;, TW =&gt; &#39;zh&#39;, UK =&gt; &#39;en&#39;, US =&gt; &#39;en&#39;,
+</span><span class="">   52: );
+</span><span class="">   53: 
+</span><span class="">   54: # Plural category for a count, per language (a small subset of CLDR).  Anything
+</span><span class="">   55: # not listed uses the English rule.
+</span><span class="">   56: Readonly my %PLURAL_RULE =&gt; (
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   57: 	en =&gt; sub { $_[0] == 1 ? &#39;one&#39; : $OTHER },
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   58: 	de =&gt; sub { $_[0] == 1 ? &#39;one&#39; : $OTHER },
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   59: 	fr =&gt; sub { ($_[0] == 0 || $_[0] == 1) ? &#39;one&#39; : $OTHER },
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">   60: 	ja =&gt; sub { $OTHER },
+</span><span class="">   61: 	ko =&gt; sub { $OTHER },
+</span><span class="">   62: 	zh =&gt; sub { $OTHER },
+</span><span class="">   63: );
+</span><span class="">   64: 
+</span><span class="">   65: # Settings, in the shape Object::Configure fills: &quot;language&quot; overrides the
+</span><span class="">   66: # environment, and &quot;trace&quot; makes throw() confess with a stack trace.
+</span><span class="">   67: our %config = (
+</span><span class="">   68: 	language =&gt; undef,
+</span><span class="">   69: 	trace    =&gt; $ENV{FILESYNC_TRACE} ? 1 : 0,
+</span><span class="">   70: );
+</span><span class="">   71: 
+</span><span class="">   72: # Registered catalogues by language.  English is always present.
+</span><span class="">   73: my %CATALOG = ($FALLBACK =&gt; \%App::FileSync::I18N::en::MESSAGES);
+</span><span class="">   74: 
+</span><span class="">   75: =encoding utf8
+</span><span class="">   76: 
+</span><span class="">   77: =head1 NAME
+</span><span class="">   78: 
+</span><span class="">   79: App::FileSync::I18N - message catalogue and error raising for App::FileSync
+</span><span class="">   80: 
+</span><span class="">   81: =head1 SYNOPSIS
+</span><span class="">   82: 
+</span><span class="">   83: 	use App::FileSync::I18N qw(message throw);
+</span><span class="">   84: 
+</span><span class="">   85: 	print message(&#39;cli.sync.summary&#39;, { repo =&gt; &#39;docs&#39;, dry =&gt; &#39;&#39;, pulled =&gt; 2, pushed =&gt; 0, deleted =&gt; 0, conflicts =&gt; 0 }), &quot;\n&quot;;
+</span><span class="">   86: 	throw(&#39;path.unsafe&#39;, { path =&gt; $path, reason =&gt; $why });
+</span><span class="">   87: 
+</span><span class="">   88: =head1 DESCRIPTION
+</span><span class="">   89: 
+</span><span class="">   90: Every user-facing string is looked up by key in a catalogue.  English is built
+</span><span class="">   91: in (L&lt;App::FileSync::I18N::en&gt;); other languages are added with
+</span><span class="">   92: L&lt;/register&gt;.  The language is chosen from C&lt;$config{language}&gt;, then
+</span><span class="">   93: C&lt;FILESYNC_LANG&gt;, C&lt;LC_ALL&gt;, C&lt;LC_MESSAGES&gt; and C&lt;LANG&gt;, falling back to
+</span><span class="">   94: English for any language or key that has no catalogue entry.
+</span><span class="">   95: 
+</span><span class="">   96: =head2 CATALOGUE FORMAT
+</span><span class="">   97: 
+</span><span class="">   98: An entry is either a string or a selector hash.
+</span><span class="">   99: 
+</span><span class="">  100: A string may contain C&lt;%{name}FMT&gt; placeholders, where FMT is any C&lt;sprintf&gt;
+</span><span class="">  101: conversion (C&lt;%{path}s&gt;, C&lt;%{count}d&gt;, C&lt;%{ratio}.1f&gt;).  C&lt;%%&gt; is a literal
+</span><span class="">  102: percent sign.  An undefined argument renders as the empty string (or 0 for a
+</span><span class="">  103: numeric conversion).
+</span><span class="">  104: 
+</span><span class="">  105: A selector hash chooses a form by count or by gender, and may nest:
+</span><span class="">  106: 
+</span><span class="">  107: 	&#39;trash.pruned&#39; =&gt; {
+</span><span class="">  108: 		_by   =&gt; &#39;count&#39;,
+</span><span class="">  109: 		one   =&gt; &#39;removed %{count}d day of trash&#39;,
+</span><span class="">  110: 		other =&gt; &#39;removed %{count}d days of trash&#39;,
+</span><span class="">  111: 	},
+</span><span class="">  112: 	&#39;admin.owner&#39; =&gt; {
+</span><span class="">  113: 		_by    =&gt; &#39;gender&#39;,
+</span><span class="">  114: 		female =&gt; &#39;%{name}s owns her repo&#39;,
+</span><span class="">  115: 		male   =&gt; &#39;%{name}s owns his repo&#39;,
+</span><span class="">  116: 		other  =&gt; &#39;%{name}s owns their repo&#39;,
+</span><span class="">  117: 	},
+</span><span class="">  118: 
+</span><span class="">  119: The count form is chosen by the language&#39;s plural rule from C&lt;&lt; $args-&gt;{count} &gt;&gt;,
+</span><span class="">  120: and the gender form from C&lt;&lt; $args-&gt;{gender} &gt;&gt;; C&lt;other&gt; is the fallback in both.
+</span><span class="">  121: 
+</span><span class="">  122: =cut
+</span><span class="">  123: 
+</span><span class="">  124: =head1 FUNCTIONS
+</span><span class="">  125: 
+</span><span class="">  126: =head2 register
+</span><span class="">  127: 
+</span><span class="">  128: Purpose: add or replace the catalogue for a language.
+</span><span class="">  129: 
+</span><span class="">  130: Args: C&lt;$language&gt; (two or three lower-case letters), C&lt;\%entries&gt;.
+</span><span class="">  131: 
+</span><span class="">  132: Returns: the language code.
+</span><span class="">  133: 
+</span><span class="">  134: Side Effects: later lookups in that language use the new entries.  Keys the
+</span><span class="">  135: catalogue does not hold still fall back to English.
+</span><span class="">  136: 
+</span><span class="">  137: Usage:
+</span><span class="">  138: 
+</span><span class="">  139: 	App::FileSync::I18N::register(de =&gt; { &#39;path.empty&#39; =&gt; &#39;leerer Pfad&#39; });
+</span><span class="">  140: 
+</span><span class="">  141: =head3 EXAMPLE
+</span><span class="">  142: 
+</span><span class="">  143: 	App::FileSync::I18N::register(fr =&gt; { &#39;cli.no_repos&#39; =&gt; &#39;Aucun depot configure&#39; });
+</span><span class="">  144: 	print App::FileSync::I18N::message(&#39;cli.no_repos&#39;, {}, &#39;fr&#39;), &quot;\n&quot;;
+</span><span class="">  145: 
+</span><span class="">  146: =head3 API SPECIFICATION
+</span><span class="">  147: 
+</span><span class="">  148: =head4 INPUT
+</span><span class="">  149: 
+</span><span class="">  150: 	[
+</span><span class="">  151: 		{ name =&gt; &#39;language&#39;, type =&gt; &#39;string&#39;, matches =&gt; qr/\A[a-z]{2,3}\z/ },
+</span><span class="">  152: 		{ name =&gt; &#39;entries&#39;,  type =&gt; &#39;hashref&#39; },
+</span><span class="">  153: 	]
+</span><span class="">  154: 
+</span><span class="">  155: =head4 OUTPUT
+</span><span class="">  156: 
+</span><span class="">  157: 	{ type =&gt; &#39;string&#39;, matches =&gt; qr/\A[a-z]{2,3}\z/ }
+</span><span class="">  158: 
+</span><span class="">  159: =head3 MESSAGES
+</span><span class="">  160: 
+</span><span class="">  161: 	Key                  Meaning                         Resolution
+</span><span class="">  162: 	i18n.bad_language    language code is malformed      pass &quot;de&quot;, not &quot;de_DE&quot;
+</span><span class="">  163: 	i18n.bad_catalogue   entries is not a hash           pass a hashref
+</span><span class="">  164: 
+</span><span class="">  165: =head3 FORMAL SPECIFICATION
+</span><span class="">  166: 
+</span><span class="">  167: 	&Icirc;&#148;Catalog
+</span><span class="">  168: 	lang? : LANG ; entries? : KEY &acirc;&#135;&cedil; ENTRY
+</span><span class="">  169: 	Catalog&#39; = Catalog &acirc;&#138;&#149; {lang? &acirc;&#134;&brvbar; entries?}
+</span><span class="">  170: 
+</span><span class="">  171: =cut
+</span><span class="">  172: 
+</span><span class="">  173: sub register {
+</span><span class="">  174: 	my ($language, $entries) = @_;
+</span><span class="">  175: 
+</span><span class="">  176: 	throw(&#39;i18n.bad_language&#39;, { language =&gt; $language })
+</span><span class="">  177: 		unless defined $language &amp;&amp; $language =~ /\A[a-z]{2,3}\z/;
+</span><span class="">  178: 	throw(&#39;i18n.bad_catalogue&#39;, { language =&gt; $language })
+</span><span class="">  179: 		unless ref($entries) eq &#39;HASH&#39;;
+</span><span class="">  180: 
+</span><span class="">  181: 	$CATALOG{$language} = $entries;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  182: 	return $language;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  183: }
+</span><span class="">  184: 
+</span><span class="">  185: =head2 unregister
+</span><span class="">  186: 
+</span><span class="">  187: Purpose: remove a registered catalogue (English cannot be removed).
+</span><span class="">  188: 
+</span><span class="">  189: Args: C&lt;$language&gt;.
+</span><span class="">  190: 
+</span><span class="">  191: Returns: 1 when a catalogue was removed, otherwise 0.
+</span><span class="">  192: 
+</span><span class="">  193: Side Effects: later lookups in that language fall back to English.
+</span><span class="">  194: 
+</span><span class="">  195: Usage:
+</span><span class="">  196: 
+</span><span class="">  197: 	App::FileSync::I18N::unregister(&#39;de&#39;);
+</span><span class="">  198: 
+</span><span class="">  199: =head3 EXAMPLE
+</span><span class="">  200: 
+</span><span class="">  201: 	App::FileSync::I18N::register(de =&gt; {});
+</span><span class="">  202: 	App::FileSync::I18N::unregister(&#39;de&#39;);
+</span><span class="">  203: 
+</span><span class="">  204: =head3 API SPECIFICATION
+</span><span class="">  205: 
+</span><span class="">  206: =head4 INPUT
+</span><span class="">  207: 
+</span><span class="">  208: 	[ { name =&gt; &#39;language&#39;, type =&gt; &#39;string&#39; } ]
+</span><span class="">  209: 
+</span><span class="">  210: =head4 OUTPUT
+</span><span class="">  211: 
+</span><span class="">  212: 	{ type =&gt; &#39;integer&#39;, min =&gt; 0, max =&gt; 1 }
+</span><span class="">  213: 
+</span><span class="">  214: =head3 MESSAGES
+</span><span class="">  215: 
+</span><span class="">  216: None.
+</span><span class="">  217: 
+</span><span class="">  218: =head3 FORMAL SPECIFICATION
+</span><span class="">  219: 
+</span><span class="">  220: 	&Icirc;&#148;Catalog
+</span><span class="">  221: 	lang? : LANG ; r! : &eth;&#157;&#148;&sup1;
+</span><span class="">  222: 	lang? &acirc;&#137;&nbsp; en &acirc;&#135;&#146; Catalog&#39; = {lang?} &acirc;&copy;&curren; Catalog
+</span><span class="">  223: 	r! &acirc;&#135;&#148; lang? &acirc;&#137;&nbsp; en &acirc;&#136;&sect; lang? &acirc;&#136;&#136; dom Catalog
+</span><span class="">  224: 
+</span><span class="">  225: =cut
+</span><span class="">  226: 
+</span><span class="">  227: sub unregister {
+</span><span class="">  228: 	my ($language) = @_;
+</span><span class="">  229: 
+</span><span class="">  230: 	my $removed = (defined $language &amp;&amp; $language ne $FALLBACK
+</span><span class="">  231: 		&amp;&amp; delete $CATALOG{$language}) ? 1 : 0;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  232: 	return $removed;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  233: }
+</span><span class="">  234: 
+</span><span class="">  235: =head2 parse_locale
+</span><span class="">  236: 
+</span><span class="">  237: Purpose: split a POSIX locale name into language and country.
+</span><span class="">  238: 
+</span><span class="">  239: Args: C&lt;$locale&gt;, such as C&lt;de_DE.UTF-8&gt;, C&lt;en_GB&gt;, C&lt;fr&gt;, C&lt;DE&gt; or C&lt;C&gt;.
+</span><span class="">  240: 
+</span><span class="">  241: Returns: a hashref C&lt;{ language =E&lt;gt&gt; &#39;de&#39;, country =E&lt;gt&gt; &#39;DE&#39; }&gt;; either
+</span><span class="">  242: value is C&lt;undef&gt; when the name does not carry it.  Matching is
+</span><span class="">  243: case-insensitive; the language is returned in lower case and the country in
+</span><span class="">  244: upper case.
+</span><span class="">  245: 
+</span><span class="">  246: Side Effects: none.
+</span><span class="">  247: 
+</span><span class="">  248: Usage:
+</span><span class="">  249: 
+</span><span class="">  250: 	my $parts = App::FileSync::I18N::parse_locale(&#39;zh_CN.UTF-8&#39;);
+</span><span class="">  251: 
+</span><span class="">  252: =head3 EXAMPLE
+</span><span class="">  253: 
+</span><span class="">  254: 	my $parts = App::FileSync::I18N::parse_locale(&#39;EN_gb.utf8&#39;);
+</span><span class="">  255: 	# { language =&gt; &#39;en&#39;, country =&gt; &#39;GB&#39; }
+</span><span class="">  256: 
+</span><span class="">  257: =head3 API SPECIFICATION
+</span><span class="">  258: 
+</span><span class="">  259: =head4 INPUT
+</span><span class="">  260: 
+</span><span class="">  261: 	[ { name =&gt; &#39;locale&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 } ]
+</span><span class="">  262: 
+</span><span class="">  263: =head4 OUTPUT
+</span><span class="">  264: 
+</span><span class="">  265: 	{
+</span><span class="">  266: 		type =&gt; &#39;hashref&#39;,
+</span><span class="">  267: 		schema =&gt; {
+</span><span class="">  268: 			language =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  269: 			country  =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  270: 		},
+</span><span class="">  271: 	}
+</span><span class="">  272: 
+</span><span class="">  273: =head3 MESSAGES
+</span><span class="">  274: 
+</span><span class="">  275: None.
+</span><span class="">  276: 
+</span><span class="">  277: =head3 FORMAL SPECIFICATION
+</span><span class="">  278: 
+</span><span class="">  279: 	parse : LOCALE &acirc;&#134;&#146; (LANG &acirc;&#136;&ordf; {&acirc;&#138;&yen;}) &Atilde;&#151; (COUNTRY &acirc;&#136;&ordf; {&acirc;&#138;&yen;})
+</span><span class="">  280: 	parse(&quot;ll_CC.enc@mod&quot;) = (lower ll, upper CC)
+</span><span class="">  281: 	parse(&quot;CC&quot;) = (&acirc;&#138;&yen;, upper CC)    where CC is two letters in upper case
+</span><span class="">  282: 	parse(&quot;C&quot;) = parse(&quot;POSIX&quot;) = (&acirc;&#138;&yen;, &acirc;&#138;&yen;)
+</span><span class="">  283: 
+</span><span class="">  284: =cut
+</span><span class="">  285: 
+</span><span class="">  286: sub parse_locale {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">287 → 292 → 308</span></span>  287: 	my ($locale) = @_;
+</span><span class="">  288: 
+</span><span class="">  289: 	my %parts = (language =&gt; undef, country =&gt; undef);
+</span><span class="">  290: 
+</span><span class="">  291: 	# &quot;C&quot; and &quot;POSIX&quot; name no language at all; an empty value is not a locale.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  292: 	if (defined $locale &amp;&amp; length $locale &amp;&amp; $locale !~ /\A(?:C|POSIX)(?:\.|\z)/i) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  293: 		if ($locale =~ /\A([A-Za-z]{2,3})(?:[_-]([A-Za-z]{2}))?(?:[.@].*)?\z/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  294: 			my ($first, $second) = ($1, $2);
+</span><span class="">  295: 
+</span><span class="">  296: 			# A bare upper-case pair is a country code (&quot;DE&quot;), as a GeoIP
+</span><span class="">  297: 			# lookup or a web form would supply; anything else leads with a
+</span><span class="">  298: 			# language.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  299: 			if (!defined $second &amp;&amp; $first =~ /\A[A-Z]{2}\z/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  300: 				$parts{country} = $first;
+</span><span class="">  301: 			} else {
+</span><span class="">  302: 				$parts{language} = lc $first;
+</span><span class="">  303: 				$parts{country}  = uc $second if defined $second;
+</span><span class="">  304: 			}
+</span><span class="">  305: 		}
+</span><span class="">  306: 	}
+</span><span class="">  307: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  308: 	return \%parts;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  309: }
+</span><span class="">  310: 
+</span><span class="">  311: =head2 country_language
+</span><span class="">  312: 
+</span><span class="">  313: Purpose: the language usually spoken in a country.
+</span><span class="">  314: 
+</span><span class="">  315: Args: C&lt;$country&gt;, an ISO 3166-1 alpha-2 code in any case.
+</span><span class="">  316: 
+</span><span class="">  317: Returns: a lower-case language code, or C&lt;undef&gt; for an unknown country.
+</span><span class="">  318: 
+</span><span class="">  319: Side Effects: none.
+</span><span class="">  320: 
+</span><span class="">  321: Usage:
+</span><span class="">  322: 
+</span><span class="">  323: 	my $language = App::FileSync::I18N::country_language(&#39;fr&#39;);	# &#39;fr&#39;
+</span><span class="">  324: 
+</span><span class="">  325: =head3 EXAMPLE
+</span><span class="">  326: 
+</span><span class="">  327: 	print App::FileSync::I18N::country_language(&#39;CN&#39;), &quot;\n&quot;;	# zh
+</span><span class="">  328: 
+</span><span class="">  329: =head3 API SPECIFICATION
+</span><span class="">  330: 
+</span><span class="">  331: =head4 INPUT
+</span><span class="">  332: 
+</span><span class="">  333: 	[ { name =&gt; &#39;country&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 } ]
+</span><span class="">  334: 
+</span><span class="">  335: =head4 OUTPUT
+</span><span class="">  336: 
+</span><span class="">  337: 	{ type =&gt; &#39;string&#39;, optional =&gt; 1, matches =&gt; qr/\A[a-z]{2}\z/ }
+</span><span class="">  338: 
+</span><span class="">  339: =head3 MESSAGES
+</span><span class="">  340: 
+</span><span class="">  341: None.
+</span><span class="">  342: 
+</span><span class="">  343: =head3 FORMAL SPECIFICATION
+</span><span class="">  344: 
+</span><span class="">  345: 	country_language : COUNTRY &acirc;&#135;&cedil; LANG
+</span><span class="">  346: 	country_language(c) = CountryLanguage(upper c)   if upper c &acirc;&#136;&#136; dom CountryLanguage
+</span><span class="">  347: 
+</span><span class="">  348: =cut
+</span><span class="">  349: 
+</span><span class="">  350: sub country_language {
+</span><span class="">  351: 	my ($country) = @_;
+</span><span class="">  352: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  353: 	return defined $country ? $COUNTRY_LANGUAGE{ uc $country } : undef;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  354: }
+</span><span class="">  355: 
+</span><span class="">  356: =head2 language
+</span><span class="">  357: 
+</span><span class="">  358: Purpose: the catalogue language a lookup will use.
+</span><span class="">  359: 
+</span><span class="">  360: Args: optional C&lt;$wanted&gt;, a language code or locale name that overrides the
+</span><span class="">  361: configuration and the environment.
+</span><span class="">  362: 
+</span><span class="">  363: Returns: a language code that has a registered catalogue; English when nothing
+</span><span class="">  364: better matches.
+</span><span class="">  365: 
+</span><span class="">  366: Side Effects: none.
+</span><span class="">  367: 
+</span><span class="">  368: Usage:
+</span><span class="">  369: 
+</span><span class="">  370: 	my $language = App::FileSync::I18N::language();
+</span><span class="">  371: 	my $german   = App::FileSync::I18N::language(&#39;de_DE.UTF-8&#39;);
+</span><span class="">  372: 
+</span><span class="">  373: =head3 EXAMPLE
+</span><span class="">  374: 
+</span><span class="">  375: 	local $ENV{LC_ALL} = &#39;fr_FR.UTF-8&#39;;
+</span><span class="">  376: 	print App::FileSync::I18N::language(), &quot;\n&quot;;	# fr when registered, else en
+</span><span class="">  377: 
+</span><span class="">  378: =head3 API SPECIFICATION
+</span><span class="">  379: 
+</span><span class="">  380: =head4 INPUT
+</span><span class="">  381: 
+</span><span class="">  382: 	[ { name =&gt; &#39;wanted&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 } ]
+</span><span class="">  383: 
+</span><span class="">  384: =head4 OUTPUT
+</span><span class="">  385: 
+</span><span class="">  386: 	{ type =&gt; &#39;string&#39;, matches =&gt; qr/\A[a-z]{2,3}\z/ }
+</span><span class="">  387: 
+</span><span class="">  388: =head3 MESSAGES
+</span><span class="">  389: 
+</span><span class="">  390: None.
+</span><span class="">  391: 
+</span><span class="">  392: =head3 FORMAL SPECIFICATION
+</span><span class="">  393: 
+</span><span class="">  394: 	language : LOCALE &acirc;&#136;&ordf; {&acirc;&#138;&yen;} &acirc;&#134;&#146; dom Catalog
+</span><span class="">  395: 	let (l, c) = parse(first defined of wanted, config, env)
+</span><span class="">  396: 	language = l          if l &acirc;&#136;&#136; dom Catalog
+</span><span class="">  397: 	         = cl(c)      if cl(c) &acirc;&#136;&#136; dom Catalog
+</span><span class="">  398: 	         = en         otherwise
+</span><span class="">  399: 
+</span><span class="">  400: =head3 PSEUDOCODE
+</span><span class="">  401: 
+</span><span class="">  402: 	source := wanted, else config{language}, else the first set of
+</span><span class="">  403: 	          FILESYNC_LANG, LC_ALL, LC_MESSAGES, LANG
+</span><span class="">  404: 	(language, country) := parse_locale(source)
+</span><span class="">  405: 	if language has a catalogue: return language
+</span><span class="">  406: 	if country_language(country) has a catalogue: return it
+</span><span class="">  407: 	return en
+</span><span class="">  408: 
+</span><span class="">  409: =cut
+</span><span class="">  410: 
+</span><span class="">  411: sub language {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">412 → 416 → 421</span></span>  412: 	my ($wanted) = @_;
+</span><span class="">  413: 
+</span><span class="">  414: 	my $source = $wanted;
+</span><span class="">  415: 	$source = $config{language} unless defined $source &amp;&amp; length $source;
+</span><span class="">  416: 	for my $variable (@LOCALE_VARIABLES) {
+</span><span class="">  417: 		last if defined $source &amp;&amp; length $source;
+</span><span class="">  418: 		$source = $ENV{$variable};
+</span><span class="">  419: 	}
+</span><span class="">  420: 
+</span><span class="">  421: 	my $parts = parse_locale($source);
+</span><span class="">  422: 	my $by_country = country_language($parts-&gt;{country});
+</span><span class="">  423: 
+</span><span class="">  424: 	# The language named by the locale wins; the country is only a hint for
+</span><span class="">  425: 	# a language that has no catalogue of its own.
+</span><span class="">  426: 	my $chosen = (defined $parts-&gt;{language} &amp;&amp; $CATALOG{ $parts-&gt;{language} })
+</span><span class="">  427: 		? $parts-&gt;{language}
+</span><span class="">  428: 		: (defined $by_country &amp;&amp; $CATALOG{$by_country}) ? $by_country : $FALLBACK;
+</span><span class="">  429: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  430: 	return $chosen;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  431: }
+</span><span class="">  432: 
+</span><span class="">  433: =head2 message
+</span><span class="">  434: 
+</span><span class="">  435: Purpose: render a catalogue entry.
+</span><span class="">  436: 
+</span><span class="">  437: Args: C&lt;$key&gt;, optional C&lt;\%args&gt; for the placeholders and selectors, and an
+</span><span class="">  438: optional C&lt;$language&gt; (code or locale name).
+</span><span class="">  439: 
+</span><span class="">  440: Returns: the rendered string, without a trailing newline.  A key that no
+</span><span class="">  441: catalogue holds renders as the key itself followed by its arguments, so a
+</span><span class="">  442: missing translation is visible rather than silent.
+</span><span class="">  443: 
+</span><span class="">  444: Side Effects: none.
+</span><span class="">  445: 
+</span><span class="">  446: Usage:
+</span><span class="">  447: 
+</span><span class="">  448: 	my $text = message(&#39;path.unsafe&#39;, { path =&gt; &#39;a/../b&#39;, reason =&gt; &#39;parent path component&#39; });
+</span><span class="">  449: 
+</span><span class="">  450: =head3 EXAMPLE
+</span><span class="">  451: 
+</span><span class="">  452: 	print message(&#39;word.file&#39;, { count =&gt; 3 }), &quot;\n&quot;;	# 3 files
+</span><span class="">  453: 
+</span><span class="">  454: =head3 API SPECIFICATION
+</span><span class="">  455: 
+</span><span class="">  456: =head4 INPUT
+</span><span class="">  457: 
+</span><span class="">  458: 	[
+</span><span class="">  459: 		{ name =&gt; &#39;key&#39;,      type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  460: 		{ name =&gt; &#39;args&#39;,     type =&gt; &#39;hashref&#39;, optional =&gt; 1 },
+</span><span class="">  461: 		{ name =&gt; &#39;language&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  462: 	]
+</span><span class="">  463: 
+</span><span class="">  464: =head4 OUTPUT
+</span><span class="">  465: 
+</span><span class="">  466: 	{ type =&gt; &#39;string&#39; }
+</span><span class="">  467: 
+</span><span class="">  468: =head3 MESSAGES
+</span><span class="">  469: 
+</span><span class="">  470: None; this is the function that renders them.
+</span><span class="">  471: 
+</span><span class="">  472: =head3 FORMAL SPECIFICATION
+</span><span class="">  473: 
+</span><span class="">  474: 	message : KEY &Atilde;&#151; ARGS &Atilde;&#151; LANG &acirc;&#134;&#146; TEXT
+</span><span class="">  475: 	let l = language(lang?) ; e = Catalog(l)(key) if defined, else Catalog(en)(key)
+</span><span class="">  476: 	message(key, a, lang?) = interpolate(select(e, a, l), a)   if key &acirc;&#136;&#136; dom Catalog(en) &acirc;&#136;&ordf; dom Catalog(l)
+</span><span class="">  477: 	                       = key &acirc;&#129;&#128; describe(a)                otherwise
+</span><span class="">  478: 
+</span><span class="">  479: =head3 PSEUDOCODE
+</span><span class="">  480: 
+</span><span class="">  481: 	language := language(requested)
+</span><span class="">  482: 	entry := catalogue(language){key}, else catalogue(en){key}
+</span><span class="">  483: 	if no entry: return key and its arguments
+</span><span class="">  484: 	while entry is a selector hash:
+</span><span class="">  485: 		pick the form named by the plural category of args{count}
+</span><span class="">  486: 		or by args{gender}; fall back to &quot;other&quot;
+</span><span class="">  487: 	replace each %{name}FMT with sprintf(FMT, args{name}); %% with %
+</span><span class="">  488: 
+</span><span class="">  489: =cut
+</span><span class="">  490: 
+</span><span class="">  491: sub message {
+</span><span class="">  492: 	my ($key, $args, $wanted) = @_;
+</span><span class="">  493: 
+</span><span class="">  494: 	$args = {} unless ref($args) eq &#39;HASH&#39;;
+</span><span class="">  495: 	my $language = language($wanted);
+</span><span class="">  496: 
+</span><span class="">  497: 	my $entry = $CATALOG{$language}{$key};
+</span><span class="">  498: 	$entry = $CATALOG{$FALLBACK}{$key} unless defined $entry;
+</span><span class="">  499: 
+</span><span class="">  500: 	# An unknown key is a bug, but the person reading the error still
+</span><span class="">  501: 	# deserves its arguments.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  502: 	return $key . _describe($args) unless defined $entry;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  503: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  504: 	return _interpolate(_select($entry, $args, $language), $args);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  505: }
+</span><span class="">  506: 
+</span><span class="">  507: =head2 throw
+</span><span class="">  508: 
+</span><span class="">  509: Purpose: raise a catalogued error.
+</span><span class="">  510: 
+</span><span class="">  511: Args: C&lt;$key&gt;, optional C&lt;\%args&gt;, optional C&lt;$language&gt;.
+</span><span class="">  512: 
+</span><span class="">  513: Returns: never returns.
+</span><span class="">  514: 
+</span><span class="">  515: Side Effects: croaks with the rendered message, which reports the caller&#39;s
+</span><span class="">  516: location; with C&lt;$config{trace}&gt; (or C&lt;FILESYNC_TRACE&gt;) set it confesses with a
+</span><span class="">  517: full stack trace instead.  L&lt;/strip_location&gt; removes either for display.
+</span><span class="">  518: 
+</span><span class="">  519: Usage:
+</span><span class="">  520: 
+</span><span class="">  521: 	throw(&#39;snapshot.no_root&#39;) unless defined $root;
+</span><span class="">  522: 
+</span><span class="">  523: =head3 EXAMPLE
+</span><span class="">  524: 
+</span><span class="">  525: 	eval { throw(&#39;path.empty&#39;) };
+</span><span class="">  526: 	print strip_location($@);	# &quot;empty path\n&quot;
+</span><span class="">  527: 
+</span><span class="">  528: =head3 API SPECIFICATION
+</span><span class="">  529: 
+</span><span class="">  530: =head4 INPUT
+</span><span class="">  531: 
+</span><span class="">  532: 	[
+</span><span class="">  533: 		{ name =&gt; &#39;key&#39;,      type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  534: 		{ name =&gt; &#39;args&#39;,     type =&gt; &#39;hashref&#39;, optional =&gt; 1 },
+</span><span class="">  535: 		{ name =&gt; &#39;language&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  536: 	]
+</span><span class="">  537: 
+</span><span class="">  538: =head4 OUTPUT
+</span><span class="">  539: 
+</span><span class="">  540: 	{ type =&gt; &#39;void&#39; }
+</span><span class="">  541: 
+</span><span class="">  542: =head3 MESSAGES
+</span><span class="">  543: 
+</span><span class="">  544: Whatever C&lt;$key&gt; names.
+</span><span class="">  545: 
+</span><span class="">  546: =head3 FORMAL SPECIFICATION
+</span><span class="">  547: 
+</span><span class="">  548: 	throw : KEY &Atilde;&#151; ARGS &Atilde;&#151; LANG &acirc;&#134;&#155; &acirc;&#136;&#133;
+</span><span class="">  549: 	throw(k, a, l) raises message(k, a, l) &acirc;&#129;&#128; &quot;\n&quot; &acirc;&#129;&#128; location
+</span><span class="">  550: 
+</span><span class="">  551: =cut
+</span><span class="">  552: 
+</span><span class="">  553: sub throw {
+</span><span class="">  554: 	my ($key, $args, $wanted) = @_;
+</span><span class="">  555: 
+</span><span class="">  556: 	# The newline keeps the location croak appends on a line of its own, which
+</span><span class="">  557: 	# is what lets strip_location remove it without touching the message.
+</span><span class="">  558: 	my $text = message($key, $args, $wanted) . &quot;\n&quot;;
+</span><span class="">  559: 	$config{trace} ? confess($text) : croak($text);
+</span><span class="">  560: }
+</span><span class="">  561: 
+</span><span class="">  562: =head2 warning
+</span><span class="">  563: 
+</span><span class="">  564: Purpose: emit a catalogued warning.
+</span><span class="">  565: 
+</span><span class="">  566: Args: as for L&lt;/throw&gt;.
+</span><span class="">  567: 
+</span><span class="">  568: Returns: 1.
+</span><span class="">  569: 
+</span><span class="">  570: Side Effects: carps the rendered message to STDERR (or C&lt;$SIG{__WARN__}&gt;).
+</span><span class="">  571: As with L&lt;/throw&gt;, the message ends in a newline, so the caller&#39;s location
+</span><span class="">  572: follows on a line of its own and L&lt;/strip_location&gt; removes it.
+</span><span class="">  573: 
+</span><span class="">  574: Usage:
+</span><span class="">  575: 
+</span><span class="">  576: 	warning(&#39;client.record_failed&#39;, { path =&gt; $path, error =&gt; $reason });
+</span><span class="">  577: 
+</span><span class="">  578: =head3 EXAMPLE
+</span><span class="">  579: 
+</span><span class="">  580: 	local $SIG{__WARN__} = sub { print &quot;warned: &quot;, strip_location($_[0]) };
+</span><span class="">  581: 	warning(&#39;path.empty&#39;);
+</span><span class="">  582: 
+</span><span class="">  583: =head3 API SPECIFICATION
+</span><span class="">  584: 
+</span><span class="">  585: =head4 INPUT
+</span><span class="">  586: 
+</span><span class="">  587: 	[
+</span><span class="">  588: 		{ name =&gt; &#39;key&#39;,      type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  589: 		{ name =&gt; &#39;args&#39;,     type =&gt; &#39;hashref&#39;, optional =&gt; 1 },
+</span><span class="">  590: 		{ name =&gt; &#39;language&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  591: 	]
+</span><span class="">  592: 
+</span><span class="">  593: =head4 OUTPUT
+</span><span class="">  594: 
+</span><span class="">  595: 	{ type =&gt; &#39;integer&#39;, min =&gt; 1, max =&gt; 1 }
+</span><span class="">  596: 
+</span><span class="">  597: =head3 MESSAGES
+</span><span class="">  598: 
+</span><span class="">  599: Whatever C&lt;$key&gt; names.
+</span><span class="">  600: 
+</span><span class="">  601: =head3 FORMAL SPECIFICATION
+</span><span class="">  602: 
+</span><span class="">  603: 	warning : KEY &Atilde;&#151; ARGS &Atilde;&#151; LANG &acirc;&#134;&#146; {1}
+</span><span class="">  604: 	warning(k, a, l) &acirc;&#135;&#146; STDERR&#39; = STDERR &acirc;&#129;&#128; message(k, a, l) &acirc;&#129;&#128; &quot;\n&quot; &acirc;&#129;&#128; location
+</span><span class="">  605: 
+</span><span class="">  606: =cut
+</span><span class="">  607: 
+</span><span class="">  608: sub warning {
+</span><span class="">  609: 	my ($key, $args, $wanted) = @_;
+</span><span class="">  610: 
+</span><span class="">  611: 	# The newline does for the location what it does in throw().
+</span><span class="">  612: 	carp(message($key, $args, $wanted) . &quot;\n&quot;);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  613: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  614: }
+</span><span class="">  615: 
+</span><span class="">  616: =head2 os_error
+</span><span class="">  617: 
+</span><span class="">  618: Purpose: the operating-system reason behind a failed call.
+</span><span class="">  619: 
+</span><span class="">  620: Args: optional C&lt;$error&gt;: an L&lt;autodie::exception&gt;, or anything else.
+</span><span class="">  621: 
+</span><span class="">  622: Returns: the C&lt;$!&gt; string the exception recorded, or the current C&lt;$!&gt;.
+</span><span class="">  623: 
+</span><span class="">  624: Side Effects: none.
+</span><span class="">  625: 
+</span><span class="">  626: Usage:
+</span><span class="">  627: 
+</span><span class="">  628: 	eval { open my $fh, &#39;&lt;&#39;, $path; 1 } or throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; os_error($@) });
+</span><span class="">  629: 
+</span><span class="">  630: =head3 EXAMPLE
+</span><span class="">  631: 
+</span><span class="">  632: 	use autodie;
+</span><span class="">  633: 	eval { opendir my $dh, &#39;/nonexistent&#39; };
+</span><span class="">  634: 	print os_error($@), &quot;\n&quot;;	# No such file or directory
+</span><span class="">  635: 
+</span><span class="">  636: =head3 API SPECIFICATION
+</span><span class="">  637: 
+</span><span class="">  638: =head4 INPUT
+</span><span class="">  639: 
+</span><span class="">  640: 	[ { name =&gt; &#39;error&#39;, type =&gt; &#39;scalar&#39;, optional =&gt; 1 } ]
+</span><span class="">  641: 
+</span><span class="">  642: =head4 OUTPUT
+</span><span class="">  643: 
+</span><span class="">  644: 	{ type =&gt; &#39;string&#39; }
+</span><span class="">  645: 
+</span><span class="">  646: =head3 MESSAGES
+</span><span class="">  647: 
+</span><span class="">  648: None.
+</span><span class="">  649: 
+</span><span class="">  650: =head3 FORMAL SPECIFICATION
+</span><span class="">  651: 
+</span><span class="">  652: 	os_error(e) = e.errno   if e &acirc;&#136;&#136; AutodieException
+</span><span class="">  653: 	            = errno     otherwise
+</span><span class="">  654: 
+</span><span class="">  655: =cut
+</span><span class="">  656: 
+</span><span class="">  657: sub os_error {
+</span><span class="">  658: 	my ($error) = @_;
+</span><span class="">  659: 
+</span><span class="">  660: 	my $text = (blessed($error) &amp;&amp; $error-&gt;can(&#39;errno&#39;)) ? $error-&gt;errno : $!;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  661: 	return defined $text ? &quot;$text&quot; : &#39;&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  662: }
+</span><span class="">  663: 
+</span><span class="">  664: =head2 strip_location
+</span><span class="">  665: 
+</span><span class="">  666: Purpose: turn a raised error into text for a person or a log line.
+</span><span class="">  667: 
+</span><span class="">  668: Args: C&lt;$error&gt; as caught in C&lt;$@&gt;.
+</span><span class="">  669: 
+</span><span class="">  670: Returns: the message without the C&lt;at FILE line N.&gt; suffix croak adds, without
+</span><span class="">  671: a confess stack trace, and without a trailing newline.
+</span><span class="">  672: 
+</span><span class="">  673: Side Effects: none.
+</span><span class="">  674: 
+</span><span class="">  675: Usage:
+</span><span class="">  676: 
+</span><span class="">  677: 	print STDERR strip_location($@), &quot;\n&quot;;
+</span><span class="">  678: 
+</span><span class="">  679: =head3 EXAMPLE
+</span><span class="">  680: 
+</span><span class="">  681: 	eval { throw(&#39;path.empty&#39;) };
+</span><span class="">  682: 	print strip_location($@), &quot;\n&quot;;	# empty path
+</span><span class="">  683: 
+</span><span class="">  684: =head3 API SPECIFICATION
+</span><span class="">  685: 
+</span><span class="">  686: =head4 INPUT
+</span><span class="">  687: 
+</span><span class="">  688: 	[ { name =&gt; &#39;error&#39;, type =&gt; &#39;scalar&#39;, optional =&gt; 1 } ]
+</span><span class="">  689: 
+</span><span class="">  690: =head4 OUTPUT
+</span><span class="">  691: 
+</span><span class="">  692: 	{ type =&gt; &#39;string&#39; }
+</span><span class="">  693: 
+</span><span class="">  694: =head3 MESSAGES
+</span><span class="">  695: 
+</span><span class="">  696: None.
+</span><span class="">  697: 
+</span><span class="">  698: =head3 FORMAL SPECIFICATION
+</span><span class="">  699: 
+</span><span class="">  700: 	strip(m &acirc;&#129;&#128; &quot;\n at &quot; &acirc;&#129;&#128; f &acirc;&#129;&#128; &quot; line &quot; &acirc;&#129;&#128; n &acirc;&#129;&#128; &quot;.&quot; &acirc;&#129;&#128; trace) = m
+</span><span class="">  701: 	strip(m &acirc;&#129;&#128; &quot;\n&quot;) = m
+</span><span class="">  702: 	strip(m) = m   otherwise
+</span><span class="">  703: 
+</span><span class="">  704: =cut
+</span><span class="">  705: 
+</span><span class="">  706: sub strip_location {
+</span><span class="">  707: 	my ($error) = @_;
+</span><span class="">  708: 
+</span><span class="">  709: 	my $text = defined $error ? &quot;$error&quot; : &#39;&#39;;
+</span><span class="">  710: 
+</span><span class="">  711: 	# throw() ends its message with a newline, so croak&#39;s location (and a
+</span><span class="">  712: 	# confess trace) always starts on a fresh line and cannot be confused
+</span><span class="">  713: 	# with a path inside the message.
+</span><span class="">  714: 	$text =~ s/\n\s*at [^\n]+ line \d+[^\n]*\.\n(?:\t[^\n]*\n?)*\z/\n/;
+</span><span class="">  715: 
+</span><span class="">  716: 	# autodie and plain die put the location on the same line instead.  A
+</span><span class="">  717: 	# die inside a string eval names &quot;(eval N)&quot;, which has a space in it.
+</span><span class="">  718: 	# A string eval&#39;s location may name where it was compiled, as autodie&#39;s
+</span><span class="">  719: 	# generated code does: &quot;at (eval 284)[.../Fatal.pm:1712] line 146.&quot;
+</span><span class="">  720: 	$text =~ s/ at (?:\(eval \d+\)(?:\[[^\]]*\])?|\S+) line \d+\.?\s*\z//;
+</span><span class="">  721: 	$text =~ s/\s+\z//;
+</span><span class="">  722: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  723: 	return $text;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  724: }
+</span><span class="">  725: 
+</span><span class="">  726: # _select
+</span><span class="">  727: # Purpose:     choose the plural or gender form of a catalogue entry.
+</span><span class="">  728: # Entry:       $entry is a string or a selector hash; $args holds count/gender;
+</span><span class="">  729: #              $language names the plural rule.
+</span><span class="">  730: # Exit:        returns a string (an empty one if a selector has no usable form).
+</span><span class="">  731: # Side effects: none.
+</span><span class="">  732: sub _select :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">733 → 737 → 751</span></span>  733: 	my ($entry, $args, $language) = @_;
+</span><span class="">  734: 
+</span><span class="">  735: 	# Selectors may nest (gender, then count), so keep choosing until a
+</span><span class="">  736: 	# plain string is left.
+</span><span class="">  737: 	while (ref($entry) eq &#39;HASH&#39;) {
+</span><span class="">  738: 		my $by = $entry-&gt;{$SELECT_KEY} || $SELECT_COUNT;
+</span><span class="">  739: 		my $form;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  740: 		if ($by eq $SELECT_GENDER) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  741: 			$form = defined $args-&gt;{gender} ? $args-&gt;{gender} : $OTHER;
+</span><span class="">  742: 		} else {
+</span><span class="">  743: 			my $rule = $PLURAL_RULE{$language} || $PLURAL_RULE{$FALLBACK};
+</span><span class="">  744: 			my $count = defined $args-&gt;{count} &amp;&amp; $args-&gt;{count} =~ /\A-?\d+(?:\.\d+)?\z/
+</span><span class="">  745: 				? $args-&gt;{count} : 0;
+</span><span class="">  746: 			$form = $rule-&gt;($count);
+</span><span class="">  747: 		}
+</span><span class="">  748: 		$entry = defined $entry-&gt;{$form} ? $entry-&gt;{$form} : $entry-&gt;{$OTHER};
+</span><span class="">  749: 	}
+</span><span class="">  750: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  751: 	return defined $entry ? $entry : &#39;&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  752: }
+</span><span class="">  753: 
+</span><span class="">  754: # _interpolate
+</span><span class="">  755: # Purpose:     replace %{name}FMT placeholders and %% in a template.
+</span><span class="">  756: # Entry:       $template is a string; $args is a hashref.
+</span><span class="">  757: # Exit:        returns the rendered string.
+</span><span class="">  758: # Side effects: none.  sprintf runs with warnings off for the conversion only,
+</span><span class="">  759: #              so an argument of the wrong type renders rather than warns.
+</span><span class="">  760: sub _interpolate :Private {
+</span><span class="">  761: 	my ($template, $args) = @_;
+</span><span class="">  762: 
+</span><span class="">  763: 	$template =~ s{%(?:(%)|\{(\w+)\}([-+ 0#]*\d*(?:\.\d+)?[a-zA-Z]))}{
+</span><span class="">  764: 		defined $1 ? &#39;%&#39; : _format($3, $args-&gt;{$2})
+</span><span class="">  765: 	}ge;
+</span><span class="">  766: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  767: 	return $template;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  768: }
+</span><span class="">  769: 
+</span><span class="">  770: # _format
+</span><span class="">  771: # Purpose:     sprintf one value, treating undef as empty (or 0 for numbers).
+</span><span class="">  772: # Entry:       $conversion is a sprintf conversion without the leading %.
+</span><span class="">  773: # Exit:        returns the formatted value.
+</span><span class="">  774: # Side effects: none.
+</span><span class="">  775: sub _format :Private {
+</span><span class="">  776: 	my ($conversion, $value) = @_;
+</span><span class="">  777: 
+</span><span class="">  778: 	my $numeric = $conversion =~ /[dioxXeEfgGbBu]\z/ ? 1 : 0;
+</span><span class="">  779: 	$value = $numeric ? 0 : &#39;&#39; unless defined $value;
+</span><span class="">  780: 
+</span><span class="">  781: 	no warnings &#39;numeric&#39;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  782: 	return sprintf(&#39;%&#39; . $conversion, $value);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  783: }
+</span><span class="">  784: 
+</span><span class="">  785: # _describe
+</span><span class="">  786: # Purpose:     show the arguments of a message whose key has no entry.
+</span><span class="">  787: # Entry:       $args is a hashref.
+</span><span class="">  788: # Exit:        returns &quot; (k=v, ...)&quot; or &quot;&quot; when there are none.
+</span><span class="">  789: # Side effects: none.
+</span><span class="">  790: sub _describe :Private {
+</span><span class="">  791: 	my ($args) = @_;
+</span><span class="">  792: 
+</span><span class="">  793: 	my @pairs = map { &quot;$_=&quot; . (defined $args-&gt;{$_} ? $args-&gt;{$_} : &#39;&#39;) } sort keys %{$args};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  794: 	return @pairs ? &#39; (&#39; . join(&#39;, &#39;, @pairs) . &#39;)&#39; : &#39;&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  795: }
+</span><span class="">  796: 
+</span><span class="">  797: 1;
+</span><span class="">  798: 
+</span><span class="">  799: __END__
+</span><span class="">  800: 
+</span><span class="">  801: =head1 LIMITATIONS
+</span><span class="">  802: 
+</span><span class="">  803: =over 4
+</span><span class="">  804: 
+</span><span class="">  805: =item * Only English ships.  Other languages are registered at run time; the
+</span><span class="">  806: locale tests use stub catalogues.
+</span><span class="">  807: 
+</span><span class="">  808: =item * The plural rules cover English, German, French, Chinese, Japanese and
+</span><span class="">  809: Korean.  Other languages use the English rule until one is added to
+</span><span class="">  810: C&lt;%PLURAL_RULE&gt;.
+</span><span class="">  811: 
+</span><span class="">  812: =item * Operating-system reasons (C&lt;$!&gt;) come from the C library and follow
+</span><span class="">  813: the process locale set at start-up, not the catalogue language, so a German
+</span><span class="">  814: message can carry an English reason when the C library has no German locale.
+</span><span class="">  815: 
+</span><span class="">  816: =item * Country selection comes from the territory in a locale name, or a bare
+</span><span class="">  817: country code passed to L&lt;/language&gt;.  The distribution performs no GeoIP
+</span><span class="">  818: lookup: a sync tool has no business locating its user.
+</span><span class="">  819: 
+</span><span class="">  820: =back
+</span><span class="">  821: 
+</span><span class="">  822: =head1 AUTHOR
+</span><span class="">  823: 
+</span><span class="">  824: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  825: 
+</span><span class="">  826: =head1 LICENCE AND COPYRIGHT
+</span><span class="">  827: 
+</span><span class="">  828: Copyright 2026 Nigel Horne.
+</span><span class="">  829: 
+</span><span class="">  830: Usage is subject to the GPL2 licence terms.
+</span><span class="">  831: If you use it,
+</span><span class="">  832: please let me know.
+</span><span class="">  833: 
+</span><span class="">  834: =cut
+</span></pre>
+
+<script>
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+}
+
+(function() {
+    const saved = localStorage.getItem('theme');
+    if(saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+    }
+})();
+
+document.addEventListener("mousemove", function(e) {
+	document.querySelectorAll(".lcsaj-tip-text, .cpd-tip-text").forEach(function(tip) {
+		tip.style.left = (e.clientX + 12) + "px";
+		tip.style.top  = (e.clientY + 12) + "px";
+	});
+});
+</script>
+</body>
+</html>
+	
