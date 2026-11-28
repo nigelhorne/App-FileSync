@@ -6,6 +6,11 @@ Revision history for App-FileSync
 	- Added black-box unit tests of every public routine (t/unit.t)
 
 	[ Bug Fixes ]
+	- On Windows, a program that does not exist (such as a mistyped ssh
+	  path) was started through cmd.exe, which only complained on stderr;
+	  it is now the documented "Cannot start" error.
+	- "filesync snapshot --keep 0" was refused ("--keep must be positive")
+	  though it is documented to keep every snapshot; it now does.
 	- A delta push the server refused part-way (a dcopy) hung the sync:
 	  the server waited for data the client never sends, and the client
 	  waited for the refusal.  The refusal now comes back at once.

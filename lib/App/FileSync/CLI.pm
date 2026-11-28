@@ -964,7 +964,8 @@ sub _client_snapshot_create :Private {
 	my %opt;
 	_options(\@args, { 'repo=s' => \$opt{repo}, 'keep=i' => \$opt{keep}, 'config=s' => \$opt{config} }, 'snapshot');
 	_no_more(\@args, 'snapshot');
-	throw('cli.positive', { command => 'snapshot', option => '--keep' }) if defined $opt{keep} && $opt{keep} < 1;
+	# 0 keeps every snapshot, as Client::snapshot_create documents.
+	throw('cli.not_negative', { command => 'snapshot', option => '--keep' }) if defined $opt{keep} && $opt{keep} < 0;
 
 	my $config = App::FileSync::Config::load_client($opt{config});
 	my $name = _one_repo($config, $opt{repo}, 'snapshot');

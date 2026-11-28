@@ -1168,9 +1168,13 @@ subtest 'Lock::acquire' => sub {
 		close $fh;
 		is($child->(), 'held', 'and can once it is released');
 	}
+	# The block above releases the lock where it runs; on Windows it is
+	# skipped, and the lock would still be held for the checks below.
+	close $fh if Scalar::Util::openhandle($fh);
 
 	put_file($path, "note\n");
 	my $again = App::FileSync::Lock::acquire(path => $path, nonblock => 1);
+	ok($again, 'a released lock can be taken again');
 	# Read after releasing it: Windows locks are mandatory, so another handle
 	# cannot read the file while the lock is held.  Truncation would have
 	# happened when acquire opened it, so the content still tells.
@@ -4801,7 +4805,7 @@ subtest 'CLI::_client_settings, _client_verify, _client_restore, snapshots and t
 	like($out, qr{- .*/t/x}, '_print_versions of a vanished version shows dashes');
 
 	is(run_cli('run_client', 'snapshot', 'explode')->{error}, "Unknown snapshot command 'explode' (try: filesync help)", 'an unknown snapshot verb');
-	is(run_cli('run_client', 'snapshot', '--keep', '0')->{error}, 'snapshot: --keep must be positive', '--keep 0');
+	is(run_cli('run_client', 'snapshot', '--keep', '-1')->{error}, 'snapshot: --keep must not be negative', '--keep -1 (0 keeps all)');
 	is(run_cli('run_client', 'snapshot')->{error}, "Repo 'docs' is a client, not a replica; only a replica keeps snapshots", 'a client has no snapshots');
 	is(run_cli('run_client', 'snapshot', 'restore')->{error}, 'snapshot restore: DATE is required', 'snapshot restore without a date');
 	is(run_cli('run_client', 'snapshot', 'list', 'x')->{error}, 'snapshot list: unexpected arguments: x', 'a stray argument');
@@ -4955,5 +4959,839 @@ subtest 'Constants::MODE_MASK leaves out the set-id bits' => sub {
 	is($App::FileSync::Constants::MODE_MASK & oct(6000), 0, 'no setuid or setgid');
 	is($App::FileSync::Constants::MODE_MASK & oct(1777), oct(1777), 'permissions and the sticky bit are kept');
 };
+
+# ============================================================================
+# Functions that had no subtest of their own
+# ============================================================================
+#
+# Each subtest below takes one function that was only reached through its
+# callers and attacks it directly: malformed arguments, collaborators that
+# fail part-way, a server that lies or hangs up, a full disk.  Most of the
+# checks are of the refusals, because a helper that only works on good input
+# is the one that corrupts a tree on bad input.
+
+Readonly my %GAP => (
+	bad_ids       => [ undef, '', '.', '..', '../x', 'a/b', "a\nb", '-x', 'a' x 65, "a\x00b" ],
+	small_chunk   => 2,
+	entries       => 5,
+	many_entries  => 10_000,
+	big_file      => 70_000,
+	local_days    => 7,
+	date          => '2026-11-28',
+	snapshot_path => '/snapshots/2026-11-28',
+	locked_text   => 'another run holds the lock',
+);
+
+# Purpose: what a call printed on standard error (the logger's fallback
+# writes there directly, bypassing select).
+sub stderr_of {
+	my ($code) = @_;
+	my $path = File::Spec->catfile(scratch(), 'stderr');
+	open my $saved, '>&', \*STDERR or die "dup: $!";
+	open STDERR, '>', $path or die "stderr: $!";
+	my @result = eval { $code->() };
+	my $error = $@;
+	open STDERR, '>&', $saved or die "restore: $!";
+	die $error if $error;
+	return (slurp($path), $result[0]);
+}
+
+# Purpose: a transport double: real pipes, so a Protocol can be built on it,
+# with an error text of the test's choosing and a count of closes.
+{
+	package Function::Transport;
+	sub new {
+		my ($class, %args) = @_;
+		pipe(my $reader, my $writer) or die "pipe: $!";
+		return bless { reader => $reader, writer => $writer, closed => 0, text => $args{text} }, $class;
+	}
+	sub reader { return $_[0]{reader} }
+	sub writer { return $_[0]{writer} }
+	sub close { $_[0]{closed}++; return 1 }
+	sub error_text { return $_[0]{text} }
+}
+
+# --- Admin ------------------------------------------------------------------
+
+subtest 'Admin::_valid_repo and _valid_client' => sub {
+	# Strategy: both stand between a command-line argument and a path on
+	# the server, so every shape of hostile id must be refused with the
+	# reason, and a good one must come back unchanged.
+	my $admin = new_admin();
+	is($admin->_valid_repo('docs'), 'docs', 'a good repo name is returned');
+	is($admin->_valid_client('pc-1.home'), 'pc-1.home', 'a good client id is returned');
+	for my $bad (@{ $GAP{bad_ids} }) {
+		my $shown = defined $bad ? $bad =~ s/([^\x20-\x7e])/sprintf('\\x%02x', ord $1)/ger : 'undef';
+		my (undef, $repo_reason) = App::FileSync::validate_repo_name($bad);
+		my (undef, $client_reason) = App::FileSync::validate_client_id($bad);
+		error_is(sub { $admin->_valid_repo($bad) }, "Invalid repo name: $repo_reason", "repo name $shown");
+		error_is(sub { $admin->_valid_client($bad) }, "Invalid client id: $client_reason", "client id $shown");
+	}
+	preserves_globals(sub { $admin->_valid_repo('docs'); $admin->_valid_client('pc') }, '_valid_repo and _valid_client');
+};
+
+subtest 'Admin::_store' => sub {
+	# Strategy: the store is where every admin action touches disk, so a
+	# bad name must be refused before a path is built from it, and a
+	# missing repo must be reported rather than created.
+	my $admin = new_admin();
+	my $store = $admin->_store('docs');
+	isa_ok($store, 'App::FileSync::Store');
+	is($store->master_dir, File::Spec->catdir($admin->root, 'master', 'docs'), 'for this root and repo');
+	freed_ok(sub { $admin->_store('docs') }, 'the store');
+	is($admin->_store('ghost', { name => 'given' })->config->{name}, 'given', 'a config passed in is used, not read');
+	error_is(sub { $admin->_store('../etc') }, "Invalid repo name: bad repo name '../etc'", 'a hostile name is refused first');
+	error_is(sub { $admin->_store('ghost') }, "No such repo 'ghost' under ${\ $admin->root } (run filesync-admin repo create)", 'a missing repo');
+	my $foreign = App::FileSync::Admin->new(root => $admin->root, logger => Function::Logger->new, language => 'en');
+	is($foreign->_store('docs')->{language}, 'en', 'the admin\'s language reaches the store');
+};
+
+# --- Store ------------------------------------------------------------------
+
+subtest 'Store::_load_entries' => sub {
+	# Strategy: the index and bases are read on every session, so whatever
+	# a crash or a hand edit leaves in them must either load or be refused
+	# by name; it must never be half-read as entries.
+	my $store = App::FileSync::Store->new(root => new_admin()->root, repo => 'docs');
+	my $path = File::Spec->catfile(scratch(), 'entries.json');
+	is_deeply($store->_load_entries($path), {}, 'no file: empty');
+	for my $odd ('[1,2]', '"text"', '{"version":1}', '{"entries":[1]}', '{"entries":"x"}', 'null') {
+		put_file($path, $odd);
+		is_deeply($store->_load_entries($path), {}, "not entries: $odd");
+	}
+	for my $broken ('{broken', '', "{\"entries\":{}}\x00garbage") {
+		put_file($path, $broken);
+		my $shown = $broken =~ s/\x00/\\0/gr;
+		like(do { eval { $store->_load_entries($path) }; strip_location($@) }, qr/\ACannot parse \Q$path\E: \S/, "refused by name: '$shown'");
+	}
+	SKIP: {
+		skip 'root ignores permissions', 1 if $> == 0 || $^O eq $CONFIG{win32};
+		put_file($path, '{"entries":{}}');
+		chmod 0, $path;
+		like(do { eval { $store->_load_entries($path) }; strip_location($@) }, qr/\ACannot read \Q$path\E: \S/, 'an unreadable file');
+		chmod oct(600), $path;
+	}
+	local $@ = $CONFIG{sentinel};
+	put_file($path, '{"entries":{"a":{"t":"f"}}}');
+	is_deeply($store->_load_entries($path), { a => { t => 'f' } }, 'a good file');
+	is($@, $CONFIG{sentinel}, '... and the caller\'s $@ survives the parse');
+};
+
+subtest 'Store::_save_entries' => sub {
+	# Strategy: a save must be all or nothing, so a failing write leaves
+	# the old file, and whatever is saved loads back the same.
+	my $store = App::FileSync::Store->new(root => new_admin()->root, repo => 'docs');
+	my $path = File::Spec->catfile(scratch(), 'entries.json');
+	is($store->_save_entries($path, undef), 1, 'undef entries are saved as none');
+	is(slurp($path), qq({"entries":{},"version":1}\n), 'as { version, entries }, one line');
+	my %many = map { ("dir/f$_" => { t => 'f', h => 'x' x 64, s => $_ }) } 1 .. $GAP{many_entries};
+	$store->_save_entries($path, \%many);
+	is(scalar keys %{ $store->_load_entries($path) }, $GAP{many_entries}, 'a large index round-trips');
+	my $before = slurp($path);
+	{
+		my $guard = mock_scoped 'App::FileSync::Store::write_atomic' => sub { die "disk full\n" };
+		throws_ok { $store->_save_entries($path, { a => {} }) } qr/\Adisk full\n\z/, 'a failed write is raised unchanged';
+	}
+	is(slurp($path), $before, '... and the old file is untouched');
+	my $nasty = { "a\nb" => { t => 'f' }, "\x{263a}" => { t => 'f' }, '%s%n' => { t => 'f' } };
+	$store->_save_entries($path, $nasty);
+	is(scalar keys %{ $store->_load_entries($path) }, 3, 'names with newlines, wide characters and format codes survive');
+};
+
+# --- Server -----------------------------------------------------------------
+
+subtest 'Server::_open_upload' => sub {
+	# Strategy: an upload header comes straight from the client, and its
+	# fields end up in chmod, utime and a size check, so each malformed
+	# field must be refused by name before a temporary is made.
+	my ($server) = new_server();
+	my %good = (p => 'up.txt', s => 3, h => Digest::SHA::sha256_hex('abc'), m => 1_700_000_000, mode => oct(644));
+	my $upload = $server->_open_upload('up.txt', \%good);
+	ok(-e $upload->{temp}, 'a temporary beside the target');
+	is(File::Basename::dirname($upload->{temp}), $server->{store}->master_dir, '... in the master');
+	is_deeply([ @{$upload}{qw(got size hash)} ], [ 0, 3, $good{h} ], 'nothing received yet, and what was announced');
+	error_is(sub { $server->_open_upload('up.txt', \%good) }, "Already receiving 'up.txt'", 'a second upload of the same path');
+	$server->_discard_upload('up.txt');
+
+	for my $case ([ s => undef ], [ s => -1 ], [ s => '1e3' ], [ s => '3 ' ], [ s => "3\n" ],
+		[ h => undef ], [ h => 'abc' ], [ h => uc $good{h} ], [ h => "$good{h}\n" ],
+		[ m => 'noon' ], [ m => '1e9' ], [ mode => '-1' ], [ mode => '0x1ff' ], [ mode => 'rwx' ]) {
+		my ($field, $value) = @{$case};
+		my %message = (%good, $field => $value);
+		delete $message{$field} unless defined $value;
+		my $shown = $value // 'missing';
+		$shown =~ s/\n/\\n/g;
+		error_is(sub { $server->_open_upload('up.txt', \%message) }, "Bad '$field' for 'up.txt'", "$field $shown");
+	}
+	is_deeply([ grep { /\A\.filesync-tmp-/ } @{ App::FileSync::IO::list_dir($server->{store}->master_dir) } ], [],
+		'no refused header left a temporary behind');
+	error_is(sub { $server->_open_upload('../escape', \%good) }, "Unsafe path '../escape': parent path component", 'an unsafe path');
+};
+
+subtest 'Server::_commit_upload' => sub {
+	# Strategy: commit is the last chance to catch a lying client, so the
+	# hash, the size and the final write are each made to fail, and each
+	# failure must leave the master as it was, without a temporary.
+	my ($server) = new_server();
+	my $master = $server->{store}->master_dir;
+	my $temps = sub { [ grep { /\A\.filesync-tmp-/ } @{ App::FileSync::IO::list_dir($master) } ] };
+	my $open = sub {
+		my ($path, $bytes, %override) = @_;
+		my $upload = $server->_open_upload($path, { s => length $bytes, h => Digest::SHA::sha256_hex($bytes), %override });
+		delete $server->{uploads}{$path};
+		print { $upload->{fh} } $bytes;
+		$upload->{sha}->add($bytes);
+		$upload->{got} = length $bytes;
+		return $upload;
+	};
+
+	master_file($server, 'keep.txt', 'old');
+	my $lie = $open->('keep.txt', 'new', h => Digest::SHA::sha256_hex('other'));
+	error_is(sub { $server->_commit_upload('keep.txt', $lie) },
+		"Hash mismatch for 'keep.txt': expected ${\ Digest::SHA::sha256_hex('other') }, got ${\ Digest::SHA::sha256_hex('new') }", 'a hash mismatch');
+	is(slurp(master_file($server, 'keep.txt')), 'old', '... leaves the master copy');
+	my $short = $open->('keep.txt', 'new', s => 4);
+	error_is(sub { $server->_commit_upload('keep.txt', $short) }, "Size mismatch for 'keep.txt': expected 4, got 3", 'a size mismatch');
+	is_deeply($temps->(), [], 'neither left a temporary');
+
+	SKIP: {
+		my $full = full_disk_handle() or skip 'no /dev/full here', 2;
+		my $upload = $open->('full.txt', 'bytes');
+		close $upload->{fh};
+		$upload->{fh} = $full;
+		print {$full} 'bytes';
+		local $SIG{__WARN__} = sub { };
+		like(do { eval { $server->_commit_upload('full.txt', $upload) }; strip_location($@) },
+			qr/\ACannot write \Q$upload->{temp}\E: \S/, 'a write that fails at close: io.write');
+		ok(!-e master_file($server, 'full.txt'), '... and nothing is installed');
+	}
+
+	# A directory holding untracked files is moved to the trash, not
+	# merged into or silently deleted.
+	master_file($server, 'was_dir/ignored.tmp', 'x');
+	my $entry = $server->_commit_upload('was_dir', $open->('was_dir', 'now a file'));
+	is(slurp(master_file($server, 'was_dir')), 'now a file', 'a non-empty directory is replaced by the file');
+	my ($event) = grep { ($_->{reason} // '') eq 'replaced by a file' } map { App::FileSync::json_decode($_) } split /\n/, slurp($server->{store}->journal_path);
+	ok($event && -e File::Spec->catfile($event->{trash}, 'ignored.tmp'), '... after moving it, contents and all, to the trash');
+	is_deeply([ @{$entry}{qw(t s h)} ], [ 'f', 10, Digest::SHA::sha256_hex('now a file') ], 'the index entry');
+	is($server->{applied}{was_dir}, 1, 'and the action is marked applied');
+};
+
+subtest 'Server::_discard_upload' => sub {
+	# Strategy: discard runs on every failure path, so it must be safe to
+	# call for an unknown path, twice, or with handles already closed.
+	my ($server) = new_server();
+	is($server->_discard_upload('never'), 1, 'an unknown path is a no-op');
+	my $upload = $server->_open_upload('d.txt', { s => 1, h => Digest::SHA::sha256_hex('d') });
+	close $upload->{fh};
+	is($server->_discard_upload('d.txt'), 1, 'a handle already closed is fine');
+	ok(!-e $upload->{temp}, 'the temporary is removed');
+	ok(!exists $server->{uploads}{'d.txt'}, 'and the upload forgotten');
+	is($server->_discard_upload('d.txt'), 1, 'discarding again is a no-op');
+	my $again = $server->_open_upload('e.txt', { s => 1, h => Digest::SHA::sha256_hex('e') });
+	unlink $again->{temp};
+	is($server->_discard_upload('e.txt'), 1, 'a temporary already gone is fine');
+	preserves_globals(sub { $server->_discard_upload('never') }, '_discard_upload');
+};
+
+subtest 'Server::_journal' => sub {
+	# Strategy: every journal line must say which client did it, and a
+	# journal that cannot be written must stop the session, not be skipped.
+	my ($server) = new_server();
+	my @events;
+	{
+		my $guard = mock_scoped 'App::FileSync::Store::journal' => sub { push @events, $_[1]; return 1 };
+		is($server->_journal({ action => 'push', path => 'a' }), 1, 'returns 1');
+	}
+	is_deeply(\@events, [ { client => 'pc', action => 'push', path => 'a' } ], 'the session\'s client is added');
+	my $guard = mock_scoped 'App::FileSync::Store::journal' => sub { die "journal full\n" };
+	throws_ok { $server->_journal({ action => 'push' }) } qr/\Ajournal full\n\z/, 'a failed append is raised';
+};
+
+# --- Client -----------------------------------------------------------------
+
+subtest 'Client::_home_file' => sub {
+	# Strategy: every client-side file lives under the home, so the path
+	# must follow FILESYNC_HOME, and no home at all must be an error rather
+	# than a file in the current directory.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	is($client->_home_file('cache', 'docs.json'), File::Spec->catfile($env->{home}, 'cache', 'docs.json'), 'under FILESYNC_HOME');
+	delete @ENV{qw(FILESYNC_HOME HOME USERPROFILE)};
+	error_is(sub { $client->_home_file('x') }, 'Cannot determine your home directory; set FILESYNC_HOME', 'no home');
+};
+
+subtest 'Client::_delete_local' => sub {
+	# Strategy: a local deletion is a move to the trash, so nothing may be
+	# lost, and a path from the server must not reach outside the root.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	is($client->_delete_local('absent.txt'), 1, 'a path already gone needs nothing');
+	is_deeply(App::FileSync::IO::list_dir(File::Spec->catdir($env->{home}, 'trash')) // [], [], '... and nothing reaches the trash');
+	$env->write_file('client', 'sub/doomed.txt', "keep me\n");
+	$client->_delete_local('sub/doomed.txt');
+	ok(!$env->exists_in('client', 'sub/doomed.txt'), 'a file is taken out of the tree');
+	is(scalar @{ App::FileSync::Trash::versions(root => $client->_trash_root, rel => 'sub/doomed.txt') }, 1, '... into the trash');
+	error_is(sub { $client->_delete_local('../outside') }, "Unsafe path '../outside': parent path component", 'a path out of the root');
+	error_is(sub { $client->_delete_local('/etc/passwd') }, "Unsafe path '/etc/passwd': absolute path", 'an absolute path');
+	SKIP: {
+		skip 'no symlinks on Windows', 3 if $^O eq $CONFIG{win32};
+		my $outside = scratch();
+		put_file(File::Spec->catfile($outside, 'victim.txt'), 'not yours');
+		symlink $outside, $env->client_path('link');
+		error_is(sub { $client->_delete_local('link/victim.txt') }, "Refusing to go through symlinked directory ${\ $env->client_path('link') }",
+			'a path through a symlinked directory');
+		ok(-e File::Spec->catfile($outside, 'victim.txt'), '... leaves what the link points at');
+		symlink File::Spec->catfile($outside, 'nothing'), $env->client_path('dangling');
+		$client->_delete_local('dangling');
+		ok(!-l $env->client_path('dangling'), 'a dangling symlink is still moved away');
+	}
+};
+
+subtest 'Client::_prune_local_trash' => sub {
+	# Strategy: both trashes are pruned, each with its own retention, and
+	# a failing prune is not hidden.
+	local %ENV = %ENV;
+	my ($client) = new_client();
+	my @calls;
+	{
+		my $guard = mock_scoped 'App::FileSync::Trash::prune' => sub { my %args = @_; push @calls, [ @args{qw(root days)} ]; return [] };
+		$client->_prune_local_trash({ local_trash_days => $GAP{local_days} });
+		$client->_prune_local_trash({});
+		$client->_prune_local_trash({ local_trash_days => 0 });
+	}
+	is_deeply(\@calls, [
+		[ $client->_trash_root, $GAP{local_days} ], [ $client->_legacy_trash_root, $App::FileSync::Constants::TRASH_DAYS ],
+		[ $client->_trash_root, $App::FileSync::Constants::TRASH_DAYS ], [ $client->_legacy_trash_root, $App::FileSync::Constants::TRASH_DAYS ],
+		[ $client->_trash_root, 0 ], [ $client->_legacy_trash_root, $App::FileSync::Constants::TRASH_DAYS ],
+	], "the repo's retention (0 included, which keeps all), the default when unset, and the legacy trash at the default");
+	my $guard = mock_scoped 'App::FileSync::Trash::prune' => sub { die "cannot prune\n" };
+	throws_ok { $client->_prune_local_trash({}) } qr/\Acannot prune\n\z/, 'a failing prune is raised';
+};
+
+subtest 'Client::_send_manifest' => sub {
+	# Strategy: the manifest is split into parts, so the split is checked at
+	# its boundaries, and a refusal of any part must stop the sync.
+	local %ENV = %ENV;
+	local $App::FileSync::Client::MANIFEST_CHUNK = $GAP{small_chunk};
+	my ($client) = new_client();
+	my $sent = sub {
+		my ($count) = @_;
+		my $conn = Function::Connection->new(map { { ok => 1 } } 1 .. $count + 1);	# one more than needed: an empty tree still sends a part
+		$client->_send_manifest($conn, { map { ("f$_" => { t => 'f' }) } 1 .. $count });
+		return [ map { [ @{$_}{qw(part of)}, scalar @{ $_->{entries} } ] } @{ $conn->{sent} } ];
+	};
+	is_deeply($sent->(0), [ [ 0, 1, 0 ] ], 'an empty tree still sends one (empty) part');
+	is_deeply($sent->($GAP{small_chunk}), [ [ 0, 1, 2 ] ], 'exactly one chunk: one part');
+	is_deeply($sent->($GAP{small_chunk} + 1), [ [ 0, 2, 2 ], [ 1, 2, 1 ] ], 'one more: two parts');
+	is_deeply($sent->($GAP{entries}), [ [ 0, 3, 2 ], [ 1, 3, 2 ], [ 2, 3, 1 ] ], 'several parts, the last short');
+
+	my $conn = Function::Connection->new({ ok => 1 }, { ok => 0, error => 'too big' });
+	error_is(sub { $client->_send_manifest($conn, { map { ("f$_" => {}) } 1 .. $GAP{entries} }) },
+		'Server rejected the manifest: too big', 'a refused second part');
+	is(scalar @{ $conn->{sent} }, 2, '... and no part after it is sent');
+	my $silent = Function::Connection->new({ ok => 1 });
+	throws_ok { $client->_send_manifest($silent, { map { ("f$_" => {}) } 1 .. $GAP{entries} }) } qr/\Aconnection closed\n\z/,
+		'a server that hangs up mid-manifest';
+	my $entries = Function::Connection->new({ ok => 1 });
+	$client->_send_manifest($entries, { 'b' => { t => 'f' }, 'a' => { t => 'd' } });
+	is_deeply([ map { $_->{p} } @{ $entries->{sent}[0]{entries} } ], [ 'a', 'b' ], 'entries go in path order, each with its path');
+};
+
+subtest 'Client::_pull' => sub {
+	# Strategy: a pull replaces a local file with what the server sends, so
+	# every way the server can misbehave - refusing, hanging up, sending
+	# other bytes - must leave the old local copy in place.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client(no_delta => 1);
+	my $hash = Digest::SHA::sha256_hex('hello');
+
+	my $conn = Function::Connection->new({ ok => 1, eof => 1, s => 5, m => 1_700_000_000, _payload => 'hello' }, { ok => 1 });
+	my %after;
+	is($client->_pull($conn, { p => 'new.txt', h => $hash }, \%after), 1, 'a whole-file pull');
+	is($env->read_file('client', 'new.txt'), 'hello', '... installs the file');
+	is_deeply([ @{ $after{'new.txt'} }{qw(t h s)} ], [ 'f', $hash, 5 ], '... records it');
+	is_deeply([ map { $_->{cmd} } @{ $conn->{sent} } ], [ 'get', 'ack' ], '... and acknowledges it');
+
+	$conn = Function::Connection->new({ ok => 1, eof => 0, s => 5, _payload => 'hel' }, { ok => 1, eof => 1, s => 5, _payload => 'lo' }, { ok => 1 });
+	$client->_pull($conn, { p => 'chunked.txt', h => $hash }, {});
+	is_deeply([ map { $_->{off} } grep { $_->{cmd} eq 'get' } @{ $conn->{sent} } ], [ 0, 3 ], 'chunks are asked for at the offset reached');
+
+	$env->write_file('client', 'old.txt', 'original');
+	my @hostile = (
+		[ 'a refusal',  [ { ok => 0, error => 'gone' } ],                    "Cannot read old.txt from the server: gone" ],
+		[ 'other bytes', [ { ok => 1, eof => 1, s => 5, _payload => 'HELLO' }, { ok => 1 } ],
+			"Hash mismatch while copying old.txt: expected $hash, got ${\ Digest::SHA::sha256_hex('HELLO') }" ],
+	);
+	for my $case (@hostile) {
+		my ($name, $replies, $text) = @{$case};
+		error_is(sub { $client->_pull(Function::Connection->new(@{$replies}), { p => 'old.txt', h => $hash }, {}) }, $text, $name);
+	}
+	is($env->read_file('client', 'old.txt'), 'original', 'a refusal or a corrupt transfer leaves the old copy');
+	# The ack reports what the client now holds, so it follows the install:
+	# a refused ack fails the sync with the new copy already in place.
+	error_is(sub { $client->_pull(Function::Connection->new({ ok => 1, eof => 1, s => 5, _payload => 'hello' }, { ok => 0, error => 'no' }),
+		{ p => 'old.txt', h => $hash }, {}) }, 'Server did not accept old.txt: no', 'a refused ack');
+	throws_ok { $client->_pull(Function::Connection->new({ ok => 1, eof => 0, s => 5, _payload => 'he' }), { p => 'cut.txt', h => $hash }, {}) }
+		qr/\Aconnection closed\n\z/, 'a server that hangs up mid-file';
+	ok(!$env->exists_in('client', 'cut.txt'), '... installs nothing');
+	is_deeply([ grep { /\A\.filesync-tmp/ } @{ App::FileSync::IO::list_dir($env->{client}) } ], [], 'and no temporary is left');
+
+	$conn = Function::Connection->new({ ok => 1 });
+	$client->_pull($conn, { p => 'newdir', t => 'd' }, \%after);
+	ok(-d $env->client_path('newdir'), 'a directory is created');
+	is_deeply($conn->{sent}[0], { cmd => 'ack', p => 'newdir', t => 'd' }, '... and acknowledged as one');
+	error_is(sub { $client->_pull(Function::Connection->new({ ok => 0, error => 'no' }), { p => 'dir2', t => 'd' }, {}) },
+		'Server did not accept directory dir2: no', 'a refused directory ack');
+	error_is(sub { $client->_pull(Function::Connection->new, { p => '../x' }, {}) }, "Unsafe path '../x': parent path component",
+		'an unsafe path from the server, before anything is asked for');
+};
+
+subtest 'Client::_pull_delta' => sub {
+	# Strategy: a delta pull is only worth trying for a large regular file;
+	# for anything else it must decline without saying a word to the server,
+	# or the lock-step protocol would fall out of step.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my ($quiet) = new_client(no_delta => 1);
+	my $conn = Function::Connection->new;
+	$env->write_file('client', 'small.txt', 'small');
+	$env->write_file('client', 'big.bin', 'b' x $GAP{big_file});
+	my $abs = sub { $env->client_path($_[0]) };
+	is($client->_pull_delta($conn, { p => 'absent' }, {}, $abs->('absent')), 0, 'no local copy');
+	is($client->_pull_delta($conn, { p => 'small.txt' }, {}, $abs->('small.txt')), 0, 'a local copy below the delta minimum');
+	is($quiet->_pull_delta($conn, { p => 'big.bin' }, {}, $abs->('big.bin')), 0, 'no_delta');
+	make_path($abs->('a_dir'));
+	is($client->_pull_delta($conn, { p => 'a_dir' }, {}, $abs->('a_dir')), 0, 'a directory');
+	SKIP: {
+		skip 'no symlinks on Windows', 1 if $^O eq $CONFIG{win32};
+		symlink $abs->('big.bin'), $abs->('link.bin');
+		is($client->_pull_delta($conn, { p => 'link.bin' }, {}, $abs->('link.bin')), 0, 'a symlink to a large file');
+	}
+	is_deeply($conn->{sent}, [], 'none of them sent anything');
+
+	my $declined = Function::Connection->new({ ok => 1, delta => 0 });
+	is($client->_pull_delta($declined, { p => 'big.bin' }, {}, $abs->('big.bin')), 0, 'the server declines');
+	is_deeply([ map { $_->{cmd} } @{ $declined->{sent} } ], [ 'dsig' ], '... after only the signature');
+	error_is(sub { $client->_pull_delta(Function::Connection->new({ ok => 0, error => 'bad sig' }), { p => 'big.bin' }, {}, $abs->('big.bin')) },
+		'Server refused the signature for big.bin: bad sig', 'a refused signature');
+	my $lying = Function::Connection->new({ ok => 1, delta => 1, s => 1 }, { ok => 1, op => 'copy', off => 0, len => $GAP{big_file} + 1 });
+	error_is(sub { $client->_pull_delta($lying, { p => 'big.bin' }, {}, $abs->('big.bin')) }, 'Bad copy instruction for big.bin',
+		'a copy past the end of the local file');
+	is($env->read_file('client', 'big.bin'), 'b' x $GAP{big_file}, '... leaves the local file');
+};
+
+subtest 'Client::_push' => sub {
+	# Strategy: a push reads the local file and streams it; each step the
+	# server can refuse is refused once, and a file that vanished between
+	# the scan and the push is reported by name.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client(no_delta => 1);
+	$env->write_file('client', 'p.txt', 'pushed');
+	my $hash = Digest::SHA::sha256_hex('pushed');
+
+	my $conn = Function::Connection->new(map { { ok => 1 } } 1 .. 3);
+	is($client->_push($conn, { p => 'p.txt', h => $hash }), 1, 'a push');
+	is_deeply([ map { $_->{cmd} } @{ $conn->{sent} } ], [ 'put', 'chunk', 'chunk_end' ], 'put, the data, chunk_end');
+	is_deeply([ @{ $conn->{sent}[0] }{qw(p s h)} ], [ 'p.txt', 6, $hash ], 'the header announces size and hash');
+	is($conn->{sent}[1]{_bytes}, 'pushed', 'the data is the file');
+	ok(!exists $conn->{sent}[0]{conflict_name}, 'no conflict name for a plain push');
+
+	my $won = Function::Connection->new(map { { ok => 1 } } 1 .. 3);
+	$client->_push($won, { p => 'p.txt', h => $hash, loser_name => 'p (conflict).txt' });
+	is($won->{sent}[0]{conflict_name}, 'p (conflict).txt', 'a conflict this side won names the loser');
+
+	for my $case ([ 1, 'Server refused p.txt: no' ], [ 2, 'Server rejected data for p.txt: no' ], [ 3, 'Cannot store p.txt on the server: no' ]) {
+		my ($refused_at, $text) = @{$case};
+		my @replies = ((map { { ok => 1 } } 1 .. $refused_at - 1), { ok => 0, error => 'no' });
+		error_is(sub { $client->_push(Function::Connection->new(@replies), { p => 'p.txt', h => $hash }) }, $text, "refused at step $refused_at");
+	}
+	my $gone = $env->client_path('gone.txt');
+	error_is(sub { $client->_push(Function::Connection->new, { p => 'gone.txt', h => $hash }) },
+		"Cannot stat $gone: ${\ do { local $! = ENOENT; \"$!\" } }", 'a file that vanished after the scan');
+	my $dir = Function::Connection->new({ ok => 1 });
+	$client->_push($dir, { p => 'd', t => 'd' });
+	is_deeply($dir->{sent}, [ { cmd => 'mkdir', p => 'd' } ], 'a directory is one mkdir');
+	error_is(sub { $client->_push(Function::Connection->new({ ok => 0, error => 'no' }), { p => 'd', t => 'd' }) },
+		'Cannot create directory d on the server: no', 'a refused mkdir');
+};
+
+subtest 'Client::_push_delta' => sub {
+	# Strategy: like the pull, a delta push must decline silently when it
+	# cannot help, and a refused signature must stop the sync.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my ($quiet) = new_client(no_delta => 1);
+	$env->write_file('client', 'big.bin', 'b' x $GAP{big_file});
+	my $abs = $env->client_path('big.bin');
+	my %file = (s => $GAP{big_file}, m => 1, mode => oct(644));
+	my $conn = Function::Connection->new;
+	is($quiet->_push_delta($conn, 'big.bin', $abs, \%file, 'h'), 0, 'no_delta');
+	is($client->_push_delta($conn, 'big.bin', $abs, \%file, undef), 0, 'no planned hash');
+	is($client->_push_delta($conn, 'big.bin', $abs, { %file, s => 1 }, 'h'), 0, 'a small file');
+	is_deeply($conn->{sent}, [], 'none of them asked the server');
+	my $declined = Function::Connection->new({ ok => 1, delta => 0 });
+	is($client->_push_delta($declined, 'big.bin', $abs, \%file, 'h'), 0, 'the server has no version to diff against');
+	error_is(sub { $client->_push_delta(Function::Connection->new({ ok => 0, error => 'no' }), 'big.bin', $abs, \%file, 'h') },
+		'Server refused the signature for big.bin: no', 'a refused signature request');
+	is_deeply([ grep { /\A\.filesync-tmp/ } @{ App::FileSync::IO::list_dir($env->{client}) } ], [], 'no spool file is left behind');
+};
+
+subtest 'Client::_resolve_conflict' => sub {
+	# Strategy: when the master wins, the local copy must be kept under the
+	# loser name before the pull overwrites it, and nothing already at that
+	# name may be clobbered.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my (@pushed, @pulled);
+	my $push = mock_scoped 'App::FileSync::Client::_push' => sub { push @pushed, $_[2]; return 1 };
+	my $pull = mock_scoped 'App::FileSync::Client::_pull' => sub { push @pulled, $_[2]; return 1 };
+
+	$client->_resolve_conflict(undef, { p => 'a.txt', winner => 'client', h => 'H', loser_name => 'a (loser).txt' }, {});
+	is_deeply(\@pushed, [ { p => 'a.txt', t => 'f', h => 'H', loser_name => 'a (loser).txt' } ], 'the client won: push, naming the loser');
+
+	$env->write_file('client', 'b.txt', 'mine');
+	my %after = ('b.txt' => { t => 'f', h => 'mine' });
+	$client->_resolve_conflict(undef, { p => 'b.txt', winner => 'remote', loser_name => 'b (loser).txt' }, \%after);
+	is($env->read_file('client', 'b (loser).txt'), 'mine', 'the master won: the local copy is kept as the loser');
+	is_deeply([ sort keys %after ], [ 'b (loser).txt' ], '... and the record moves with it');
+	is_deeply($pulled[-1], { p => 'b.txt', t => 'f' }, '... then the master\'s version is pulled');
+
+	$env->write_file('client', 'c.txt', 'mine');
+	$env->write_file('client', 'c (loser).txt', 'already here');
+	error_is(sub { $client->_resolve_conflict(undef, { p => 'c.txt', winner => 'remote', loser_name => 'c (loser).txt' }, {}) },
+		"Conflict copy already exists: ${\ $env->client_path('c (loser).txt') }", 'an existing file at the loser name');
+	is($env->read_file('client', 'c (loser).txt'), 'already here', '... is not overwritten');
+	is($env->read_file('client', 'c.txt'), 'mine', '... and the local copy stays');
+	error_is(sub { $client->_resolve_conflict(undef, { p => 'c.txt', winner => 'remote', loser_name => '../evil' }, {}) },
+		"Unsafe path '../evil': parent path component", 'a loser name out of the root');
+
+	my $count = @pulled;
+	$client->_resolve_conflict(undef, { p => 'nothing-here.txt', winner => 'remote', loser_name => 'n.txt' }, {});
+	is(scalar @pulled, $count + 1, 'no local copy: just the pull');
+	ok(!$env->exists_in('client', 'n.txt'), '... with no loser made');
+};
+
+subtest 'Client::_run_session' => sub {
+	# Strategy: the session's own error usually just says the connection
+	# closed; when the transport failed, its text (ssh's complaint) is the
+	# real reason and must replace it.  The transport is closed on every
+	# outcome, and a held lock is a result, not an error.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my $repo = $client->_repo_config;
+	my $transport;
+	my $make = mock_scoped 'App::FileSync::Client::_transport' => sub { return $transport };
+
+	$transport = Function::Transport->new(text => 'Permission denied (publickey).');
+	{
+		my $session = mock_scoped 'App::FileSync::Client::_session' => sub { die "Protocol: connection closed by the peer\n" };
+		my $failed = mock_scoped 'App::FileSync::Protocol::transport_failed' => sub { 1 };
+		throws_ok { $client->_run_session($repo) } qr/\APermission denied \(publickey\)\.\n\z/, "the transport's own complaint";
+	}
+	is($transport->{closed}, 1, '... and the transport is closed');
+
+	for my $case ([ 'an empty transport error', '' ], [ 'no transport error', undef ]) {
+		$transport = Function::Transport->new(text => $case->[1]);
+		my $session = mock_scoped 'App::FileSync::Client::_session' => sub { die "the session's error\n" };
+		my $failed = mock_scoped 'App::FileSync::Protocol::transport_failed' => sub { 1 };
+		throws_ok { $client->_run_session($repo) } qr/\Athe session's error\n\z/, "$case->[0]: the session's error stands";
+	}
+	$transport = Function::Transport->new(text => 'ignored');
+	{
+		my $session = mock_scoped 'App::FileSync::Client::_session' => sub { die "a protocol error\n" };
+		throws_ok { $client->_run_session($repo) } qr/\Aa protocol error\n\z/, 'a healthy transport: the session\'s error stands';
+	}
+	$transport = Function::Transport->new;
+	{
+		my $session = mock_scoped 'App::FileSync::Client::_session' => sub { return { ok => 1, exit => 0 } };
+		is_deeply($client->_run_session($repo), { ok => 1, exit => 0 }, 'success returns the session\'s result');
+		is($transport->{closed}, 1, '... after closing the transport');
+	}
+
+	my $lock = App::FileSync::Lock::acquire(path => $client->_home_file('locks', 'docs.lock'), nonblock => 1);
+	$transport = Function::Transport->new;
+	is($client->_run_session($repo)->{exit}, $App::FileSync::Constants::EXIT_LOCKED, 'a held lock: exit 2, without connecting');
+	is($transport->{closed}, 0, '... the transport was never started');
+	close $lock;
+
+	unlink File::Spec->catfile($env->{client}, '.filesync-root');
+	error_is(sub { $client->_run_session($repo) },
+		"Sync root $env->{client} has no .filesync-root marker (unmounted drive?); refusing to sync", 'no marker: refused before the lock');
+};
+
+subtest 'Client::_session: the hello' => sub {
+	# Strategy: the hello is where the server says no; each refusal must
+	# reach the person with the server's reason, and a lock refusal must be
+	# reported as the normal exit 2 rather than an error.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my $repo = $client->_repo_config;
+	my $session = sub { $client->_session(Function::Connection->new(@_), $repo, $env->{client}) };
+
+	error_is(sub { $session->({ ok => 0, error => "Client 'pc' is not allowed" }) }, "Server refused the session: Client 'pc' is not allowed",
+		'a refusal carries the reason');
+	error_is(sub { $session->({ ok => 0 }) }, 'Server refused the session: unknown error', 'a refusal without a reason');
+	my $locked = $session->({ ok => 0, error => $GAP{locked_text}, code => 'locked' });
+	is_deeply([ @{$locked}{qw(ok exit locked error)} ], [ 0, 2, 1, $GAP{locked_text} ], 'a lock refusal is a result');
+	is_deeply($locked->{summary}, { pulled => 0, pushed => 0, deleted => 0, conflicts => 0 }, '... with an empty summary');
+	throws_ok { $session->() } qr/\Aconnection closed\n\z/, 'a server that hangs up before its hello';
+
+	my $conn = Function::Connection->new({ ok => 0, error => 'x' });
+	eval { $client->_session($conn, $repo, $env->{client}) };
+	my $hello = $conn->{sent}[0];
+	is_deeply([ @{$hello}{qw(cmd client repo role)} ], [ 'hello', 'test-1', 'docs', 'client' ], 'the hello names client, repo and role');
+	is($hello->{proto}, $App::FileSync::Constants::PROTOCOL_VERSION, '... and the protocol');
+};
+
+# --- CLI --------------------------------------------------------------------
+
+subtest 'CLI::_report_error' => sub {
+	# Strategy: the error must reach the person even when the logger itself
+	# cannot be built (a broken settings file is exactly when that happens).
+	my $logger = Function::Logger->new;
+	{
+		my $guard = mock_scoped 'App::FileSync::Settings::logger' => sub { $logger };
+		is(App::FileSync::CLI::_report_error('it broke'), 1, 'logged: 1');
+	}
+	is_deeply($logger->{lines}, [ [ 'error', 'it broke', undef ] ], '... at error level');
+	my $guard = mock_scoped 'App::FileSync::Settings::logger' => sub { die "bad settings\n" };
+	my ($err, $returned) = stderr_of(sub { App::FileSync::CLI::_report_error('it broke') });
+	is($returned, 0, 'no logger: 0');
+	is($err, "it broke\n", '... and the error is printed to stderr instead');
+	preserves_globals(sub { stderr_of(sub { App::FileSync::CLI::_report_error('x') }) }, '_report_error');
+};
+
+subtest 'CLI::_options' => sub {
+	# Strategy: a bad option must give the command's usage line, not
+	# Getopt's text alone, and good options must be taken out of the list.
+	my @args = ('--repo', 'docs', 'rest');
+	is(App::FileSync::CLI::_options(\@args, { 'repo=s' => \my $repo }, 'sync'), 1, 'returns 1');
+	is_deeply([ $repo, @args ], [ 'docs', 'rest' ], 'the option is parsed and removed');
+	local $SIG{__WARN__} = sub { };
+	for my $bad ([ '--nope' ], [ '-n', 'many' ], [ '--repo' ]) {
+		error_is(sub { App::FileSync::CLI::_options([ @{$bad} ], { 'repo=s' => \my $r, 'n=i' => \my $n }, 'sync') },
+			'Usage: filesync sync [--repo NAME] [--dry-run] [--force]', "refused: @{$bad}");
+	}
+};
+
+subtest 'CLI::_client, _client_help and _client_version' => sub {
+	# Strategy: the factory must refuse a hostile repo name from the
+	# command line; help and version must print and exit 0.
+	local %ENV = %ENV;
+	my (undef, $env) = new_client();
+	my $config = App::FileSync::Config::load_client($env->{config_path});
+	isa_ok(App::FileSync::CLI::_client($config, 'docs', logger => Function::Logger->new), 'App::FileSync::Client');
+	error_is(sub { App::FileSync::CLI::_client($config, '../x') }, "Client: bad repo name '../x'", 'a hostile repo name');
+	my ($help, $help_exit) = stdout_of(sub { App::FileSync::CLI::_client_help() });
+	is($help_exit, 0, 'help exits 0');
+	like($help, qr/\Afilesync /, '... and prints the help');
+	my ($version, $version_exit) = stdout_of(sub { App::FileSync::CLI::_client_version() });
+	is($version_exit, 0, 'version exits 0');
+	is($version, "filesync $App::FileSync::VERSION (protocol $App::FileSync::Constants::PROTOCOL_VERSION)\n", '... and prints the version');
+};
+
+subtest 'CLI::_print_verify' => sub {
+	# Strategy: the report is what a person acts on, so each kind of drift
+	# gets its own line, and an empty report must not print stray lines.
+	my %clean = (repo => 'docs', ok => 1, files => 1, rehashed => 0, trusted => 1, known => 1, modified => [], missing => [], extra => []);
+	is((stdout_of(sub { App::FileSync::CLI::_print_verify(\%clean, 1) }))[0], "docs: clean (1 file, 0 rehashed, 1 unchanged)\n", 'clean');
+	my %drift = (%clean, ok => 0, files => 3, rehashed => 2, known => 0,
+		modified => [ { p => 'a', reason => 'size' }, { p => 'b' } ], missing => [ { p => 'c' } ], extra => [ { p => 'd' } ]);
+	is((stdout_of(sub { App::FileSync::CLI::_print_verify(\%drift, 1) }))[0],
+		"docs: drift detected (3 files, 2 rehashed, 1 unchanged)\n"
+		. "  no cached base for this repo (it has not synced yet)\n"
+		. "  modified: a (size)\n  modified: b\n  missing:  c\n  extra:    d\n", 'drift, every kind, and the missing base');
+	unlike((stdout_of(sub { App::FileSync::CLI::_print_verify({ %drift, known => 0 }, 0) }))[0], qr/no cached base/,
+		'the base note only when asked for (the admin has no base)');
+	is((stdout_of(sub { App::FileSync::CLI::_print_verify({ %clean, files => undef }, 0) }))[0], "docs: clean (0 files, 0 rehashed, 1 unchanged)\n",
+		'a missing count is shown as 0');
+};
+
+subtest 'CLI::_warn_locked' => sub {
+	# Strategy: a lock refusal is normal under cron, so it is a warning and
+	# exit 2, never an error.
+	my $logger = Function::Logger->new;
+	my $guard = mock_scoped 'App::FileSync::Settings::logger' => sub { $logger };
+	is(App::FileSync::CLI::_warn_locked('docs', { error => $GAP{locked_text} }), $App::FileSync::Constants::EXIT_LOCKED, 'exit 2');
+	is_deeply($logger->{lines}, [ [ 'warn', "docs: $GAP{locked_text}", undef ] ], 'logged as a warning, naming the repo');
+};
+
+subtest 'CLI::_client_snapshot and its verbs' => sub {
+	# Strategy: the verb is the first word unless it looks like an option,
+	# and each verb's handler checks its own arguments before touching the
+	# replica.  The Client calls are mocked: their behaviour is tested above.
+	local %ENV = %ENV;
+	new_client();
+	my (@created, @restored);
+	my $created = { created => 1, date => $GAP{date}, files => 1, bytes => 5, path => $GAP{snapshot_path}, pruned => [], older => [] };
+	my $create = mock_scoped 'App::FileSync::Client::snapshot_create' => sub { my ($self, %args) = @_; push @created, \%args; return $created };
+	my $list = mock_scoped 'App::FileSync::Client::snapshot_list' => sub { return { snapshots => [] } };
+	my $restored = { date => $GAP{date}, paths => [], files => 2, bytes => 0, to => '/root', into_root => 1 };
+	my $restore = mock_scoped 'App::FileSync::Client::snapshot_restore' => sub { my ($self, %args) = @_; push @restored, \%args; return $restored };
+	my $snapshot = sub { my @args = @_; return stdout_of(sub { App::FileSync::CLI::_client_snapshot(@args) }) };
+	local $SIG{__WARN__} = sub { };	# Getopt complains about the bad options on purpose
+
+	my ($out, $exit) = $snapshot->('--keep', '0');
+	is($exit, 0, 'snapshot --keep 0 exits 0');
+	is($created[-1]{keep}, 0, '... passing 0, which keeps every snapshot');
+	like($out, qr{\Adocs: snapshot \Q$GAP{date}\E taken \(1 file, 5 B\) in \Q$GAP{snapshot_path}\E\n\z}, '... and says what it took');
+	$snapshot->('take');
+	is(scalar @created, 2, '"take" is create');
+	error_is(sub { $snapshot->('--keep', '-1') }, 'snapshot: --keep must not be negative', 'a negative --keep');
+	error_is(sub { $snapshot->('--keep', 'many') }, 'Usage: filesync snapshot [--repo NAME] [--keep N]', 'a non-numeric --keep');
+	error_is(sub { $snapshot->('explode') }, "Unknown snapshot command 'explode' (try: filesync help)", 'an unknown verb');
+	error_is(sub { $snapshot->('create', 'extra') }, 'snapshot: unexpected arguments: extra', 'a stray argument');
+	error_is(sub { $snapshot->('--repo', 'nope') }, "No repo 'nope' in the configuration", 'an unknown repo');
+	is(scalar @created, 2, 'none of the refusals reached the replica');
+
+	%{$created} = (created => 0, date => $GAP{date});
+	is(($snapshot->())[0], "docs: snapshot $GAP{date} already exists; left as it was\n", 'a second snapshot the same day');
+	%{$created} = (exit => $App::FileSync::Constants::EXIT_LOCKED, error => $GAP{locked_text});
+	{
+		my $logger = mock_scoped 'App::FileSync::Settings::logger' => sub { Function::Logger->new };
+		is(($snapshot->())[1], $App::FileSync::Constants::EXIT_LOCKED, 'a held lock: exit 2');
+		%{$restored} = (exit => $App::FileSync::Constants::EXIT_LOCKED, error => $GAP{locked_text});
+		is(($snapshot->('restore', $GAP{date}))[1], $App::FileSync::Constants::EXIT_LOCKED, '... for restore too');
+	}
+
+	is(($snapshot->('list'))[0], "No snapshots for docs\n", 'list: none');
+	%{$restored} = (date => $GAP{date}, paths => [], files => 2, bytes => 0, to => '/root', into_root => 1);
+	($out, $exit) = $snapshot->('restore', $GAP{date});
+	is($exit, 0, 'restore exits 0');
+	like($out, qr/\Adocs: restored the whole tree from snapshot \Q$GAP{date}\E \(2 files, 0 B\) to \/root\nnote: /, '... and warns about the root');
+	error_is(sub { $snapshot->('restore') }, 'snapshot restore: DATE is required', 'restore without a date');
+	error_is(sub { $snapshot->('restore', $GAP{date}, 'a', 'b') }, 'snapshot restore: unexpected arguments: b', 'restore of two paths');
+};
+
+subtest 'CLI admin handlers' => sub {
+	# Strategy: each handler checks its own arguments; a missing or stray
+	# argument must be refused by name before the admin does anything.
+	my $admin = new_admin();
+	my $call = sub { my ($handler, @args) = @_; no strict 'refs'; return stdout_of(sub { &{"App::FileSync::CLI::$handler"}($admin, @args) }) };
+	local $SIG{__WARN__} = sub { };
+
+	my @refusals = (
+		[ '_admin_repo_create',   [],                                'repo create: NAME is required' ],
+		[ '_admin_repo_create',   [ 'x', 'y' ],                      'repo create: unexpected arguments: y' ],
+		[ '_admin_repo_create',   [ '../x' ],                        "Invalid repo name: bad repo name '../x'" ],
+		[ '_admin_repo_create',   [ 'docs' ],                        "Repo 'docs' already exists at ${\ App::FileSync::Config::repo_config_path($admin->root, 'docs') }" ],
+		[ '_admin_repo_list',     [ 'x' ],                           'repo list: unexpected arguments: x' ],
+		[ '_admin_repo_show',     [],                                'repo show: NAME is required' ],
+		[ '_admin_log',           [],                                'log: NAME is required' ],
+		[ '_admin_log',           [ '' ],                            'log: NAME must not be empty' ],
+		[ '_admin_reindex',       [],                                'reindex: NAME is required' ],
+		[ '_admin_verify',        [ 'docs', '--sample', '0' ],       'verify: --sample must be positive' ],
+		[ '_admin_verify',        [],                                'verify: NAME is required' ],
+		[ '_admin_restore',       [ 'docs' ],                        'restore: NAME and PATH is required' ],
+		[ '_admin_restore',       [ 'docs', 'a', 'b' ],              'restore: unexpected arguments: b' ],
+		[ '_admin_client_allow',  [ '--repo', 'docs' ],              'client allow: ID is required' ],
+		[ '_admin_client_allow',  [ 'pc' ],                          'client allow: --repo is required' ],
+		[ '_admin_client_list',   [],                                'client list: --repo is required' ],
+		[ '_admin_client_forget', [ 'pc' ],                          'client forget: --repo is required' ],
+		[ '_admin_client_forget', [ '--repo', 'docs' ],              'client forget: ID is required' ],
+	);
+	for my $case (@refusals) {
+		my ($handler, $args, $text) = @{$case};
+		error_is(sub { $call->($handler, @{$args}) }, $text, "$handler @{$args}");
+	}
+	like(do { eval { $call->('_admin_repo_create', 'x', '--trash-days', '-1') }; strip_location($@) }, qr/--trash-days/,
+		'a bad limit is reported by the option typed');
+	is_deeply($admin->repo_list, [ 'docs' ], 'no refusal created a repo');
+
+	my ($out) = $call->('_admin_repo_create', 'open', '--trash-days', '0', '--max-deletes', '0', '--max-delete-percent', '0');
+	like($out, qr/\ACreated repo 'open'\n  master: /, 'repo create says what it made');
+	like(($call->('_admin_repo_show', 'open'))[0], qr/^trash:   kept forever\nlimits:  none \(any number of deletions\)\nclients: \(none\)$/m,
+		'repo show of a repo with every limit off');
+	is(($call->('_admin_client_list', '--repo', 'docs'))[0], "No clients registered for docs\n", 'client list: none');
+	is(($call->('_admin_client_forget', 'pc', '--repo', 'docs'))[0], "No stored state for pc\n", 'client forget of a client with no base');
+	is(($call->('_admin_client_allow', 'pc', '--repo', 'docs', '--role', 'replica'))[0], "Allowed pc on docs as replica\n", 'client allow');
+	my ($json) = $call->('_admin_reindex', 'docs', '--json');
+	is(App::FileSync::json_decode($json)->{files}, 0, 'reindex --json is JSON');
+	put_file(File::Spec->catfile($admin->root, 'master', 'docs', 'stray.txt'), 'x');
+	is(($call->('_admin_verify', 'docs'))[1], $App::FileSync::Constants::EXIT_DRIFT, 'verify of a drifted master: exit 4');
+	is(($call->('_admin_repo_list'))[0], "docs\nopen\n", 'repo list');
+	my $empty = App::FileSync::Admin->new(root => scratch(), logger => Function::Logger->new);
+	is((stdout_of(sub { App::FileSync::CLI::_admin_repo_list($empty) }))[0], "No repos under ${\ $empty->root }\n", 'repo list of an empty root');
+	error_is(sub { stdout_of(sub { App::FileSync::CLI::_admin_log($admin, 'ghost') }) },
+		"No such repo 'ghost' under ${\ $admin->root } (run filesync-admin repo create)", 'log of an unknown repo');
+};
+
+subtest 'CLI::_admin_dispatch' => sub {
+	# Strategy: the dispatcher parses --root before the command and must
+	# refuse an unknown group or verb without running anything.
+	local $ENV{FILESYNC_ROOT};
+	my $root = new_admin()->root;
+	my $dispatch = sub { my @args = @_; return stdout_of(sub { App::FileSync::CLI::_admin_dispatch(@args) }) };
+	local $SIG{__WARN__} = sub { };
+	is(($dispatch->('--root', $root, 'repo', 'list'))[0], "docs\n", '--root DIR');
+	is(($dispatch->("--root=$root", 'repo', 'list'))[0], "docs\n", '--root=DIR');
+	is(($dispatch->("--root=/nowhere", "--root=$root", 'repo', 'list'))[0], "docs\n", 'the last --root wins');
+	{
+		local $ENV{FILESYNC_ROOT} = $root;
+		is(($dispatch->('repo', 'list'))[0], "docs\n", 'FILESYNC_ROOT');
+	}
+	error_is(sub { $dispatch->('--root') }, 'filesync-admin: --root needs a value', '--root at the end');
+	error_is(sub { $dispatch->('--root', $root, 'explode') }, "Unknown command 'explode' (try: filesync-admin help)", 'an unknown group');
+	error_is(sub { $dispatch->('--root', $root, 'repo') }, "Unknown repo command ''", 'a group without a verb');
+	error_is(sub { $dispatch->('--root', $root, 'client', 'destroy') }, "Unknown client command 'destroy'", 'an unknown verb');
+	error_is(sub { $dispatch->('--root', $root, 'repo', 'create', '--root', '/elsewhere', 'x') },
+		'Usage: filesync-admin repo create NAME [--trash-days N] ...', '--root after the command is not an option of it');
+	my ($help, $exit) = $dispatch->();
+	is($exit, 0, 'no command: help, exit 0');
+	like($help, qr/\Afilesync-admin /, '... on standard output');
+};
+
+
+subtest 'Process::_windows_findable' => sub {
+	# Strategy: Windows hands a program it cannot start to cmd.exe, which
+	# then "starts" and only complains on its stderr, so this check is the
+	# only thing between a missing program and a silent success.  A path
+	# that names nothing must be refused, with or without an extension; a
+	# bare name is Windows' to search for and must be let through.
+	my $dir = scratch();
+	my $exe = put_file(File::Spec->catfile($dir, 'tool.EXE'), 'x');
+	my $find = \&App::FileSync::Process::_windows_findable;
+	is($find->('ssh', undef), 1, 'a bare name is left to the PATH search');
+	is($find->($exe, undef), 1, 'a path to a file');
+	is($find->(File::Spec->catfile($dir, 'tool'), undef), 1, 'a path that names a file once .EXE is added');
+	is($find->(File::Spec->catfile($dir, 'tool'), '.COM;;.EXE'), 1, 'an empty entry in PATHEXT is skipped');
+	is($find->(File::Spec->catfile($dir, 'tool'), '.BAT'), 0, 'not with an extension PATHEXT lacks');
+	is($find->(File::Spec->catfile($dir, 'missing'), undef), 0, 'a path that names nothing');
+	is($find->("$dir/", undef), 0, 'a directory is not a program');
+	is($find->(File::Spec->catfile($dir, 'tool'), ''), 0, 'an empty PATHEXT adds nothing');
+	is($find->('C:tool', undef), 0, 'a drive-relative name counts as a path');
+	preserves_globals(sub { $find->(File::Spec->catfile($dir, 'missing'), undef) }, '_windows_findable');
+};
+
+
+subtest 'Process::_spawn_windows' => sub {
+	# Strategy: on Windows the child inherits the process's standard handles,
+	# so they are pointed at the child's pipes for the moment of the spawn.
+	# The test proves the child gets the pipes, and that the parent's own
+	# handles are put back afterwards, on success and on failure alike: a
+	# handle left pointing at a pipe would send the parent's output to the
+	# child.  It needs system(1, ...) and the Win32 handle flags, so it runs
+	# only in the Windows CI job.
+	plan skip_all => 'Windows only: system(1, ...) and Win32 handle flags' unless $^O eq $CONFIG{win32};
+	open my $null, '>', File::Spec->devnull() or die $!;
+	my @before = map { fileno $_ } \*STDIN, \*STDOUT, \*STDERR;
+
+	my ($pid, $writer, $reader) = App::FileSync::Process::_spawn_windows([ $^X, '-e', 'print scalar <STDIN>' ], fileno($null));
+	ok($pid > 0, 'a child was started');
+	print {$writer} "ping\n";
+	close $writer;
+	is(scalar <$reader>, "ping\n", 'it reads the writer and writes the reader');
+	close $reader;
+	waitpid($pid, 0);
+	is_deeply([ map { fileno $_ } \*STDIN, \*STDOUT, \*STDERR ], \@before, 'the standard handles are put back');
+
+	my $nowhere = File::Spec->catfile(scratch(), 'no-such-program.exe');
+	like(do { eval { App::FileSync::Process::_spawn_windows([$nowhere], fileno($null)) }; strip_location($@) },
+		qr/\ACannot start '\Q$nowhere\E': \S/, 'a program that cannot start: process.spawn');
+	is_deeply([ map { fileno $_ } \*STDIN, \*STDOUT, \*STDERR ], \@before, '... and the handles are put back after a failure too');
+	close $null;
+};
+
 
 done_testing();

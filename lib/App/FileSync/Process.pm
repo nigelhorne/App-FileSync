@@ -11,6 +11,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
+use Errno qw(ENOENT);
 use IO::Handle ();
 use IPC::Open3 ();
 use POSIX qw(WNOHANG);
@@ -19,7 +20,7 @@ use Sub::Private { mode => 'enforce' };
 use Time::HiRes ();
 
 use App::FileSync::Args qw(named);
-use App::FileSync::I18N qw(throw);
+use App::FileSync::I18N qw(throw os_error);
 
 use version; our $VERSION = version->declare('0.002.3');
 
@@ -37,6 +38,11 @@ Readonly::Scalar my $POLL_SECONDS => 0.05;
 
 # Windows: handle inheritance is switched off per handle, not per process.
 Readonly::Scalar my $IS_WINDOWS => $^O eq 'MSWin32';
+
+# What Windows appends to a program name it is asked to run, when PATHEXT is
+# unset, and the characters that make a command a path rather than a name.
+Readonly::Scalar my $DEFAULT_PATHEXT => q{.COM;.EXE;.BAT;.CMD};
+Readonly my $HAS_DIRECTORY => qr{[\\/:]};
 
 # The value waitpid() returns once there is no such child left to reap.
 Readonly::Scalar my $NO_CHILD => -1;
@@ -295,6 +301,14 @@ sub _spawn_windows :Private {
 	my ($command, $stderr) = @_;
 	local $@;	# its evals must not clear the caller's $@
 
+	# Perl hands a one-word command it cannot start to cmd.exe, which starts
+	# fine and only then says the program "is not recognized", so a missing
+	# program would never be the documented process.spawn.  Check first.
+	unless (_windows_findable($command->[0], $ENV{PATHEXT})) {
+		local $! = ENOENT;
+		throw('process.spawn', { program => $command->[0], error => os_error() });
+	}
+
 	pipe(my $child_in, my $writer);
 	pipe(my $reader, my $child_out);
 	_no_inherit($_) for $writer, $reader;
@@ -321,6 +335,22 @@ sub _spawn_windows :Private {
 	CORE::close($child_out);
 
 	return ($pid, $writer, $reader);
+}
+
+# _windows_findable
+# Purpose:     whether Windows could start a program named by a path.
+# Entry:       $program is the command's first word; $pathext is PATHEXT
+#              (undef for the default list).
+# Exit:        returns 1 if $program is a bare name (Windows searches for
+#              those itself, so they are left to it), or names a file, or
+#              names one once an extension from $pathext is added; else 0.
+# Side effects: none.
+sub _windows_findable :Private {
+	my ($program, $pathext) = @_;
+
+	return 1 unless $program =~ $HAS_DIRECTORY;
+	return 1 if -f $program;
+	return (grep { length $_ && -f $program . $_ } split /;/, $pathext // $DEFAULT_PATHEXT) ? 1 : 0;
 }
 
 # _point

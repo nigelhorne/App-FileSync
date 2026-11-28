@@ -373,6 +373,7 @@ USAGE
 	'cli.unexpected'       => '%{command}s: unexpected arguments: %{args}s',
 	'cli.required'         => '%{command}s: %{what}s is required',
 	'cli.positive'         => '%{command}s: %{option}s must be positive',
+	'cli.not_negative'     => '%{command}s: %{option}s must not be negative',
 	'cli.exit_range'       => 'log: --exit must be between 0 and %{max}d',
 	'cli.no_repos'         => 'No repos configured; run filesync init first',
 	'cli.no_repo'          => q{No repo '%{repo}s' in the configuration},

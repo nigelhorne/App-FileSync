@@ -981,6 +981,21 @@ subtest 'strip_location removes same-line locations' => sub {
 
 # --- CLI --------------------------------------------------------------------
 
+subtest 'CLI: snapshot --keep 0 keeps every snapshot, as documented' => sub {
+	# Old: "filesync snapshot --keep 0" failed with "--keep must be positive",
+	# though the help, the website and Client::snapshot_create all say 0
+	# keeps every snapshot.
+	my $env = TestSync->new_env(role => 'replica');
+	$env->write_file('server', 'a.txt', "a\n", $T0);
+	$env->sync();
+	my $out = `$^X -Ilib bin/filesync snapshot --keep 0 2>&1`;
+	is($? >> 8, 0, 'exit 0') or diag($out);
+	like($out, qr/\Adocs: snapshot \d{4}-\d\d-\d\d taken /, 'the snapshot is taken');
+	$out = `$^X -Ilib bin/filesync snapshot --keep -1 2>&1`;
+	is($? >> 8, 1, 'a negative --keep still fails');
+	like($out, qr/snapshot: --keep must not be negative/, '... saying why');
+};
+
 subtest 'CLI: default client id is a valid id' => sub {
 	no warnings 'redefine';
 	my %cases = (
@@ -1162,6 +1177,19 @@ subtest 'Routines that use eval internally leave the caller\'s $@ alone' => sub 
 		$calls{$name}->();
 		is($@, 'an earlier error', $name);
 	}
+};
+
+subtest 'Process: a program that does not exist on Windows is process.spawn' => sub {
+	# Old: on Windows, Perl handed a path it could not start to cmd.exe,
+	# which started, printed "is not recognized as an internal or external
+	# command" on stderr and exited 1, so spawn returned a child instead of
+	# raising process.spawn, and a mistyped ssh path looked like a refusal.
+	plan skip_all => 'only Windows routes a missing program through cmd.exe' unless $^O eq 'MSWin32';
+	my $missing = File::Spec->catfile(tempdir(CLEANUP => 1), 'no-such-program');
+	my $enoent = do { local $! = Errno::ENOENT(); "$!" };
+	my $child = eval { App::FileSync::Process::spawn(command => [$missing], stderr => fileno(STDERR)) };
+	ok(!$child, 'no child is started');
+	is(App::FileSync::I18N::strip_location($@), "Cannot start '$missing': $enoent", 'the documented error');
 };
 
 # --- Settings ---------------------------------------------------------------

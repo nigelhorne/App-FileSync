@@ -700,8 +700,13 @@ sub keeps_globals {
 
 	is($_, $CONFIG{sentinel}, "$name leaves \$_ alone");
 	is($@, $CONFIG{sentinel}, "$name leaves \$\@ alone");
-	ok($left > 0 && $left <= $CONFIG{alarm_seconds}, "$name leaves a pending alarm running")
-		or diag("alarm left: $left");
+	SKIP: {
+		# Windows emulates alarm() with a timer and always reports 0 left, so
+		# whether the call cancelled it cannot be seen there.
+		skip "alarm() reports no time left on Windows", 1 if $^O eq $CONFIG{win32};
+		ok($left > 0 && $left <= $CONFIG{alarm_seconds}, "$name leaves a pending alarm running")
+			or diag("alarm left: $left");
+	}
 
 	return @result;
 }
@@ -2814,7 +2819,10 @@ subtest 'Settings::explain' => sub {
 		{
 			local $ENV{App__FileSync__log_level} = 'debug';
 			my ($row) = grep { $_->{key} eq 'log_level' } @{ App::FileSync::Settings::explain()->{settings} };
-			is_deeply($row, { key => 'log_level', value => 'debug', source => 'env', label => 'App__FileSync__log_level' },
+			# The label is the name as the environment spells it: Windows keeps
+			# environment names in upper case.
+			my ($spelled) = grep { lc $_ eq lc 'App__FileSync__log_level' } keys %ENV;
+			is_deeply($row, { key => 'log_level', value => 'debug', source => 'env', label => $spelled },
 				'an environment variable is named');
 		}
 		covered('Settings::explain/env');
@@ -2901,10 +2909,15 @@ subtest 'Settings::logger' => sub {
 		settings_file($home, { log_file => $log, log_format => '%level%|%message%', log_level => 'warning' });
 		my $logged = sub {
 			my ($logger) = @_;
+			# Only what this logger wrote: Windows cannot remove a log file
+			# another logger still has open, so earlier lines may remain, and
+			# its lines end in CRLF.
+			my $before = -e $log ? -s $log : 0;
 			$logger->debug('d');
 			$logger->warn('w');
 			$logger->error('e');
-			return -e $log ? [ map { (split /\|/)[1] } grep { length } split /\n/, read_text($log) ] : [];
+			return [] unless -e $log;
+			return [ map { (split /\|/)[1] } grep { length } split /\r?\n/, substr(read_text($log), $before) ];
 		};
 
 		my ($logger) = keeps_globals('logger', sub { App::FileSync::Settings::logger() });
@@ -3128,7 +3141,9 @@ subtest 'Process::spawn' => sub {
 	# given, never on the output pipe.
 	my $err_file = File::Spec->catfile(tempdir(DIR => $SCRATCH), 'stderr');
 	open my $err, '>', $err_file or die "open: $!";
-	my $script = '$| = 1; print STDERR "note\n"; my $line = <STDIN>; print "got $line"';
+	# No double quotes: Windows passes the arguments as one command line, and
+	# Perl does not escape quotes inside them.  Raw output keeps LF endings.
+	my $script = 'binmode STDOUT; binmode STDERR; $| = 1; print STDERR qq{note\n}; my $line = <STDIN>; print qq{got $line}';
 
 	my ($child) = keeps_globals('spawn', sub { App::FileSync::Process::spawn(command => [ $^X, '-e', $script ], stderr => fileno($err)) });
 	returns_ok($child, {
@@ -3209,6 +3224,8 @@ my $STUB = File::Spec->catfile($SCRATCH, 'stub-program');
 write_atomic($STUB, <<"STUB");
 #!$^X
 \$| = 1;
+binmode STDOUT;
+binmode STDERR;
 print STDERR "  first complaint\\n\\n\\nsecond complaint  \\n";
 print join("\\t", \@ARGV), "\\n";
 print while <STDIN>;
@@ -3217,6 +3234,17 @@ sleep \$ENV{STUB_SLEEP} if \$ENV{STUB_SLEEP};
 exit(\$ENV{STUB_EXIT} || 0);
 STUB
 chmod oct('755'), $STUB;
+
+# ssh is started as a program, and Windows cannot run a #! script, so there
+# the stand-in for ssh is a batch wrapper that runs the stub with this perl.
+# Perl starts a .cmd through cmd.exe; @echo off keeps cmd out of the pipe.
+my $SSH_STUB = $STUB;
+if ($^O eq $CONFIG{win32}) {
+	$SSH_STUB = "$STUB.cmd";
+	open my $wrapper, '>:raw', $SSH_STUB;
+	print {$wrapper} "\@echo off\r\n\"$^X\" \"$STUB\" %*\r\n";
+	close $wrapper;
+}
 
 subtest 'Transport::Local' => sub {
 	my $transport;
@@ -3275,7 +3303,7 @@ subtest 'Transport::Local' => sub {
 };
 
 subtest 'Transport::SSH::new' => sub {
-	my %good = (server => 'me@host', repo => 'docs', client => 'pc', command => $STUB);
+	my %good = (server => 'me@host', repo => 'docs', client => 'pc', command => $SSH_STUB);
 
 	my ($ssh) = keeps_globals('Transport::SSH->new', sub {
 		App::FileSync::Transport::SSH->new(%good, port => 2222, identity => '/k', known_hosts => '/kh',
@@ -3286,7 +3314,7 @@ subtest 'Transport::SSH::new' => sub {
 
 	my ($argv) = keeps_globals('command', sub { $ssh->command });
 	is_deeply($argv, [
-		$STUB, '-T', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30', '-o', 'ConnectTimeout=10',
+		$SSH_STUB, '-T', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30', '-o', 'ConnectTimeout=10',
 		'-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=/kh', '-i', '/k', '-p', 2222, '-v',
 		'me@host', '/opt/filesync-server', '--repo', 'docs', '--client', 'pc', '--role', 'client', '--proto', 2,
 	], 'the argv, with every option in place');
@@ -3352,7 +3380,7 @@ subtest 'Transport::SSH::new' => sub {
 };
 
 subtest 'Transport::SSH::close and error_text' => sub {
-	my %good = (server => 'host', repo => 'docs', client => 'pc', command => $STUB);
+	my %good = (server => 'host', repo => 'docs', client => 'pc', command => $SSH_STUB);
 
 	my $ssh = App::FileSync::Transport::SSH->new(%good);
 	my ($text) = keeps_globals('error_text', sub { $ssh->error_text });
