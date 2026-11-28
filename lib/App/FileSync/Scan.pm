@@ -60,6 +60,17 @@ my $file_entry = sub {
 			$context->{stats}{skipped}++;
 			return undef;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
 		}
+		# A writer between the lstat and the read would pair the old size and
+		# mtime with the new contents' hash, an entry no upload can satisfy.
+		# Such a file is unknown this run, like an unreadable one: neither
+		# pushed nor taken for a deletion.
+		my @after = Time::HiRes::lstat($abs);
+		unless (@after && $after[$STAT_SIZE] == $size && $after[$STAT_MTIME] == $mtime) {
+			$context->{skipped}{$rel} = message('scan.changed');
+			$context->{unreadable}{$rel} = 1;
+			$context->{stats}{skipped}++;
+			return undef;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
+		}
 		$hash = $sha->hexdigest;
 		$context->{stats}{hashed}++;
 	}
@@ -147,6 +158,7 @@ Skip reasons (in C<skipped>, not raised):
 	scan.cannot_list    a directory cannot be read
 	scan.symlink        symbolic links are not synced
 	scan.special        devices, sockets and fifos are not synced
+	scan.changed        the file changed while it was being hashed
 
 	Key            Meaning               Resolution
 	args.invalid   no root was given     pass root

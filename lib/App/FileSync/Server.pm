@@ -1335,8 +1335,9 @@ sub _append_upload :Private {
 # Entry:       $upload is no longer in uploads.
 # Exit:        returns the new index entry.
 # Side effects: installs the file in the master; updates the index and
-#              base_after; journals the push.  A hash or size mismatch
-#              discards the temporary file and raises.
+#              base_after; journals the push.  A hash or size mismatch, or a
+#              failure while installing, discards the temporary file and
+#              raises.
 sub _commit_upload :Private {
 	my ($self, $path, $upload, %extra) = @_;
 
@@ -1359,13 +1360,23 @@ sub _commit_upload :Private {
 	# (ignored files such as .DS_Store): its listed contents were deleted
 	# earlier in this plan.  Keep it in the trash rather than refuse the file,
 	# which would fail this and every later sync.
-	my $abs = $self->{store}->abs_path($path);
-	if (-d $abs && !-l $abs && @{ list_dir($abs) || [$abs] }) {
-		my $trashed = $self->{store}->move_to_trash($path, time);
-		$self->_journal({ action => 'delete', path => $path, trash => $trashed, reason => 'replaced by a file', result => 'ok' });
+	# The upload is no longer in {uploads}, so _discard_uploads cannot find
+	# the temporary file: a failure from here on removes it before the error
+	# goes on, or it would sit in the master until the stale-temp sweep.
+	my $installed = eval {
+		my $abs = $self->{store}->abs_path($path);
+		if (-d $abs && !-l $abs && @{ list_dir($abs) || [$abs] }) {
+			my $trashed = $self->{store}->move_to_trash($path, time);
+			$self->_journal({ action => 'delete', path => $path, trash => $trashed, reason => 'replaced by a file', result => 'ok' });
+		}
+		$self->{store}->commit_temp($path, $upload->{temp}, $upload->{mtime}, $upload->{mode});
+		1;
+	};
+	unless ($installed) {
+		my $failure = $@;
+		eval { unlink $upload->{temp} } if -e $upload->{temp};
+		die $failure;
 	}
-
-	$self->{store}->commit_temp($path, $upload->{temp}, $upload->{mtime}, $upload->{mode});
 
 	my $entry = {
 		t    => $TYPE_FILE,

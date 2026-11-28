@@ -195,7 +195,6 @@ sub _compare :Private {
 
 		my $type = $type_of->($entry);
 		my $have = $manifest->{$path};
-		my $problem;
 
 		if (!$have) {
 			# The scanner only reports directories that are empty, so an empty

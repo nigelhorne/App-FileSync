@@ -121,9 +121,12 @@ sub new {
 		# Work on a copy: the list usually belongs to the repo config, which
 		# the server sends on to the client after building this object.
 		my $raw = $given;
-		my $negated = $raw =~ s/\A!// ? 1 : 0;
+		# Blanks go first, so "  !keep.log" is a negation as documented, then
+		# any between the "!" and the pattern.
 		$raw =~ s/\A\s+//;
 		$raw =~ s/\s+\z//;
+		my $negated = $raw =~ s/\A!// ? 1 : 0;
+		$raw =~ s/\A\s+//;
 		next unless length $raw;
 
 		my $re = _glob_to_re($raw);

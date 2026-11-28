@@ -1584,4 +1584,62 @@ subtest 'ReDoS: strip_location and Ignore patterns stay linear' => sub {
 	is(App::FileSync::Ignore->new(patterns => [ '*a*b' ])->match('xaxb'), 1, '... and still matches what it should');
 };
 
+subtest 'Ignore: blanks before a "!" do not stop it negating' => sub {
+	# Old: the "!" was looked for before the blanks were trimmed, so
+	# "  !keep.log" became a pattern for a file named "!keep.log".
+	my $ignore = App::FileSync::Ignore->new(patterns => [ '*.log', '  !keep.log  ' ]);
+	is($ignore->match('keep.log'), 0, 're-included');
+	is($ignore->match('other.log'), 1, 'the rest still ignored');
+};
+
+subtest 'JSON: decoding undef fails without a warning' => sub {
+	# Old: "Use of uninitialized value in subroutine entry" came first.
+	my @warnings;
+	local $SIG{__WARN__} = sub { push @warnings, @_ };
+	dies_ok { App::FileSync::json_decode(undef) } 'still an error';
+	is_deeply(\@warnings, [], 'no warning');
+};
+
+subtest 'Scan: a file written while it is hashed is unknown, not mis-described' => sub {
+	# Old: size and mtime from before the read went with the hash of what
+	# was read, an entry no upload could satisfy.
+	my $root = tempdir(CLEANUP => 1);
+	my $file = File::Spec->catfile($root, 'grows.log');
+	open my $fh, '>', $file or die $!;
+	print {$fh} "one\n";
+	close $fh;
+	my $real = \&Digest::SHA::addfile;
+	no warnings 'redefine';
+	local *Digest::SHA::addfile = sub {
+		open my $more, '>>', $file or die $!;
+		print {$more} "two\n";
+		close $more;
+		utime($T0, $T0, $file);
+		return $real->(@_);
+	};
+	my $scan = App::FileSync::Scan::scan(root => $root);
+	ok(!exists $scan->{manifest}{'grows.log'}, 'not in the manifest');
+	ok($scan->{unreadable}{'grows.log'}, 'unknown this run');
+};
+
+subtest 'Server: an upload that fails to install leaves no temporary' => sub {
+	# Old: the upload was already out of {uploads}, so a failure after the
+	# hash check (here, the rename) left its temporary in the master.
+	my $root = tempdir(CLEANUP => 1);
+	my $admin = App::FileSync::Admin->new(root => $root, logger => Log::Abstraction->new(logger => []));
+	$admin->repo_create(name => 'docs');
+	my $server = App::FileSync::Server->new(root => $root, repo => 'docs', client => 'pc', role => 'client',
+		connection => bless({}, 'Regression::NoConnection'), logger => Log::Abstraction->new(logger => []));
+	$server->{store} = App::FileSync::Store->new(root => $root, repo => 'docs');
+	my $upload = $server->_open_upload('a.txt', { s => 1, h => Digest::SHA::sha256_hex('x') });
+	delete $server->{uploads}{'a.txt'};
+	print { $upload->{fh} } 'x';
+	$upload->{sha}->add('x');
+	$upload->{got} = 1;
+	no warnings 'redefine';
+	local *App::FileSync::Store::commit_temp = sub { die "rename refused\n" };
+	throws_ok { $server->_commit_upload('a.txt', $upload) } qr/\Arename refused/, 'the failure is raised';
+	ok(!-e $upload->{temp}, 'the temporary is gone');
+};
+
 done_testing();

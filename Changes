@@ -5,8 +5,21 @@ Revision history for App-FileSync
 	- Added white-box testing
 	- Added black-box unit tests of every public routine (t/unit.t)
 	- Added destructive, boundary and security tests (t/edge_cases.t)
+	- Added data-flow tests: define-use chains, handle and temp-file
+	  lifecycles, permission lockouts mid-operation, races (t/data-flow.t)
 
 	[ Bug Fixes ]
+	- A file written to while the scan was hashing it was described with
+	  its old size and its new hash, an entry no upload could match, so the
+	  sync failed on that file until the writer stopped.  It is now left
+	  for the next run ("changed while being read"), neither pushed nor
+	  taken for a deletion.
+	- An ignore pattern with blanks before its "!" ("  !keep.log") was
+	  taken as a pattern for a file named "!keep.log", not a negation.
+	- When installing an upload failed after its hash was checked, the
+	  temporary file stayed in the master until the hourly stale-file sweep.
+	- Replacing a file that another process removed at the same moment
+	  failed with "No such file or directory".
 	- An ignore pattern with many stars, such as "*a*a*a*a*a*a*a*a*c",
 	  could take minutes to test against one path, stalling every client the
 	  repo config reached.  Matching is now linear, with the same results.

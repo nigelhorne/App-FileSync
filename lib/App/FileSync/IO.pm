@@ -445,6 +445,7 @@ Usage:
 	ΔFS
 	path? : PATH
 	path? ∈ dom FS ∧ (kind path? ≠ dir ∨ children path? = ∅) ⇒ path? ∉ dom FS'
+	path? ∉ dom FS at the removal (removed by another process) ⇒ success
 
 =cut
 
@@ -452,12 +453,16 @@ sub clear_target {
 	my ($path) = @_;
 	local $@;	# its evals must not clear the caller's $@
 
+	# Another process may remove the target between the test and the removal:
+	# it is then gone, which is all this was for.
+	my $gone = sub { !-e $path && !-l $path };
+
 	# Symlinks first: -d follows them, and a link to a directory must be
 	# unlinked, not rmdir'ed.
 	if (-l $path || (-e _ && !-d _)) {
-		eval { unlink $path; 1 } or throw('io.remove', { path => $path, error => os_error($@) });
+		eval { unlink $path; 1 } or $gone->() or throw('io.remove', { path => $path, error => os_error($@) });
 	} elsif (-d _) {
-		eval { rmdir $path; 1 } or throw('io.replace_dir', { path => $path });
+		eval { rmdir $path; 1 } or $gone->() or throw('io.replace_dir', { path => $path });
 	}
 
 	return 1;

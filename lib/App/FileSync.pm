@@ -24,6 +24,12 @@ package App::FileSync;
 # TODO: warn when the client cache is damaged: the run silently re-hashes
 #	every file (no data is at risk; the merge base is on the server).
 #
+# Concurrency:
+# TODO: Trash::move_to_trash picks a free name with -e and then moves, so
+#	two sessions trashing the same path on the same day could overwrite
+#	one version.  The repo lock means only one session per repo runs; if
+#	that ever changes, create the name with O_EXCL (or link/rename-noreplace).
+#
 # Portability:
 # TODO: validate_relpath accepts names Windows treats specially: "a.txt:x"
 #	(an alternate data stream of a.txt), reserved device names (CON,
@@ -310,7 +316,8 @@ else L<JSON::PP>).
 sub json_decode {
 	my ($text) = @_;
 
-	my $data = $JSON->decode($text);
+	# undef is malformed like any other non-JSON, and must not warn first.
+	my $data = $JSON->decode($text // '');
 	$to_bytes->($data);
 
 	return $data;

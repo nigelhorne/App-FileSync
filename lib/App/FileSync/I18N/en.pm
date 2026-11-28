@@ -93,6 +93,7 @@ our %MESSAGES = (
 	'scan.cannot_list' => 'cannot read directory: %{error}s',
 	'scan.symlink'     => 'symbolic link',
 	'scan.special'     => 'not a regular file',
+	'scan.changed'     => 'changed while being read',
 
 	# --------------------------------------------------------------- trash
 	'trash.move'        => 'Cannot move %{from}s to %{to}s: %{error}s',
