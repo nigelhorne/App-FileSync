@@ -783,7 +783,9 @@ subtest 'IO::open_file' => sub {
 
 	error_is(sub { App::FileSync::IO::open_file($path, 'zz') }, "Cannot read $path: Unknown open() mode 'zz'",
 		'an unknown mode still says why (old: an empty reason)');
-	error_is(sub { App::FileSync::IO::open_file($dir, '>') }, "Cannot write $dir: ${\ do { local $! = Errno::EISDIR(); qq{$!} }}", 'a directory cannot be written');
+	# Windows refuses a directory with EACCES rather than EISDIR.
+	my $is_dir = do { local $! = $^O eq 'MSWin32' ? Errno::EACCES() : Errno::EISDIR(); "$!" };
+	error_is(sub { App::FileSync::IO::open_file($dir, '>') }, "Cannot write $dir: $is_dir", 'a directory cannot be written');
 };
 
 subtest 'IO::read_text' => sub {
@@ -1085,8 +1087,12 @@ subtest 'IO::ensure_dir' => sub {
 
 	my $file = put_file(File::Spec->catfile($dir, 'f'), '');
 	my $under = File::Spec->catdir($file, 'x');
-	error_is(sub { App::FileSync::IO::ensure_dir($under) },
-		"Cannot create directory $under: ${\ do { local $! = Errno::EEXIST(); qq{$!} }}", 'a file in the way');
+	# File::Path adds the Windows error text after the errno text there:
+	# "File exists; Cannot create a file when that file already exists".
+	my $exists = do { local $! = Errno::EEXIST(); "$!" };
+	my $error = do { eval { App::FileSync::IO::ensure_dir($under) }; strip_location($@) };
+	like($error, $^O eq 'MSWin32' ? qr/\ACannot create directory \Q$under\E: \Q$exists\E; \S/ : qr/\ACannot create directory \Q$under\E: \Q$exists\E\z/,
+		'a file in the way');
 };
 
 subtest 'IO::_rename_or_discard and _discard' => sub {
@@ -1165,8 +1171,11 @@ subtest 'Lock::acquire' => sub {
 
 	put_file($path, "note\n");
 	my $again = App::FileSync::Lock::acquire(path => $path, nonblock => 1);
-	is(slurp($path), "note\n", 'taking the lock does not truncate the file');
+	# Read after releasing it: Windows locks are mandatory, so another handle
+	# cannot read the file while the lock is held.  Truncation would have
+	# happened when acquire opened it, so the content still tells.
 	close $again;
+	is(slurp($path), "note\n", 'taking the lock does not truncate the file');
 
 	error_is(sub { App::FileSync::Lock::acquire() }, "Lock::acquire: 'path' is required", 'no path');
 	error_is(sub { App::FileSync::Lock::acquire(path => '') }, "Lock::acquire: 'path' must be at least 1 character long", 'an empty path');
@@ -3899,6 +3908,15 @@ subtest 'Server::_for_client and _journal_failed_session' => sub {
 	is($server->_for_client("${root}data/x"), "${root}data/x", 'only a whole path component');
 	$server->{root} = "$root/";
 	is($server->_for_client("$master/a"), 'a', 'a root given with a trailing slash still matches');
+	# The configured spelling as well as the canonical one, which differ on
+	# Windows ("/srv" against "\\srv"); a doubled slash differs everywhere.
+	# The last separator is doubled: POSIX keeps a leading "//" as it is.
+	(my $doubled = $root) =~ s{/(?=[^/]*\z)}{//};
+	$server->{root} = $doubled;
+	is($server->_for_client("under $doubled (x)"), 'under [server root] (x)', 'the root as configured, with no part of it left over');
+	is($server->_for_client("under $root (x)"), 'under [server root] (x)', 'and canonically');
+	$server->{root} = "$doubled//";
+	is($server->_for_client("under $doubled: x"), 'under [server root]: x', 'trailing separators are not part of it');
 
 	$server->{root} = $root;
 	is($server->_journal_failed_session('boom'), 1, 'a failed session is journalled');

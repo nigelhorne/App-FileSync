@@ -834,19 +834,30 @@ subtest 'Server: errors sent to the client name no server paths' => sub {
 		'every one of them' =>
 			[ '/srv/filesync', "Cannot move $master/.filesync-tmp-1 to $master/a.txt: denied", 'Cannot move .filesync-tmp-1 to a.txt: denied' ],
 		'another server path keeps only its place under the root' =>
-			[ '/srv/filesync', "Cannot write $meta: full", 'Cannot write [server root]/.filesync/repos/docs/master.json: full' ],
+			[ '/srv/filesync', "Cannot write $meta: full", 'Cannot write ' . File::Spec->catfile('[server root]', '.filesync', 'repos', 'docs', 'master.json') . ': full' ],
 		'the root on its own' =>
 			[ '/srv/filesync', q{No such repo 'x' under /srv/filesync (run filesync-admin repo create)}, q{No such repo 'x' under [server root] (run filesync-admin repo create)} ],
 		'a root given with a trailing slash' =>
 			[ '/srv/filesync/', "Cannot replace non-empty directory $master/x", 'Cannot replace non-empty directory x' ],
 		'a longer name that only starts with the root is left alone' =>
 			[ '/srv/filesync', "Cannot read $elsewhere", "Cannot read $elsewhere" ],
+		# Old: only the canonical spelling was replaced, so on Windows a
+		# message quoting the configured root ("/srv/filesync", canonically
+		# "\srv\filesync") reached the client unchanged.  A doubled slash
+		# stands in for the difference on every platform.
+		'the root as configured, not only its canonical form' =>
+			[ '/srv//filesync', q{No such repo 'x' under /srv//filesync (run filesync-admin repo create)}, q{No such repo 'x' under [server root] (run filesync-admin repo create)} ],
 	);
 	for my $case (sort keys %cases) {
 		my ($root, $text, $expected) = @{ $cases{$case} };
 		is($for_client->($root, $text), $expected, $case);
 	}
 
+};
+
+subtest 'Server: a real session names no server paths' => sub {
+	# A separate subtest: its skip_all on a platform that cannot revoke
+	# permissions used to hide the failures of the checks above it.
 	# Through a real session: a master directory that refuses new files stops
 	# the upload's temporary file, and the error names that directory.
 	my $env = TestSync->new_env();

@@ -62,6 +62,9 @@ Revision history for App-FileSync
 	- On some Perls (5.40 in CI) an error from a failed open still ended
 	  with "at (eval N)[.../Fatal.pm:L] line M."; that location is now
 	  removed like any other.
+	- On a Windows server, an error quoting the server root as configured
+	  ("/srv/filesync" rather than "\srv\filesync") reached the client
+	  with the root in it; both spellings are now replaced.
 
 0.002.2	Wed Nov 18 09:33:20 PM EST 2026
 	[ Bug Fixes ]

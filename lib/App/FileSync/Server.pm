@@ -401,8 +401,16 @@ sub _for_client :Private {
 	my $master = File::Spec->catdir($root, 'master', $self->{repo});
 	$text =~ s{\Q$master\E[\\/]}{}g;
 	# Only a whole path component: a root of /srv must not touch /srvdata.
+	# Messages that quote the root as configured use that spelling, which on
+	# Windows is not the canonical one ("/srv/filesync" against
+	# "\srv\filesync"), so both are replaced.
 	my $placeholder = $self->i18n('server.root_placeholder');
-	$text =~ s{\Q$root\E(?=[\\/'"\s:,)]|\z)}{$placeholder}g;
+	(my $given = $self->{root}) =~ s{(?<=.)[\\/]+\z}{};
+	# Longest first: one spelling can contain the other ("/srv//x" holds
+	# "/x"), and replacing the shorter first would leave part of the longer.
+	for my $form (sort { length $b <=> length $a } grep { length } $root, ($given ne $root ? $given : ())) {
+		$text =~ s{\Q$form\E(?=[\\/'"\s:,)]|\z)}{$placeholder}g;
+	}
 
 	return $text;
 }
