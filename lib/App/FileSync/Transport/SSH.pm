@@ -124,6 +124,14 @@ Usage:
 		extra_args        => { type => 'arrayref', optional => 1 },
 	}
 
+Domain and boundaries: C<port> is 1 .. 65535 in at most five ASCII digits
+(0, 65536, a sign, a blank or other scripts' digits are transport.bad_value;
+"" means no C<-p>).  C<server> is an optional C<user@> and a host that starts
+and ends with a letter or digit, or a bracketed IPv6 address; "" is
+transport.missing.  C<repo> and C<client> follow
+L<App::FileSync/validate_client_id>.  C<extra_args>, C<known_hosts> and
+C<identity> may hold any bytes except NUL and newline.
+
 =head4 OUTPUT
 
 	{ type => 'object', isa => 'App::FileSync::Transport::SSH' }

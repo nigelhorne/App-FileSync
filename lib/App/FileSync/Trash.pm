@@ -650,7 +650,7 @@ sub _check_rel :Private {
 sub _midnight_epoch :Private {
 	my ($year, $month, $day) = @_;
 
-	my $epoch = eval { Time::Local::timegm(0, 0, 0, $day, $month - 1, $year) };
+	my $epoch = eval { Time::Local::timegm_modern(0, 0, 0, $day, $month - 1, $year) };
 	return $epoch;
 }
 

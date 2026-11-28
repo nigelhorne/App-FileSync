@@ -66,7 +66,7 @@ WriteMakefile(
 		'Sub::Protected' => '0.03',
 		'Sys::Hostname'  => 0,
 		'Time::HiRes'    => 0,
-		'Time::Local'    => 0,
+		'Time::Local'    => '1.27',	# timegm_modern
 		'version'        => '0.77',
 		%windows_only,
 	}, TEST_REQUIRES   => {

@@ -137,6 +137,10 @@ Usage:
 
 	[ { name => 'size', type => 'integer', min => 0, optional => 1 } ]
 
+Domain: undef and 0 .. C<$BLOCK * $MAX_BLOCKS> (64 MiB) give C<$BLOCK>; one
+byte more gives a larger whole-KiB block, so the file is at most
+C<$MAX_BLOCKS> blocks; the block never exceeds C<$MAX_DELTA_BLOCK> (1 MiB).
+
 =head4 OUTPUT
 
 	{ type => 'integer', min => 1024 }

@@ -7,8 +7,19 @@ Revision history for App-FileSync
 	- Added destructive, boundary and security tests (t/edge_cases.t)
 	- Added data-flow tests: define-use chains, handle and temp-file
 	  lifecycles, permission lockouts mid-operation, races (t/data-flow.t)
+	- Added domain tests: equivalence partitions and boundary values of
+	  every documented input, including multibyte text (t/domain.t)
 
 	[ Bug Fixes ]
+	- A path or conflict-copy name given as a character string was measured
+	  in characters, not bytes, so a name of emoji could pass the 255-byte
+	  component limit or make a conflict copy too long to create.
+	- --since and --until read a year below 1000 as a rolling century
+	  ("0050-01-01" meant 2050) and accepted dates before 1970.  Both are
+	  now refused.  Requires Time::Local 1.27.
+	- A protocol line was only checked against its size limit between
+	  reads, so one that ended inside the last read could be up to 64 KiB
+	  over it.
 	- A file written to while the scan was hashing it was described with
 	  its old size and its new hash, an entry no upload could match, so the
 	  sync failed on that file until the writer stopped.  It is now left

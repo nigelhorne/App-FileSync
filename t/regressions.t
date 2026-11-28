@@ -1642,4 +1642,44 @@ subtest 'Server: an upload that fails to install leaves no temporary' => sub {
 	ok(!-e $upload->{temp}, 'the temporary is gone');
 };
 
+subtest 'Path limits are in bytes, even for a character string' => sub {
+	# Old: a character string was measured in characters, so 64 four-byte
+	# emoji (256 bytes) passed the 255-byte component limit.
+	my ($ok) = App::FileSync::validate_relpath("\x{1F600}" x 64);
+	ok(!$ok, 'a 256-byte component of characters is too long');
+	($ok) = App::FileSync::validate_relpath("\x{1F600}" x 63);
+	ok($ok, 'a 252-byte one is not');
+};
+
+subtest 'conflict_name trims a character string to 200 bytes' => sub {
+	# Old: it was cut to 200 characters, so 100 emoji gave a 433-byte name.
+	my $name = App::FileSync::conflict_name(("\x{1F600}" x 100) . '.txt', 'pc', 0);
+	my $bytes = $name;
+	utf8::encode($bytes);
+	cmp_ok(length $bytes, '<=', 200, 'within 200 bytes');
+	ok(utf8::is_utf8($name), 'still a character string');
+};
+
+subtest 'Dates before 1970, or with a year under 1000, are refused' => sub {
+	# Old: Time::Local::timegm read "0050" as 2050 and "0999" as 2899, and
+	# "1969-12-31" gave a negative epoch.
+	for my $date (qw(0050-01-01 0999-01-01 1969-12-31)) {
+		throws_ok { App::FileSync::parse_since($date) } qr/\ABad --since '\Q$date\E'/, $date;
+	}
+	is(App::FileSync::parse_since('1970-01-01'), 0, '1970-01-01 is still the epoch');
+};
+
+subtest 'Protocol: a line just past MAX_LINE is refused' => sub {
+	# Old: the limit was checked only between reads, so a line that ended
+	# within the same 64 KiB read was accepted however long it was.
+	local $App::FileSync::Protocol::MAX_LINE = 4;
+	my $path = File::Spec->catfile(tempdir(CLEANUP => 1), 'wire');
+	open my $fh, '>', $path or die $!;
+	print {$fh} "12345\n";
+	close $fh;
+	open my $in, '<', $path or die $!;
+	open my $out, '>', File::Spec->devnull() or die $!;
+	throws_ok { App::FileSync::Protocol->new(in => $in, out => $out)->read_line() } qr/\AProtocol: a message from the peer is longer than 4 bytes/, 'refused';
+};
+
 done_testing();

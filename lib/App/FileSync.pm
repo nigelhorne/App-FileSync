@@ -175,6 +175,22 @@ my $to_bytes = sub {
 	return 1;
 };
 
+# $as_bytes
+# Purpose:     the bytes a name has on disk, so byte limits are measured in
+#              bytes even for a character string.
+# Entry:       $text is defined and not a reference.
+# Exit:        returns a byte string: $text itself when it already is one,
+#              else its Latin-1 bytes when every character fits, else its
+#              UTF-8 bytes (the same rule as $to_bytes).
+# Side effects: none; works on a copy.
+# A lexical coderef: validate_relpath calls it once per path in the tree.
+my $as_bytes = sub {
+	my ($text) = @_;
+	return $text unless utf8::is_utf8($text);
+	utf8::encode($text) unless utf8::downgrade($text, 1);
+	return $text;
+};
+
 =encoding utf8
 
 =head1 NAME
@@ -351,6 +367,24 @@ Usage:
 
 	[ { name => 'path', type => 'scalar', optional => 1 } ]
 
+Domain.  Limits are in bytes as the filesystem stores them; a character
+string is measured by its encoded length (Latin-1 when every character fits,
+otherwise UTF-8), so 63 four-byte emoji fit a component and 64 do not.
+
+	Partition          Values                                   Result
+	valid              1 .. 4096 bytes, "/"-separated            (1, undef)
+	                   components of 1 .. 255 bytes; any
+	                   other bytes, including UTF-8, RTL
+	                   overrides and combining marks
+	invalid            undef; a reference; ""                   path.missing,
+	                                                            path.not_text,
+	                                                            path.empty
+	invalid            4097 bytes or more                       path.too_long
+	invalid            a component of 256 bytes or more         path.component_too_long
+	invalid            leading "/", "X:", any "\", NUL,          the key in MESSAGES
+	                   \x01-\x1f or \x7f; an empty, "." or
+	                   ".." component
+
 =head4 OUTPUT
 
 	{ type => 'arrayref', min => 2, max => 2 }
@@ -398,12 +432,14 @@ sub validate_relpath {
 	my ($path) = @_;
 
 	# One key per rejection, checked in order: the first problem found is
-	# the one reported.
+	# the one reported.  The limits are in bytes, as the filesystem counts
+	# them, so a character string is measured by its encoded length.
+	my $bytes = (defined $path && !ref $path) ? $as_bytes->($path) : $path;
 	my $problem =
 		  !defined $path                       ? 'path.missing'
 		: ref $path                            ? 'path.not_text'
 		: !length $path                        ? 'path.empty'
-		: length($path) > $MAX_PATH_BYTES      ? 'path.too_long'
+		: length($bytes) > $MAX_PATH_BYTES     ? 'path.too_long'
 		: $path =~ m{\A/}                      ? 'path.absolute'
 		: $path =~ /\A[A-Za-z]:/               ? 'path.drive'
 		: $path =~ /\\/                        ? 'path.backslash'
@@ -413,7 +449,7 @@ sub validate_relpath {
 
 	# Components are only worth checking once the whole path is plausible.
 	unless (defined $problem) {
-		for my $part (split m{/}, $path, -1) {
+		for my $part (split m{/}, $bytes, -1) {
 			$problem =
 				  $part eq ''                             ? 'path.empty_component'
 				: $part eq '.'                            ? 'path.dot_component'
@@ -456,6 +492,18 @@ Usage:
 =head4 INPUT
 
 	[ { name => 'value', type => 'scalar', optional => 1 } ]
+
+Domain (repo names and client ids alike):
+
+	Partition   Values                                         Result
+	valid       1 .. 64 characters of [A-Za-z0-9._-], the      (1, undef)
+	            first a letter or digit
+	invalid     undef; a reference; ""                         id.missing,
+	                                                           id.not_text, id.empty
+	invalid     65 characters or more (checked first)          id.too_long
+	invalid     a leading ".", "_" or "-"; a space, "/",       id.bad
+	            ":" or "@"; any non-ASCII character or
+	            byte (umlauts, emoji, other scripts' digits)
 
 =head4 OUTPUT
 
@@ -540,6 +588,19 @@ Usage:
 		{ name => 'option', type => 'string', optional => 1 },
 	]
 
+Domain of C<value>:
+
+	Partition   Values                                         Result
+	valid       undef                                          undef
+	valid       1 .. 15 ASCII digits ("0" included)            that epoch
+	valid       YYYY-MM-DD, a real date, 1970-01-01 to         its midnight UTC
+	            9999-12-31 (leap days included)
+	invalid     16 digits or more; "", a sign, a point,        when.bad
+	            an exponent, a blank, another script's digits
+	invalid     a date before 1970, a year under 1000, a       when.bad
+	            day or month out of range (2026-02-30),
+	            fewer digits (2026-1-01), other separators
+
 =head4 OUTPUT
 
 	{ type => 'integer', optional => 1, min => 0 }
@@ -592,6 +653,9 @@ Usage:
 		{ name => 'option', type => 'string', optional => 1 },
 	]
 
+Domain of C<value>: as for L</parse_since>.  A date maps to its last second
+(1970-01-01 gives 86399); an epoch is returned as given.
+
 =head4 OUTPUT
 
 	{ type => 'integer', optional => 1, min => 0 }
@@ -627,9 +691,14 @@ sub _parse_when :Private {
 
 	# ASCII digits only: \d also matches other scripts' digits, which Perl
 	# then numifies as 0.
-	# timegm croaks on a date that does not exist (2026-13-01, 2026-02-30);
-	# that is the same mistake as any other bad value.
-	my $date = sub { my $epoch = eval { Time::Local::timegm(0, 0, 0, $_[2], $_[1] - 1, $_[0]) }; defined $epoch ? [ $epoch, 1 ] : undef };
+	# timegm_modern croaks on a date that does not exist (2026-13-01,
+	# 2026-02-30); that is the same mistake as any other bad value.  Plain
+	# timegm read the year as a rolling century, so 0050-01-01 meant 2050 and
+	# 0999-01-01 meant 2899.  A date before 1970 has no epoch to return.
+	my $date = sub {
+		my $epoch = eval { Time::Local::timegm_modern(0, 0, 0, $_[2], $_[1] - 1, $_[0]) };
+		return (defined $epoch && $epoch >= 0) ? [ $epoch, 1 ] : undef;
+	};
 	my $parsed =
 		  !defined $value                          ? [ undef, 0 ]
 		: $value =~ /\A[0-9]{1,$MAX_EPOCH_DIGITS}\z/  ? [ $value + 0, 0 ]
@@ -817,6 +886,14 @@ Usage:
 		{ name => 'epoch',     type => 'number', optional => 1 },
 	]
 
+Domain.  C<path>: any non-empty relative path, as bytes or characters; the
+result is in the same form.  C<client_id>: any string; characters outside
+C<[A-Za-z0-9._-]> become C<_>, and undef or nothing left gives a placeholder.
+C<epoch>: at least 0; undef means now.  The base name produced is at most 200
+bytes (measured as on disk) and is cut only between UTF-8 characters; a stem
+is never cut below 16 bytes, and an extension too long to keep is cut with
+the stem.
+
 =head4 OUTPUT
 
 	{ type => 'string', min => 1 }
@@ -838,7 +915,12 @@ None.
 sub conflict_name {
 	my ($path, $client_id, $epoch) = @_;
 
-	my ($dir, $stem, $ext) = @{ split_name($path) };
+	# The budget is in bytes.  A character string is worked on as its UTF-8
+	# bytes and handed back as characters; one whose characters all fit in
+	# Latin-1 is already the same string as its bytes.
+	my $bytes = $as_bytes->($path);
+	my $encoded = $bytes ne $path;
+	my ($dir, $stem, $ext) = @{ split_name($bytes) };
 
 	# The id lands in a file name, so anything outside the id alphabet is
 	# flattened rather than trusted.
@@ -861,7 +943,9 @@ sub conflict_name {
 	$room = $MIN_STEM_BYTES if $room < $MIN_STEM_BYTES;
 	$stem = _trim_utf8(substr($stem, 0, $room)) if length($stem) > $room;
 
-	return _join_dir($dir, $stem . $tail);
+	my $name = _join_dir($dir, $stem . $tail);
+	utf8::decode($name) if $encoded;
+	return $name;
 }
 
 # _trim_utf8
@@ -875,7 +959,6 @@ sub conflict_name {
 sub _trim_utf8 :Private {
 	my ($bytes) = @_;
 
-	return $bytes if utf8::is_utf8($bytes);
 	if ($bytes =~ /([\xC0-\xF7])([\x80-\xBF]*)\z/) {
 		my ($lead, $continuation) = (ord $1, length $2);
 		my $needed = $lead >= $UTF8_LEAD_FOUR ? 3 : $lead >= $UTF8_LEAD_THREE ? 2 : 1;

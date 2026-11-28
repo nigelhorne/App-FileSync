@@ -33,7 +33,7 @@ requires 'Sub::Private', '0.07';
 requires 'Sub::Protected', '0.03';
 requires 'Sys::Hostname';
 requires 'Time::HiRes';
-requires 'Time::Local';
+requires 'Time::Local', '1.27';
 requires 'autodie', '2.37';
 requires 'version', '0.77';
 recommends 'Cpanel::JSON::XS';   # JSON::MaybeXS adds it given a compiler

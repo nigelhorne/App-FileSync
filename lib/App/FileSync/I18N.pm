@@ -260,6 +260,18 @@ Usage:
 
 	[ { name => 'locale', type => 'string', optional => 1 } ]
 
+Domain:
+
+	Partition     Example                    Result
+	ll, lll       de, eng                    language only
+	ll_CC, ll-cc  de_DE, de-de               language and country
+	+ .codeset    de_DE.UTF-8, ca_ES@valencia the suffix is ignored
+	LL            DE                         country only
+	nothing       undef, "", C, POSIX,       both undef
+	              C.UTF-8
+	malformed     e, engl, de_DEU, 1de, any  both undef
+	              non-ASCII text
+
 =head4 OUTPUT
 
 	{

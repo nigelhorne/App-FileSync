@@ -394,6 +394,11 @@ Usage:
 		{ name => 'message', type => 'hashref' },
 	]
 
+Domain of C<< $message->{len} >>: absent or 0 .. C<$MAX_WIRE> ASCII digits
+(64 MiB).  C<$MAX_WIRE + 1>, a sign, a point, an exponent, a blank or other
+digits are protocol.bad_length; a length past the end of the stream is
+protocol.eof.
+
 =head4 OUTPUT
 
 	{ type => 'string' }
@@ -460,6 +465,9 @@ Usage:
 		{ name => 'length', type => 'integer', min => 0 },
 	]
 
+Domain of a line (read_line): 0 .. C<$MAX_LINE> bytes before the newline,
+any bytes; one more is protocol.line_too_long.
+
 =head4 OUTPUT
 
 	{ type => 'string' }
@@ -491,6 +499,10 @@ sub read_line {
 		$self->_throw('protocol.line_too_long', { max => $MAX_LINE }) if $from > $MAX_LINE;
 		$self->_fill();
 	}
+
+	# The loop only notices a long line between reads, so one that ended
+	# inside the last read could be up to a read's worth past the limit.
+	$self->_throw('protocol.line_too_long', { max => $MAX_LINE }) if $position > $MAX_LINE;
 
 	my $line = substr($self->{buffer}, 0, $position);
 	substr($self->{buffer}, 0, $position + 1, '');

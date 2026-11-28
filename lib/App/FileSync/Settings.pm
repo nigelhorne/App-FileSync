@@ -560,6 +560,10 @@ Usage:
 		quiet       => { type => 'boolean', optional => 1 },
 	}
 
+Domain of C<level>: one of C<@VALID_LEVELS> in any case; anything else,
+including a near miss ("warnings", " warn") or non-ASCII text, is
+settings.bad_level.
+
 =head4 OUTPUT
 
 	{ type => 'object', isa => 'Log::Abstraction' }

@@ -179,6 +179,26 @@ Usage:
     [ { name => 'path', type => 'scalar', optional => 1 } ]
 ```
 
+Domain.  Limits are in bytes as the filesystem stores them; a character
+string is measured by its encoded length (Latin-1 when every character fits,
+otherwise UTF-8), so 63 four-byte emoji fit a component and 64 do not.
+
+```
+    Partition          Values                                   Result
+    valid              1 .. 4096 bytes, "/"-separated            (1, undef)
+                       components of 1 .. 255 bytes; any
+                       other bytes, including UTF-8, RTL
+                       overrides and combining marks
+    invalid            undef; a reference; ""                   path.missing,
+                                                                path.not_text,
+                                                                path.empty
+    invalid            4097 bytes or more                       path.too_long
+    invalid            a component of 256 bytes or more         path.component_too_long
+    invalid            leading "/", "X:", any "\", NUL,          the key in MESSAGES
+                       \x01-\x1f or \x7f; an empty, "." or
+                       ".." component
+```
+
 ##### Output
 
 ```perl
@@ -264,6 +284,20 @@ Usage:
     [ { name => 'value', type => 'scalar', optional => 1 } ]
 ```
 
+Domain (repo names and client ids alike):
+
+```
+    Partition   Values                                         Result
+    valid       1 .. 64 characters of [A-Za-z0-9._-], the      (1, undef)
+                first a letter or digit
+    invalid     undef; a reference; ""                         id.missing,
+                                                               id.not_text, id.empty
+    invalid     65 characters or more (checked first)          id.too_long
+    invalid     a leading ".", "_" or "-"; a space, "/",       id.bad
+                ":" or "@"; any non-ASCII character or
+                byte (umlauts, emoji, other scripts' digits)
+```
+
 ##### Output
 
 ```perl
@@ -323,6 +357,21 @@ Usage:
     ]
 ```
 
+Domain of `value`:
+
+```
+    Partition   Values                                         Result
+    valid       undef                                          undef
+    valid       1 .. 15 ASCII digits ("0" included)            that epoch
+    valid       YYYY-MM-DD, a real date, 1970-01-01 to         its midnight UTC
+                9999-12-31 (leap days included)
+    invalid     16 digits or more; "", a sign, a point,        when.bad
+                an exponent, a blank, another script's digits
+    invalid     a date before 1970, a year under 1000, a       when.bad
+                day or month out of range (2026-02-30),
+                fewer digits (2026-1-01), other separators
+```
+
 ##### Output
 
 ```perl
@@ -377,6 +426,9 @@ Usage:
             { name => 'option', type => 'string', optional => 1 },
     ]
 ```
+
+Domain of `value`: as for ["parse\_since"](#parse_since).  A date maps to its last second
+(1970-01-01 gives 86399); an epoch is returned as given.
 
 ##### Output
 
@@ -582,6 +634,14 @@ Usage:
             { name => 'epoch',     type => 'number', optional => 1 },
     ]
 ```
+
+Domain.  `path`: any non-empty relative path, as bytes or characters; the
+result is in the same form.  `client_id`: any string; characters outside
+`[A-Za-z0-9._-]` become `_`, and undef or nothing left gives a placeholder.
+`epoch`: at least 0; undef means now.  The base name produced is at most 200
+bytes (measured as on disk) and is cut only between UTF-8 characters; a stem
+is never cut below 16 bytes, and an extension too long to keep is cut with
+the stem.
 
 ##### Output
 

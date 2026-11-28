@@ -276,6 +276,17 @@ Usage:
 		force              => { type => 'boolean', optional => 1 },
 	}
 
+Domain and boundaries:
+
+	deletions, base_size, max_deletes   integers, 0 or more (else args.invalid)
+	max_delete_percent                  0 .. 100, fractions allowed (else args.invalid)
+	deletions = max_deletes             allowed; max_deletes + 1 is refused
+	deletions = int(base_size * pct / 100), at least 1
+	                                    allowed; one more is refused
+	max_deletes = 0 or pct = 0          that limit is off; both 0 allow anything
+	base_size = 0                       the percentage does not apply
+	force true                          every limit is off
+
 =head4 OUTPUT
 
 	{ type => 'string', optional => 1 }
