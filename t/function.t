@@ -5784,10 +5784,15 @@ subtest 'Process::_windows_findable' => sub {
 	is($find->(File::Spec->catfile($dir, 'missing'), undef), 0, 'a path that names nothing');
 	is($find->("$dir/", undef), 0, 'a directory is not a program');
 	is($find->(File::Spec->catfile($dir, 'tool'), ''), 0, 'an empty PATHEXT adds nothing');
-	# A drive-relative name is resolved against the current directory of its
-	# drive, which earlier tests may have left anywhere, so the name is one
-	# that cannot exist there.
-	is($find->("C:no-such-program-$$", undef), 0, 'a drive-relative name counts as a path');
+	# A drive-relative name (a letter and a colon, nothing after it) is a path,
+	# so it is looked up rather than waved through as a bare name.  Which
+	# directory drive C: is in depends on what earlier tests left there, and
+	# the default PATHEXT adds .EXE to whatever is named, so the lookup is made
+	# one no filesystem can resolve: a single component longer than a filename
+	# may be.  Only the colon then decides the answer, which is what is asked.
+	my $unsatisfiable = 'x' x 300;
+	is($find->($unsatisfiable, undef), 1, 'that name on its own is a bare name');
+	is($find->("C:$unsatisfiable", undef), 0, 'a drive-relative name counts as a path');
 	preserves_globals(sub { $find->(File::Spec->catfile($dir, 'missing'), undef) }, '_windows_findable');
 };
 

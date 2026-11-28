@@ -81,6 +81,7 @@ WriteMakefile(
 		'Test::Most'     => 0,
 		'Test::Permissions' => 0,
 		'Test::Returns'  => 0,
+		'Test::Without::Module' => 0,
 		'Tie::Hash'      => 0,
 	}, META_MERGE      => {
 		'meta-spec' => { version => 2 },

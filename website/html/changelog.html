@@ -47,6 +47,9 @@
 
 	<h3>Bug fixes</h3>
 	<ul>
+		<li>Opening a file with an invalid mode could report whatever earlier error
+		was left over (&ldquo;No such file or directory&rdquo; on Perl 5.42) instead
+		of the real reason.</li>
 		<li>A sync that deleted a directory failed with &ldquo;Cannot move &hellip;
 		Invalid cross-device link&rdquo; when the repo and its trash were on
 		different filesystems, on that run and every later one. Files were already

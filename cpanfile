@@ -54,6 +54,7 @@ on 'test' => sub {
 	requires 'Test::Most';
 	requires 'Test::Permissions';
 	requires 'Test::Returns';
+	requires 'Test::Without::Module';
 	requires 'Tie::Hash';
 };
 
