@@ -235,15 +235,22 @@ sub received_upload {
 # Returns ($pid, $to_child, $from_child) once the lock is held.
 sub lock_holder {
 	my ($path, $seconds) = @_;
-	my $script = join ' ',
+	# The script goes in a file rather than "perl -e": Windows rebuilds the
+	# child's command line from the argument list, and the quotes and "$"
+	# in a one-liner do not survive that.
+	my $script = File::Spec->catfile(scratch(), 'hold-lock.pl');
+	put_file($script, join("\n",
+		'use strict; use warnings;',
 		'use App::FileSync::Lock;',
 		'my $fh = App::FileSync::Lock::acquire(path => $ARGV[0]) or die "not held\n";',
-		'$| = 1; print "held\n";',
-		'if ($ARGV[1]) { select(undef, undef, undef, $ARGV[1]) } else { my $wait = <STDIN> }';
+		'$| = 1;',
+		'print "held\n";',
+		'if ($ARGV[1]) { select(undef, undef, undef, $ARGV[1]) } else { my $wait = <STDIN> }',
+		''));
 	my $lib = File::Spec->rel2abs('lib');
-	my $pid = IPC::Open2::open2(my $from_child, my $to_child, $^X, "-I$lib", '-e', $script, $path, $seconds // 0);
+	my $pid = IPC::Open2::open2(my $from_child, my $to_child, $^X, "-I$lib", $script, $path, $seconds // 0);
 	my $line = <$from_child>;
-	die "the lock holder did not start\n" unless defined $line && $line eq "held\n";
+	die "the lock holder did not start\n" unless defined $line && $line =~ /\Aheld\r?\n\z/;
 	return ($pid, $to_child, $from_child);
 }
 
