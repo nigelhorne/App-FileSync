@@ -715,7 +715,9 @@ sub strip_location {
 
 	# autodie and plain die put the location on the same line instead.  A
 	# die inside a string eval names "(eval N)", which has a space in it.
-	$text =~ s/ at (?:\(eval \d+\)|\S+) line \d+\.?\s*\z//;
+	# A string eval's location may name where it was compiled, as autodie's
+	# generated code does: "at (eval 284)[.../Fatal.pm:1712] line 146."
+	$text =~ s/ at (?:\(eval \d+\)(?:\[[^\]]*\])?|\S+) line \d+\.?\s*\z//;
 	$text =~ s/\s+\z//;
 
 	return $text;

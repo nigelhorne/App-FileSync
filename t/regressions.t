@@ -1104,6 +1104,10 @@ subtest 'Args: positional refuses more arguments than names' => sub {
 subtest 'I18N: strip_location removes an eval location' => sub {
 	# Old: "at (eval 12) line 3." was left on the message.
 	is(strip_location("boom at (eval 12) line 3.\n"), 'boom', 'gone');
+	# Old: the form autodie's generated code gives on Perl 5.40, naming
+	# where the eval was compiled, was left on (seen in CI, not locally).
+	is(strip_location("boom at (eval 284)[/perl/lib/5.40.5/Fatal.pm:1712] line 146.\n"), 'boom', 'with its compile location');
+	is(strip_location("boom at (eval 284)[/a path/Fatal.pm:1712] line 146."), 'boom', 'even with a space in the path');
 };
 
 subtest 'IO: set_mtime reports a file it cannot touch' => sub {

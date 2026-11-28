@@ -452,6 +452,9 @@ subtest 'I18N::strip_location' => sub {
 	is($strip->("msg\n at lib/X.pm line 3.\n\tmain::f() called at t/x.t line 9\n"), 'msg', 'a confess trace');
 	is($strip->("msg at lib/X.pm line 3.\n"), 'msg', 'a die location on the same line');
 	is($strip->("Can't open 'x': No such file at (eval 12) line 2.\n"), "Can't open 'x': No such file", 'a string-eval location is removed too');
+	is($strip->("Unknown open() mode 'zz' at (eval 284)[/perl/lib/Fatal.pm:1712] line 146.\n"), "Unknown open() mode 'zz'",
+		'and one naming where the eval was compiled (autodie on Perl 5.40)');
+	is($strip->("x at (eval 1)[unclosed line 2."), "x at (eval 1)[unclosed line 2.", 'an unclosed bracket is not a location');
 	is($strip->("file at home line 5.txt\n at lib/X.pm line 3.\n"), 'file at home line 5.txt', 'a path that looks like a location is kept');
 	is($strip->(undef), '', 'undef is an empty string');
 	is($strip->("trailing   \n\n"), 'trailing', 'trailing whitespace goes');

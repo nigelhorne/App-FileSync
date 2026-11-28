@@ -59,6 +59,9 @@ Revision history for App-FileSync
 	- A message holding a character outside Latin-1 printed "Wide
 	  character" and went out as UTF-8, changing any Latin-1 byte in the
 	  same message.  Such characters are now sent as \u escapes.
+	- On some Perls (5.40 in CI) an error from a failed open still ended
+	  with "at (eval N)[.../Fatal.pm:L] line M."; that location is now
+	  removed like any other.
 
 0.002.2	Wed Nov 18 09:33:20 PM EST 2026
 	[ Bug Fixes ]
