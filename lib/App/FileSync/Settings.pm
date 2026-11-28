@@ -771,8 +771,9 @@ sub _labels_for :Private {
 sub _universal_file :Private {
 	my ($config_file) = @_;
 
-	my ($volume, $directory) = File::Spec->splitpath($config_file);
-	my $base = File::Spec->catpath($volume, $directory, '');
+	# dirname, not splitpath: a bare "app.json" has an empty directory part,
+	# which catfile would turn into the root ("/universal.json").
+	my $base = dirname($config_file);
 	my $ext = $config_file =~ /(\.[^.\/\\]+)\z/ ? $1 : '';
 
 	my %seen;

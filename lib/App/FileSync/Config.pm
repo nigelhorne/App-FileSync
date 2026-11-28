@@ -13,7 +13,7 @@ use File::Spec;
 use JSON::PP ();
 use Sub::Private { mode => 'enforce' };
 
-use App::FileSync qw(json_encode json_decode read_text write_atomic);
+use App::FileSync qw(json_encode json_decode read_text write_atomic validate_repo_name);
 use App::FileSync::Args qw(positional);
 use App::FileSync::Constants qw(
 	$ROOT_MARKER $TEMP_PREFIX $SNAPSHOT_DIR
@@ -491,6 +491,7 @@ Usage:
 =head3 MESSAGES
 
 	Key                 Meaning                        Resolution
+	config.bad_repo     the name is not a valid id     use letters, digits, . _ -
 	config.no_repo      no such repo under the root    filesync-admin repo create
 	config.parse        the file is not valid JSON     fix it by hand
 	config.not_object   the JSON is not an object      fix it by hand
@@ -505,6 +506,7 @@ Usage:
 sub load_repo {
 	my $args = positional(\@_, [qw(root repo)], {%ROOT_REPO}, 'load_repo');
 	my ($root, $repo) = @{$args}{qw(root repo)};
+	_check_repo($repo);
 
 	my $path = repo_config_path($root, $repo);
 	throw('config.no_repo', { repo => $repo, root => $root }) unless -e $path;
@@ -553,9 +555,10 @@ Usage:
 
 =head3 MESSAGES
 
-	Key        Meaning                       Resolution
-	io.mkdir   the directory cannot be made  check permissions
-	io.write   the file cannot be written    check permissions and space
+	Key               Meaning                       Resolution
+	config.bad_repo   the name is not a valid id    use letters, digits, . _ -
+	io.mkdir          the directory cannot be made  check permissions
+	io.write          the file cannot be written    check permissions and space
 
 =head3 FORMAL SPECIFICATION
 
@@ -570,12 +573,27 @@ sub save_repo {
 		config => { type => 'hashref' },
 	}, 'save_repo');
 	my ($root, $repo) = @{$args}{qw(root repo)};
+	_check_repo($repo);
 
 	ensure_dir(repo_meta_dir($root, $repo));
 	my $path = repo_config_path($root, $repo);
 	write_atomic($path, json_encode($args->{config}) . "\n");
 
 	return $path;
+}
+
+# _check_repo
+# Purpose:     refuse a repo name that is not a plain id.
+# Entry:       $repo is the caller's name.
+# Exit:        returns 1, or raises config.bad_repo: the name becomes a
+#              directory under the server root, so "../x" would leave it.
+# Side effects: none.
+sub _check_repo :Private {
+	my ($repo) = @_;
+
+	my ($ok, $reason) = validate_repo_name($repo);
+	throw('config.bad_repo', { reason => $reason }) unless $ok;
+	return 1;
 }
 
 # _load_object

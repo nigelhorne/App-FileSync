@@ -1,6 +1,9 @@
 Revision history for App-FileSync
 
 0.002.3
+	[ Testing ]
+	- Added white-box testing
+
 	[ Bug Fixes ]
 	- A sync that deleted a directory failed with "Cannot move ... Invalid
 	  cross-device link" when the repo and its trash were on different

@@ -151,7 +151,8 @@ Args: C<\@args>, C<\@names> (one per position), C<\%schema>, C<$routine>.
 Returns: a hashref keyed by C<@names>; missing trailing arguments are
 C<undef> and must be C<optional> in the schema.
 
-Side Effects: raises C<args.invalid>.
+Side Effects: raises C<args.invalid>, or C<args.extra> when there are more
+arguments than names.
 
 Usage:
 
@@ -181,6 +182,7 @@ Usage:
 
 	Key            Meaning                                     Resolution
 	args.invalid   an argument is missing or invalid           fix the call
+	args.extra     more arguments than names                   fix the call
 
 =head3 FORMAL SPECIFICATION
 
@@ -191,6 +193,11 @@ Usage:
 
 sub positional {
 	my ($args, $names, $schema, $routine) = @_;
+
+	# More arguments than names breaks the precondition #a <= #n; dropping
+	# the extras silently would hide a caller's mistake.
+	throw('args.extra', { routine => $routine, count => scalar @{$names}, given => scalar @{$args} })
+		if @{$args} > @{$names};
 
 	# Map by position directly: get_params treats a lone hashref argument as
 	# named pairs, which is wrong for a positional routine that takes one.

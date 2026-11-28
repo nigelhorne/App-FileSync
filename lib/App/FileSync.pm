@@ -587,10 +587,13 @@ sub parse_until {
 sub _parse_when :Private {
 	my ($value, $option) = @_;
 
+	# timegm croaks on a date that does not exist (2026-13-01, 2026-02-30);
+	# that is the same mistake as any other bad value.
+	my $date = sub { my $epoch = eval { Time::Local::timegm(0, 0, 0, $_[2], $_[1] - 1, $_[0]) }; defined $epoch ? [ $epoch, 1 ] : undef };
 	my $parsed =
 		  !defined $value                          ? [ undef, 0 ]
 		: $value =~ /\A\d+\z/                      ? [ $value + 0, 0 ]
-		: $value =~ /\A(\d{4})-(\d{2})-(\d{2})\z/  ? [ Time::Local::timegm(0, 0, 0, $3, $2 - 1, $1), 1 ]
+		: $value =~ /\A(\d{4})-(\d{2})-(\d{2})\z/  ? $date->($1, $2, $3)
 		: undef;
 
 	throw('when.bad', { option => $option, value => $value }) unless $parsed;
@@ -748,7 +751,9 @@ Purpose: the name a losing version is kept under.
 Args: C<$path>, C<$client_id> (may be undef), C<$epoch> (default now).
 
 Returns: the original name with C<.conflict-CLIENT-TIMESTAMP> inserted before
-the extension, kept within 200 bytes so it fits common filesystems.
+the extension, kept within 200 bytes so it fits common filesystems.  An
+extension too long to keep is trimmed as part of the stem, and the marker goes
+at the end.
 
 Side Effects: none.
 
@@ -799,6 +804,14 @@ sub conflict_name {
 	$id = $UNKNOWN_CLIENT unless length $id;
 
 	my $tail = ".conflict-$id-" . format_utc($epoch) . $ext;
+
+	# An extension too long to keep beside the minimum stem is treated as part
+	# of the stem, so it is trimmed with it; otherwise the name would pass
+	# 255 bytes and could not be created.
+	if (length($tail) > $CONFLICT_NAME_BYTES - $MIN_STEM_BYTES) {
+		$stem .= $ext;
+		$tail = ".conflict-$id-" . format_utc($epoch);
+	}
 
 	# Keep the whole name inside the 255-byte limit of common filesystems.
 	my $room = $CONFLICT_NAME_BYTES - length($tail);

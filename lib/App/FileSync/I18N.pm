@@ -713,8 +713,9 @@ sub strip_location {
 	# with a path inside the message.
 	$text =~ s/\n\s*at [^\n]+ line \d+[^\n]*\.\n(?:\t[^\n]*\n?)*\z/\n/;
 
-	# autodie and plain die put the location on the same line instead.
-	$text =~ s/ at \S+ line \d+\.?\s*\z//;
+	# autodie and plain die put the location on the same line instead.  A
+	# die inside a string eval names "(eval N)", which has a space in it.
+	$text =~ s/ at (?:\(eval \d+\)|\S+) line \d+\.?\s*\z//;
 	$text =~ s/\s+\z//;
 
 	return $text;

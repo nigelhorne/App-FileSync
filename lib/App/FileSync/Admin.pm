@@ -935,6 +935,8 @@ Usage:
 	admin.no_version_on  no version from that day                pick a listed date
 	admin.not_dir        the export target is not a directory    choose another
 	admin.exists         the destination exists                  move it aside first
+	store.symlink        a directory on the way into the master  remove the symlink
+	                     is a symlink
 
 =head3 FORMAL SPECIFICATION
 
@@ -984,7 +986,9 @@ sub restore {
 		$self->_throw('admin.not_dir', { path => $base }) unless -d $base;
 	}
 
-	my $destination = File::Spec->catfile($base, split m{/}, $path);
+	# Into the master through abs_path, which refuses a symlinked directory
+	# on the way, as every other write into the master does.
+	my $destination = $into_master ? $store->abs_path($path) : File::Spec->catfile($base, split m{/}, $path);
 	$self->_throw('admin.exists', { path => $destination }) if -e $destination || -l $destination;
 
 	App::FileSync::Trash::restore(src => $chosen, to => $destination);

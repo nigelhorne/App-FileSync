@@ -21,6 +21,7 @@ use Digest::SHA ();
 use Readonly;
 use Sub::Private { mode => 'enforce' };
 
+use App::FileSync::Constants qw($MAX_DELTA_BLOCK);
 use App::FileSync::I18N qw(throw os_error);
 use App::FileSync::IO qw(open_file);
 
@@ -32,6 +33,10 @@ our $BLOCK      = 16_384;
 our $MAX_BLOCKS = 4_096;
 our $SCAN_LIMIT = 8 * 1024 * 1024;
 our $LITERAL    = 262_144;
+
+# Copy records carry 32-bit offsets, so no block may start this far into the
+# receiver's file; the bytes beyond it are sent literally.
+our $MAX_OFFSET = 2**32;
 
 # Wire format of a signature record: a 32-bit weak sum then a SHA-256.
 Readonly::Scalar my $WEAK_BYTES   => 4;
@@ -113,7 +118,8 @@ Args: C<$size> in bytes.
 
 Returns: C<$BLOCK> (16 KiB) for files up to C<$BLOCK * $MAX_BLOCKS>; above that,
 a larger whole-KiB block so the signature stays at most about C<$MAX_BLOCKS>
-records.
+records, but never more than C<$MAX_DELTA_BLOCK> (1 MiB), the most the server
+accepts.
 
 Side Effects: none.
 
@@ -142,7 +148,8 @@ None.
 =head3 FORMAL SPECIFICATION
 
 	block_size(s) = BLOCK                                   if s ≤ BLOCK × MAX_BLOCKS
-	              = (⌈⌈s / MAX_BLOCKS⌉ / 1024⌉ + 1) × 1024    otherwise
+	              = min(MAX_DELTA_BLOCK,
+	                    (⌈⌈s / MAX_BLOCKS⌉ / 1024⌉ + 1) × 1024)   otherwise
 
 =cut
 
@@ -153,7 +160,12 @@ sub block_size {
 		? int(($size + $MAX_BLOCKS - 1) / $MAX_BLOCKS)
 		: undef;
 
-	return defined $per_block ? (int(($per_block + $KIB - 1) / $KIB) + 1) * $KIB : $BLOCK;
+	return $BLOCK unless defined $per_block;
+
+	# Past about 4 GiB the block would outgrow what the server accepts; the
+	# signature then stops at $MAX_OFFSET instead.
+	my $rounded = (int(($per_block + $KIB - 1) / $KIB) + 1) * $KIB;
+	return $rounded > $MAX_DELTA_BLOCK ? $MAX_DELTA_BLOCK : $rounded;
 }
 
 =head2 signature
@@ -164,7 +176,8 @@ Args: C<$path>, optional C<$block> length (default L</block_size>).
 
 Returns: C<{ size, blocklen, blocks =E<gt> [ [ weak, strong ], ... ] }>, one pair
 per full block (a short final block is not included; its bytes are simply never
-reused), or C<undef> for a missing file or one smaller than C<$MIN_SIZE>.
+reused) that starts before C<$MAX_OFFSET> (4 GiB, the reach of a copy record), or
+C<undef> for a missing file or one smaller than C<$MIN_SIZE>.
 
 Side Effects: reads the file.
 
@@ -199,7 +212,8 @@ Usage:
 
 	signature(p, b) = ⊥                                    if p ∉ dom FS ∨ #FS(p) < MIN_SIZE
 	                = ⟨size ↦ #F, blocklen ↦ b,
-	                   blocks ↦ ⟨(weak(F[i]), sha256(F[i])) | i ∈ 0 .. ⌊#F / b⌋ − 1⟩⟩
+	                   blocks ↦ ⟨(weak(F[i]), sha256(F[i])) |
+	                             i ∈ 0 .. min(⌊#F / b⌋, ⌊MAX_OFFSET / b⌋) − 1⟩⟩
 	                  where F = FS(p), F[i] = bytes i×b .. (i+1)×b − 1
 
 	weak(B) = 2¹⁶ × (s₂ mod 2¹⁶) + (s₁ mod 2¹⁶)
@@ -218,9 +232,14 @@ sub signature {
 
 	$block = block_size($size) unless defined $block && $block > 0;
 
+	# Only blocks a 32-bit copy record can point at are worth describing.
+	my $count = int($size / $block);
+	my $reach = int($MAX_OFFSET / $block);
+	$count = $reach if $count > $reach;
+
 	my $fh = open_file($path, '<');
 	my @blocks;
-	for (1 .. int($size / $block)) {
+	for (1 .. $count) {
 		my $data = read_exact($fh, $block, $path);
 		push @blocks, [ $weak->($data), Digest::SHA::sha256($data) ];
 	}
@@ -353,6 +372,8 @@ Usage:
 	Key                  Meaning                              Resolution
 	delta.no_output      no output handle                     a caller bug
 	delta.no_block       the signature has no block length    a peer bug
+	delta.bad_block      the block length is not a positive   a peer bug
+	                     whole number
 	delta.write          the delta cannot be written          check space for the spool
 	io.read              the new file cannot be read          check permissions
 
@@ -382,7 +403,14 @@ sub diff {
 
 	throw('delta.no_output') unless $out;
 	my $block = $signature->{blocklen} or throw('delta.no_block');
+	throw('delta.bad_block', { block => $block }) unless $block =~ /\A[1-9][0-9]*\z/;
 	my $blocks = $signature->{blocks} || [];
+
+	# The signature comes from the peer.  A block it describes beyond
+	# $MAX_OFFSET cannot be named in a copy record (the offset would wrap and
+	# copy the wrong bytes), so such blocks are not offered as matches.
+	my $reach = int($MAX_OFFSET / $block);
+	$blocks = [ @{$blocks}[ 0 .. $reach - 1 ] ] if @{$blocks} > $reach;
 
 	my $fh = open_file($path, '<');
 	my $state = {
@@ -885,8 +913,9 @@ literally.
 occurs twice in the receiver's file is matched to its first occurrence.
 
 =item * Offsets and lengths are 32-bit on the wire, so a delta cannot refer
-beyond 4 GiB into the receiver's file; larger files fall back to whole-file
-transfer of the remainder as literals.
+beyond 4 GiB into the receiver's file: a signature stops there, L</diff> ignores
+any block a peer describes beyond it, and the rest of a larger file is sent as
+literals.
 
 =back
 

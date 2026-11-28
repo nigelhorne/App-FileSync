@@ -28,7 +28,7 @@ use App::FileSync::Constants qw(
 	$PROTOCOL_VERSION $ROLE_CLIENT @ROLES $TYPE_FILE $TYPE_DIR
 	$MODE_MASK $DEFAULT_FILE_MODE $MAX_CHUNK_BYTES $SHA256_HEX
 	$EXIT_OK $EXIT_FATAL $EXIT_LOCKED $EXIT_WARNINGS $SERVER_PROGRAM
-	$STAT_MODE $STAT_SIZE $STAT_MTIME $SHA_BITS
+	$STAT_MODE $STAT_SIZE $STAT_MTIME $SHA_BITS $MAX_DELTA_BLOCK
 );
 use App::FileSync::Delta;
 use App::FileSync::I18N qw(message os_error strip_location);
@@ -49,7 +49,7 @@ our $PROTO = $PROTOCOL_VERSION;
 # make the server allocate or hash without limit.
 Readonly::Scalar my $MAX_SIGNATURE_BLOCKS => 16_384;
 Readonly::Scalar my $MIN_SIGNATURE_BLOCK  => 1024;
-Readonly::Scalar my $MAX_SIGNATURE_BLOCK  => 1024 * 1024;
+Readonly::Scalar my $MAX_SIGNATURE_BLOCK  => $MAX_DELTA_BLOCK;
 
 # Wire cost of one delta record, for deciding whether a delta is worth it;
 # the constant covers the reply headers.
@@ -304,7 +304,8 @@ client, or simply to rerun the sync.
 	server.bad_signature    a pull signature is malformed
 	server.no_signature     a pull delta operation without a signature
 	server.cannot_stat      a planned file vanished from the master
-	server.not_file         a get for a path that is a directory
+	server.not_file         a get for a path that is not a regular
+	                        file (a directory, or a symlink)
 	server.unfinished       done arrived before every planned action completed
 
 =head3 FORMAL SPECIFICATION
@@ -1237,13 +1238,23 @@ sub _finish :Private {
 # Entry:       $message has s, h, m, mode (s and h may be absent for a put).
 # Exit:        returns the upload record.
 # Side effects: creates the parent directory and a temporary file; raises
-#              server.busy if the path is already being received.
+#              server.busy if the path is already being received, and
+#              server.bad_field for a malformed s, h, m or mode.
 sub _open_upload :Private {
 	my ($self, $path, $message) = @_;
 
 	$self->_throw('server.busy', { path => $path }) if $self->{uploads}{$path};
 
 	my $size = defined $message->{s} ? $self->_uint($message, 's') : undef;
+
+	# The same checks as a manifest entry: these go to chmod and utime on the
+	# master file, and into the index every other client then pulls from.
+	my %form = (h => $SHA256_HEX, m => $MTIME, mode => $UINT);
+	for my $field (sort keys %form) {
+		$self->_throw('server.bad_field', { field => $field, path => $path })
+			if defined $message->{$field} && $message->{$field} !~ $form{$field};
+	}
+
 	$self->{store}->ensure_parent($path);
 	my ($fh, $temp) = @{ $self->{store}->temp_file($path) };
 
@@ -1388,7 +1399,9 @@ sub _discard_uploads :Private {
 sub _file_stat :Private {
 	my ($self, $abs, $path) = @_;
 
-	my @stat = Time::HiRes::stat($abs);
+	# lstat: Scan never lists a symlink, but one can appear between the plan
+	# and the read, and following it would send a file outside the master.
+	my @stat = Time::HiRes::lstat($abs);
 	$self->_throw('server.cannot_stat', { path => $path, error => os_error() }) unless @stat;
 	$self->_throw('server.not_file', { path => $path }) unless -f _;
 	return { s => $stat[$STAT_SIZE], m => $stat[$STAT_MTIME], mode => $stat[$STAT_MODE] & $MODE_MASK };

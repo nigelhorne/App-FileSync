@@ -40,6 +40,9 @@ Readonly::Scalar my $DEFLATE_LEVEL => 6;
 # Bytes asked of the pipe per sysread.
 Readonly::Scalar my $READ_SIZE => 65_536;
 
+# Bytes zlib may produce per inflate call; see _inflate.
+Readonly::Scalar my $INFLATE_BUFFER => 1024 * 1024;
+
 =encoding utf8
 
 =head1 NAME
@@ -714,20 +717,38 @@ sub _deflate :Private {
 # Entry:       $wire is raw deflate data.
 # Exit:        returns the original bytes.
 # Side effects: raises protocol.inflate, protocol.corrupt or protocol.too_large.
+#              Inflates a buffer at a time, so a payload that expands past
+#              $MAX_INFLATED is refused before it is all in memory: deflate
+#              packs zeros about 1000 to 1, so a 64 MiB frame could otherwise
+#              need 64 GiB.
 sub _inflate :Private {
 	my ($self, $wire) = @_;
 
 	my ($inflater, $status) = Compress::Raw::Zlib::Inflate->new(
-		-WindowBits => -Compress::Raw::Zlib::MAX_WBITS(),
+		-WindowBits  => -Compress::Raw::Zlib::MAX_WBITS(),
+		-LimitOutput => 1,
+		-Bufsize     => $INFLATE_BUFFER,
 	);
 	$self->_throw('protocol.inflate')
 		unless $inflater && $status == Compress::Raw::Zlib::Z_OK();
 
 	my $out = '';
-	$status = $inflater->inflate($wire, $out);
-	$self->_throw('protocol.corrupt')
-		unless $status == Compress::Raw::Zlib::Z_OK() || $status == Compress::Raw::Zlib::Z_STREAM_END();
-	$self->_throw('protocol.too_large') if length($out) > $MAX_INFLATED;
+	while (1) {
+		my $chunk = '';
+		$status = $inflater->inflate($wire, $chunk);
+		$out .= $chunk;
+		$self->_throw('protocol.too_large') if length($out) > $MAX_INFLATED;
+		last if $status == Compress::Raw::Zlib::Z_STREAM_END();
+		$self->_throw('protocol.corrupt')
+			unless $status == Compress::Raw::Zlib::Z_OK() || $status == Compress::Raw::Zlib::Z_BUF_ERROR();
+
+		# No output this time: either everything has been read (a stream
+		# without its end marker, accepted as before) or zlib is stuck on
+		# input it cannot use.
+		next if length $chunk;
+		last unless length $wire;
+		$self->_throw('protocol.corrupt');
+	}
 
 	return $out;
 }

@@ -547,7 +547,9 @@ Purpose: the name a losing version is kept under.
 Args: `$path`, `$client_id` (may be undef), `$epoch` (default now).
 
 Returns: the original name with `.conflict-CLIENT-TIMESTAMP` inserted before
-the extension, kept within 200 bytes so it fits common filesystems.
+the extension, kept within 200 bytes so it fits common filesystems.  An
+extension too long to keep is trimmed as part of the stem, and the marker goes
+at the end.
 
 Side Effects: none.
 

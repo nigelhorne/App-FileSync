@@ -22,6 +22,7 @@ use Sub::Private { mode => 'enforce' };
 use Time::HiRes ();
 use Time::Local ();
 
+use App::FileSync qw(validate_relpath);
 use App::FileSync::Args qw(named);
 use App::FileSync::Constants qw($MODE_MASK $TRASH_DAYS $SECONDS_PER_DAY $STAT_MODE $STAT_SIZE $STAT_MTIME);
 use App::FileSync::I18N qw(throw os_error strip_location);
@@ -102,6 +103,7 @@ Usage:
 	Key           Meaning                                   Resolution
 	trash.move    the entry could not be moved              check permissions
 	io.mkdir      the bucket could not be created           check permissions
+	path.unsafe   rel is absolute or has a ".." component   a caller bug
 
 =head3 FORMAL SPECIFICATION
 
@@ -123,6 +125,7 @@ sub move_to_trash {
 
 	my $src = $args->{src};
 	my $epoch = defined $args->{epoch} ? $args->{epoch} : time;
+	_check_rel($args->{rel});
 
 	my $destination = File::Spec->catfile(_bucket($args->{root}, $epoch), split m{/}, $args->{rel});
 	ensure_dir(dirname($destination));
@@ -212,9 +215,17 @@ sub prune {
 	for my $bucket (@{ _buckets($root) }) {
 		# Compare whole days so a mid-day run does not prune a bucket that
 		# only just crossed the boundary.
-		next if _midnight_epoch(@{$bucket}{qw(year month day)}) > $cutoff;
+		# A directory shaped like a bucket but naming no real day (2026/13/99)
+		# was not made here; it is left alone rather than stopping the prune.
+		my $midnight = _midnight_epoch(@{$bucket}{qw(year month day)});
+		next if !defined $midnight || $midnight > $cutoff;
 
-		my $gone = $args->{dry_run} || remove_tree($bucket->{path}, { error => \my $errors });
+		# remove_tree counts what it removed, which is non-zero for a bucket
+		# it only partly removed; only a bucket that is gone is reported.
+		my $gone = $args->{dry_run} || do {
+			remove_tree($bucket->{path}, { error => \my $errors });
+			!-e $bucket->{path};
+		};
 		push @removed, $bucket->{path} if $gone;
 	}
 
@@ -255,8 +266,9 @@ Usage:
 
 =head3 MESSAGES
 
-	Key            Meaning              Resolution
-	args.invalid   no rel was given     pass the path
+	Key            Meaning                     Resolution
+	args.invalid   no rel was given            pass the path
+	path.unsafe    rel could leave the trash   a caller bug
 
 =head3 FORMAL SPECIFICATION
 
@@ -272,6 +284,7 @@ sub versions {
 	}, 'Trash::versions');
 
 	my $root = $args->{root};
+	_check_rel($args->{rel});
 	return [] unless defined $root && -d $root;
 
 	my @parts = split m{/}, $args->{rel};
@@ -612,15 +625,31 @@ sub _copy_tree :Private {
 	return 1;
 }
 
+# _check_rel
+# Purpose:     keep a relative path inside the bucket it is joined to.
+# Entry:       $rel is the caller's relative path.
+# Exit:        returns 1, or raises path.unsafe (an absolute path or a ".."
+#              component would reach outside the trash).
+# Side effects: none.
+sub _check_rel :Private {
+	my ($rel) = @_;
+
+	my ($safe, $reason) = validate_relpath($rel);
+	throw('path.unsafe', { path => $rel, reason => $reason }) unless $safe;
+	return 1;
+}
+
 # _midnight_epoch
 # Purpose:     the UTC epoch at the start of a bucket's day.
 # Entry:       numeric year, month (1-12) and day strings from a bucket path.
-# Exit:        returns the epoch.
+# Exit:        returns the epoch, or undef for a date that does not exist
+#              (timegm croaks on month 13 or day 31 of a 30-day month).
 # Side effects: none.
 sub _midnight_epoch :Private {
 	my ($year, $month, $day) = @_;
 
-	return Time::Local::timegm(0, 0, 0, $day, $month - 1, $year);
+	my $epoch = eval { Time::Local::timegm(0, 0, 0, $day, $month - 1, $year) };
+	return $epoch;
 }
 
 1;

@@ -124,8 +124,12 @@ sub open_file {
 	my ($path, $mode) = @_;
 
 	my $fh;
-	eval { open $fh, $mode, $path; 1 }
-		or throw($OPEN_KEY{$mode} || 'io.read', { path => $path, error => os_error($@) });
+	unless (eval { open $fh, $mode, $path; 1 }) {
+		# An invalid mode is refused without an errno; its text says why.
+		my $error = os_error($@);
+		$error = strip_location($@) unless length $error;
+		throw($OPEN_KEY{$mode} || 'io.read', { path => $path, error => $error });
+	}
 	binmode $fh;
 
 	return $fh;
@@ -490,7 +494,13 @@ Usage:
 sub set_mtime {
 	my ($path, $mtime) = @_;
 
-	return 1 if !defined $mtime || eval { Time::HiRes::utime($mtime, $mtime, $path); 1 };
+	return 1 unless defined $mtime;
+
+	# Time::HiRes::utime returns the number of files changed rather than
+	# dying, so a missing or foreign file shows up as 0 with $! set.
+	my $changed = eval { Time::HiRes::utime($mtime, $mtime, $path) };
+	return 1 if $changed;
+	throw('io.utime', { path => $path, error => os_error() }) if defined $changed;
 
 	# Only the "unimplemented" croak is expected; anything else is a real
 	# failure, reported with the reason Time::HiRes gave.

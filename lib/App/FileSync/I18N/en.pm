@@ -29,6 +29,7 @@ our %MESSAGES = (
 	'args.too_few'     => { _by => 'count', one => '%{what}s must have at least %{count}d entry', other => '%{what}s must have at least %{count}d entries' },
 	'args.too_many'    => { _by => 'count', one => '%{what}s must have at most %{count}d entry', other => '%{what}s must have at most %{count}d entries' },
 	'args.not_one_of'  => q{%{what}s must be one of %{list}s, not '%{value}s'},
+	'args.extra'       => { _by => 'count', one => '%{routine}s: takes at most %{count}d argument, not %{given}d', other => '%{routine}s: takes at most %{count}d arguments, not %{given}d' },
 	'args.bad_form'    => q{%{what}s is not in the expected form: '%{value}s'},
 
 	# ------------------------------------------------------- shared words
@@ -81,6 +82,7 @@ our %MESSAGES = (
 	'config.no_home'    => 'Cannot determine your home directory; set FILESYNC_HOME',
 	'config.parse'      => 'Cannot parse %{path}s: %{error}s',
 	'config.not_object' => '%{path}s is not a JSON object',
+	'config.bad_repo'   => 'Bad repo name: %{reason}s',
 	'config.no_repo'    => "No such repo '%{repo}s' under %{root}s (run filesync-admin repo create)",
 
 	# ------------------------------------------------------------ scanning
@@ -117,6 +119,7 @@ our %MESSAGES = (
 	'delta.bad_length'     => 'Signature is %{length}d bytes, expected %{expected}d',
 	'delta.no_output'      => 'Delta: no output handle',
 	'delta.no_block'       => 'Delta: signature has no block length',
+	'delta.bad_block'      => q{Delta: bad block length '%{block}s'},
 	'delta.write'          => 'Cannot write the delta: %{error}s',
 	'delta.read'           => 'Cannot read the delta: %{error}s',
 	'delta.bad_record'     => "Bad delta record '%{type}s'",
@@ -200,7 +203,7 @@ our %MESSAGES = (
 	'server.hash_mismatch'   => q{Hash mismatch for '%{path}s': expected %{expected}s, got %{got}s},
 	'server.size_mismatch'   => q{Size mismatch for '%{path}s': expected %{expected}s, got %{got}s},
 	'server.cannot_stat'     => 'Cannot stat %{path}s: %{error}s',
-	'server.not_file'        => q{Cannot send a directory for '%{path}s'},
+	'server.not_file'        => q{Cannot send '%{path}s': not a regular file},
 
 	'forced.program'  => q{unexpected program '%{program}s' in the remote command},
 	'forced.argument' => q{unexpected argument '%{token}s' in the remote command},

@@ -18,7 +18,7 @@ use Time::HiRes ();
 
 use App::FileSync::Args qw(named);
 use App::FileSync::Constants qw($MODE_MASK $TEMP_PREFIX $STALE_TEMP_SECONDS $TYPE_FILE $TYPE_DIR $STAT_MODE $STAT_SIZE $STAT_MTIME $SHA_BITS);
-use App::FileSync::I18N qw(message os_error);
+use App::FileSync::I18N qw(message os_error strip_location);
 use App::FileSync::IO qw(list_dir);
 
 use version; our $VERSION = version->declare('0.002.3');
@@ -54,7 +54,8 @@ my $file_entry = sub {
 	} else {
 		my $sha = Digest::SHA->new($SHA_BITS);
 		unless (eval { $sha->addfile($abs, 'b'); 1 }) {
-			$context->{skipped}{$rel} = message('scan.unreadable', { error => $@ =~ s/\s+\z//r });
+			# Digest::SHA croaks with its own location; people see the reason only.
+			$context->{skipped}{$rel} = message('scan.unreadable', { error => strip_location($@) });
 			$context->{stats}{skipped}++;
 			return undef;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
 		}
@@ -243,7 +244,8 @@ sub clean_stale_temps {
 	return 0 unless defined $root && length $root && -d $root;
 
 	my $max_age = defined $args->{max_age} ? $args->{max_age} : $STALE_TEMP_SECONDS;
-	my $now = time;
+	# Sub-second, to compare like with like: lstat below is Time::HiRes's.
+	my $now = Time::HiRes::time();
 	my $removed = 0;
 
 	# Breadth first with an explicit queue: no recursion depth limit, and
@@ -271,7 +273,8 @@ sub clean_stale_temps {
 # Entry:       $context is the scan state; $abs/$rel name the directory
 #              ($rel is '' at the root).
 # Exit:        returns how many entries inside were recorded, so the caller
-#              knows whether to record this directory as empty.
+#              knows whether to record this directory as empty; undef when
+#              the directory could not be listed, which is not empty.
 # Side effects: fills $context->{manifest}, {skipped} and {stats}.
 sub _walk :Private {
 	my ($context, $abs, $rel) = @_;
@@ -279,7 +282,7 @@ sub _walk :Private {
 	my $names = list_dir($abs);
 	unless ($names) {
 		_skip($context, length $rel ? $rel : '.', 'scan.cannot_list', os_error());
-		return 0;
+		return undef;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
 	}
 
 	my $entries = 0;
@@ -293,9 +296,11 @@ sub _walk :Private {
 			_skip($context, $child_rel, 'scan.cannot_stat', os_error());
 		} elsif (-d _) {
 			# An empty directory is worth syncing; a non-empty one is implied
-			# by the files inside it.
+			# by the files inside it.  One that cannot be listed is neither:
+			# recording it as empty would describe its files as deleted.
 			$entries++;
-			if (_walk($context, $child_abs, $child_rel) == 0) {
+			my $inside = _walk($context, $child_abs, $child_rel);
+			if (defined $inside && $inside == 0) {
 				$context->{manifest}{$child_rel} = { t => $TYPE_DIR };
 				$context->{stats}{dirs}++;
 			}
