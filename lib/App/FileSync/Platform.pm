@@ -7,7 +7,7 @@ package App::FileSync::Platform;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.002.2');
+use version; our $VERSION = version->declare('0.002.3');
 
 =encoding utf8
 

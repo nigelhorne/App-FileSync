@@ -61,7 +61,6 @@ jobs:
       - name: Install dependencies
         env:
           AUTOMATED_TESTING: 1
-          EXTENDED_TESTING: 1
           NO_NETWORK_TESTING: 1
           NONINTERACTIVE_TESTING: 1
           PERL_MM_USE_DEFAULT: 1
@@ -110,13 +109,12 @@ jobs:
             perl Makefile.PL && make install
           else
             echo "Install ATG"
-            cpanm -iqn App::Test::Generator@0.50
+            cpanm -iqn App::Test::Generator@0.51
           fi
 
       - name: Generate dashboard
         env:
           AUTOMATED_TESTING: 1
-          EXTENDED_TESTING: 1
           NO_NETWORK_TESTING: 1
           NONINTERACTIVE_TESTING: 1
         run: |

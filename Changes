@@ -1,5 +1,15 @@
 Revision history for App-FileSync
 
+0.002.3
+	[ Bug Fixes ]
+	- A sync that deleted a directory failed with "Cannot move ... Invalid
+	  cross-device link" when the repo and its trash were on different
+	  filesystems, on that run and every later one.  Files were already
+	  copied across, but a directory could only be renamed.  A directory
+	  is now copied into the trash, keeping its modes, times and symlinks,
+	  and then removed.  If the copy fails, the partial copy is removed and
+	  the original is left in place.
+
 0.002.2	Wed Nov 18 09:33:20 PM EST 2026
 	[ Bug Fixes ]
 	- When the server refused a request that carries data (a delta

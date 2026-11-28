@@ -155,8 +155,12 @@
 		name already ends in <code>.N</code> (<code>backup.1</code>) deleted the same
 		day as <code>backup</code> is listed as a version of <code>backup</code>
 		too. Pruning works in whole UTC days, so retention is accurate to a day.</li>
-		<li><strong>Trash cannot cross filesystems by rename.</strong> Files are
-		copied and removed; directories must rename.</li>
+		<li><strong>Trashing a directory across filesystems copies it.</strong>
+		When the trash is on another disk from the repo, a deleted directory is
+		copied whole and then removed, so it needs room for a second copy while
+		it runs and is not atomic: a run killed part-way leaves a partial copy in
+		the trash beside the untouched original. Hard links inside it become
+		separate files.</li>
 		<li><strong>Admin methods mostly take no lock.</strong> Only
 		<code>reindex</code> does; <code>restore</code> into the master rebuilds the
 		index by walking the tree and does not take the repo lock, so a session
@@ -206,7 +210,7 @@
 
 <footer class="site-footer">
 	<div class="wrap">
-		<p>App::FileSync 0.002.2 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
+		<p>App::FileSync 0.002.3 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
 		<p><a href="https://metacpan.org/dist/App-FileSync">CPAN</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync">GitHub</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync/issues">Issues</a> &middot;

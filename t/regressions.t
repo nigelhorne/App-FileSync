@@ -7,6 +7,8 @@ use strict;
 use warnings;
 
 use Digest::SHA ();
+use Errno ();
+use File::Basename ();
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -152,6 +154,66 @@ subtest 'Trash: same-day versions sort numerically, past .99' => sub {
 	my ($ten)  = grep { $versions->[$_] =~ /\.10\z/ } 0 .. $#{$versions};
 	ok($ten < $nine, '.10 is newer than .9 (old: string order)');
 	unlike($versions->[-1], qr/\.\d+\z/, 'the unsuffixed original is oldest');
+};
+
+subtest 'Trash: a directory moves to a trash on another filesystem' => sub {
+	# Old: a directory was only ever renamed, so a repo on one disk with its
+	# trash on another failed every sync that deleted a directory with
+	# "Cannot move ... Invalid cross-device link".  The rename is replaced
+	# with one that fails as it does across filesystems.
+	my $root = tempdir(CLEANUP => 1);
+	my $tree = tempdir(CLEANUP => 1);
+	my $put = sub {
+		my ($rel, $content, $mtime) = @_;
+		my $path = File::Spec->catfile($tree, split m{/}, $rel);
+		make_path(File::Basename::dirname($path));
+		open my $fh, '>', $path or die $!;
+		print {$fh} $content;
+		close $fh;
+		utime $mtime, $mtime, $path;
+	};
+	$put->('White/a.txt', "a\n", $T0);
+	$put->('White/sub/b.txt', "b\n", $T0 + 60);
+	make_path(File::Spec->catdir($tree, 'White', 'empty'));
+	my $has_links = eval { symlink 'a.txt', File::Spec->catfile($tree, 'White', 'link') };
+	utime $T0 + 120, $T0 + 120, File::Spec->catdir($tree, 'White', 'sub');
+
+	my $src = File::Spec->catdir($tree, 'White');
+	no warnings 'redefine';
+	local *App::FileSync::Trash::_rename_dir = sub { $! = Errno::EXDEV(); return 0 };
+	my $where = App::FileSync::Trash::move_to_trash(src => $src, rel => 'Thanet/White', root => $root, epoch => $T0);
+
+	ok(!-e $src, 'the directory has left the tree (old: Invalid cross-device link)');
+	is(do { open my $fh, "<", File::Spec->catfile($where, 'sub', 'b.txt') or die $!; local $/; <$fh> }, "b\n", 'nested files are copied');
+	is((stat File::Spec->catfile($where, 'sub', 'b.txt'))[9], $T0 + 60, 'with their mtimes');
+	is((stat File::Spec->catdir($where, 'sub'))[9], $T0 + 120, 'directories keep their mtimes');
+	ok(-d File::Spec->catdir($where, 'empty'), 'an empty subdirectory comes too');
+	SKIP: {
+		skip 'symlinks are not available here', 1 unless $has_links;
+		is(readlink(File::Spec->catfile($where, 'link')), 'a.txt', 'a symlink is copied as a link');
+	}
+
+	# A copy that fails part-way is undone, and the original stays.
+	make_path(File::Spec->catdir($tree, 'Bad', 'sub'));
+	$put->('Bad/a.txt', "a\n", $T0);
+	my $fifo = File::Spec->catfile($tree, 'Bad', 'sub', 'fifo');
+	SKIP: {
+		skip 'no FIFOs here', 3 unless eval { require POSIX; POSIX::mkfifo($fifo, oct 600) };
+		my $bad = File::Spec->catdir($tree, 'Bad');
+		throws_ok { App::FileSync::Trash::move_to_trash(src => $bad, rel => 'Bad', root => $root, epoch => $T0) }
+			qr/\ACannot move \Q$bad\E to .*not a regular file/, 'an uncopyable entry is trash.move';
+		ok(-f File::Spec->catfile($bad, 'a.txt'), 'the original is left alone');
+		my $day = App::FileSync::Trash::versions(root => $root, rel => 'Bad');
+		is_deeply($day, [], 'and no partial copy is left in the trash');
+	}
+
+	# Any other rename failure is still reported as it was.
+	local *App::FileSync::Trash::_rename_dir = sub { $! = Errno::EACCES(); return 0 };
+	make_path(File::Spec->catdir($tree, 'Denied'));
+	my $denied = File::Spec->catdir($tree, 'Denied');
+	throws_ok { App::FileSync::Trash::move_to_trash(src => $denied, rel => 'Denied', root => $root, epoch => $T0) }
+		qr/\ACannot move \Q$denied\E to .*\Q${\ do { local $! = Errno::EACCES(); "$!" } }\E/, 'EACCES is not retried as a copy';
+	ok(-d $denied, 'and the directory stays');
 };
 
 # --- Server: a hostile client talking the protocol directly ----------------
