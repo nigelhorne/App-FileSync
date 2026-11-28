@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/App/FileSync.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">98.0%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">79.0%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -42,14 +42,20 @@ https://pjcj.net
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$part eq &#39;&#39; ? :</td></tr>
 <tr><td class="h"><a id="L399">399</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $problem</td></tr>
 <tr><td class="h"><a id="L403">403</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $problem ? :</td></tr>
+<tr><td class="h"><a id="L477">477</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">!($value =~ /$ID_PATTERN/) ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">length $value &gt; $App::FileSync::MAX_ID_LENGTH ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">!length($value) ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">ref $value ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">!defined($value) ? :</td></tr>
+<tr><td class="h"><a id="L485">485</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">defined $problem ? :</td></tr>
 <tr><td class="h"><a id="L589">589</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $epoch &amp;&amp; $is_date ? :</td></tr>
-<tr><td class="h"><a id="L703">703</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$path =~ m[\A(.*)/([^/]+)\z] ? :</td></tr>
-<tr><td class="h"><a id="L704">704</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$base =~ /\A(.+)(\.[^.]+)\z/ ? :</td></tr>
-<tr><td class="h"><a id="L813">813</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $client_id ? :</td></tr>
-<tr><td class="h"><a id="L815">815</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $id</td></tr>
-<tr><td class="h"><a id="L822">822</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (length $tail &gt; $CONFLICT_NAME_BYTES - $MIN_STEM_BYTES)</td></tr>
-<tr><td class="h"><a id="L829">829</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $room &lt; $MIN_STEM_BYTES</td></tr>
-<tr><td class="h"><a id="L830">830</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if length $stem &gt; $room</td></tr>
+<tr><td class="h"><a id="L704">704</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$path =~ m[\A(.*)/([^/]+)\z] ? :</td></tr>
+<tr><td class="h"><a id="L705">705</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$base =~ /\A(.+)(\.[^.]+)\z/ ? :</td></tr>
+<tr><td class="h"><a id="L814">814</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $client_id ? :</td></tr>
+<tr><td class="h"><a id="L816">816</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $id</td></tr>
+<tr><td class="h"><a id="L823">823</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (length $tail &gt; $CONFLICT_NAME_BYTES - $MIN_STEM_BYTES)</td></tr>
+<tr><td class="h"><a id="L830">830</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $room &lt; $MIN_STEM_BYTES</td></tr>
+<tr><td class="h"><a id="L831">831</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if length $stem &gt; $room</td></tr>
 </table>
 </body>
 </html>

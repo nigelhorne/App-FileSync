@@ -290,7 +290,7 @@ a.intra-dot:hover { color: #7700bb; }
 <body>
 <button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
 <div class="nav">&larr; <a href="Local.pm.html">lib/App/FileSync/Transport/Local.pm</a> &nbsp; <a href="../../../../../index.html">&uarr; Dashboard</a> &nbsp; &nbsp;
-<a href="https://github.com/nigelhorne/App-FileSync/blob/a69ae049ba6386eaa5db1b801c8f73aa75d782b0/lib/App/FileSync/Transport/SSH.pm" target="_blank">View on GitHub &#128269;</a></div>
+<a href="https://github.com/nigelhorne/App-FileSync/blob/f75b9017f611a1b20966881237914a61fe8e3866/lib/App/FileSync/Transport/SSH.pm" target="_blank">View on GitHub &#128269;</a></div>
 <h1>lib/App/FileSync/Transport/SSH.pm &mdash; Duplicate Code Regions</h1>
 <div class="legend cpd-legend">
   <span class="cpd-dot">&#9670;</span> Amber lines duplicate code in another file &mdash; hover for location.<br>
@@ -314,531 +314,543 @@ a.intra-dot:hover { color: #7700bb; }
    15: # subs named after the builtins it wraps.
    16: use autodie qw(open);
    17: 
-   18: use File::Temp ();
-   19: use List::Util qw(any);
-   20: use Readonly;
-   21: use Sub::Private { mode =&gt; 'enforce' };
-   22: 
-   23: use App::FileSync qw(validate_client_id validate_repo_name);
-   24: use App::FileSync::Args qw(named);
-   25: use App::FileSync::Constants qw($PROTOCOL_VERSION $ROLE_CLIENT @ROLES $SERVER_PROGRAM);
-   26: use App::FileSync::I18N qw(throw);
-   27: use App::FileSync::IO qw(read_text);
-   28: use App::FileSync::Process;
-   29: 
-   30: use version; our $VERSION = version-&gt;declare('0.002.3');
-   31: 
-   32: # Kept for compatibility: the protocol version sent as --proto.
-   33: our $PROTO = $PROTOCOL_VERSION;
-   34: 
-   35: # Options every session uses: no prompts, keepalives so a dead link is
-   36: # noticed, and a bounded connect.
-   37: Readonly my @SSH_OPTIONS =&gt; (
-   38: 	'-T',
-   39: 	'-o', 'BatchMode=yes',
-   40: 	'-o', 'ServerAliveInterval=30',
-   41: 	'-o', 'ConnectTimeout=10',
-   42: );
-   43: 
-   44: # Host key policies a repo may choose.
-   45: Readonly my @HOST_KEY_CHECKING =&gt; qw(yes accept-new);
-   46: 
-   47: # The highest TCP port.
-   48: Readonly::Scalar my $MAX_PORT =&gt; 65_535;
-   49: 
-   50: # Characters that would end or split an argument.
-   51: Readonly my $UNSAFE_ARG =&gt; qr/[\0\n]/;
-   52: 
-   53: # user@host, host, or a bracketed IPv6 literal.  Both the user and the host
-   54: # start with a letter or digit, so neither can be read as an ssh option.
-   55: Readonly my $SERVER =&gt; qr/\A(?:[A-Za-z0-9][A-Za-z0-9._-]*@)?
-   56: 	(?:[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?|\[[0-9A-Fa-f:]+\])\z/x;
-   57: 
-   58: # A remote program path: only characters inert in a POSIX shell, and not
-   59: # starting with '-'.
-   60: Readonly my $PROGRAM =&gt; qr{\A[A-Za-z0-9._/][A-Za-z0-9._/-]*\z};
-   61: 
-   62: =encoding utf8
-   63: 
-   64: =head1 NAME
-   65: 
-   66: App::FileSync::Transport::SSH - run the server over ssh
-   67: 
-   68: =head1 SYNOPSIS
-   69: 
-   70: 	my $transport = App::FileSync::Transport::SSH-&gt;new(
-   71: 		server =&gt; 'filesync@files.example.com', repo =&gt; 'docs', client =&gt; 'laptop',
-   72: 		identity =&gt; '~/.ssh/filesync_ed25519',
-   73: 	);
-   74: 	...
-   75: 	$transport-&gt;close or warn $transport-&gt;error_text;
-   76: 
-   77: =head1 METHODS
-   78: 
-   79: =head2 new
-   80: 
-   81: Purpose: start C&lt;filesync-server&gt; on the server host for one session.
-   82: 
-   83: Args: C&lt;server&gt; (C&lt;user@host&gt;, C&lt;host&gt; or C&lt;user@[v6]&gt;), C&lt;repo&gt;, C&lt;client&gt;,
-   84: optional C&lt;role&gt; (default C&lt;client&gt;), C&lt;server_command&gt; (default
-   85: C&lt;filesync-server&gt;), C&lt;host_key_checking&gt; (C&lt;yes&gt;, the default, or
-   86: C&lt;accept-new&gt;), C&lt;known_hosts&gt;, C&lt;identity&gt;, C&lt;port&gt;, C&lt;command&gt; (the local
-   87: ssh program), C&lt;extra_args&gt; (arrayref of extra ssh arguments).
-   88: 
-   89: Returns: the transport.
-   90: 
-   91: Side Effects: runs C&lt;ssh ... SERVER PROGRAM --repo R --client C --role X
-   92: --proto 2&gt;.  ssh's standard error goes to a temporary file, never the
-   93: protocol pipe, and is available from L&lt;/error_text&gt;.  On Windows a C&lt;.cmd&gt; or
-   94: C&lt;.bat&gt; ssh wrapper is started through C&lt;COMSPEC&gt;, since CreateProcess cannot
-   95: start one directly.
-   96: 
-   97: Usage:
-   98: 
-   99: 	my $transport = App::FileSync::Transport::SSH-&gt;new(%args);
-  100: 
-  101: =head3 EXAMPLE
-  102: 
-  103: 	my $t = App::FileSync::Transport::SSH-&gt;new(
-  104: 		server =&gt; 'backup', repo =&gt; 'photos', client =&gt; 'nas', role =&gt; 'replica', port =&gt; 2222,
-  105: 	);
-  106: 	print join(' ', @{ $t-&gt;command }), "\n";
-  107: 
-  108: =head3 API SPECIFICATION
-  109: 
-  110: =head4 INPUT
-  111: 
-  112: 	{
-  113: 		server            =&gt; { type =&gt; 'string', matches =&gt; $SERVER },
-  114: 		repo              =&gt; { type =&gt; 'string', min =&gt; 1, max =&gt; 64 },
-  115: 		client            =&gt; { type =&gt; 'string', min =&gt; 1, max =&gt; 64 },
-  116: 		role              =&gt; { type =&gt; 'string', optional =&gt; 1, memberof =&gt; [ 'client', 'replica' ] },
-  117: 		server_command    =&gt; { type =&gt; 'string', optional =&gt; 1, matches =&gt; $PROGRAM },
-  118: 		host_key_checking =&gt; { type =&gt; 'string', optional =&gt; 1, memberof =&gt; [ 'yes', 'accept-new' ] },
-  119: 		known_hosts       =&gt; { type =&gt; 'string', optional =&gt; 1 },
-  120: 		identity          =&gt; { type =&gt; 'string', optional =&gt; 1 },
-  121: 		port              =&gt; { type =&gt; 'integer', optional =&gt; 1, min =&gt; 1, max =&gt; 65535 },
-  122: 		command           =&gt; { type =&gt; 'string', optional =&gt; 1 },
-  123: 		extra_args        =&gt; { type =&gt; 'arrayref', optional =&gt; 1 },
-  124: 	}
-  125: 
-  126: =head4 OUTPUT
-  127: 
-  128: 	{ type =&gt; 'object', isa =&gt; 'App::FileSync::Transport::SSH' }
-  129: 
-  130: =head3 MESSAGES
-  131: 
-  132: 	Key                  Meaning                                    Resolution
-  133: 	transport.missing    server, repo or client absent              fix the repo config
-  134: 	transport.bad_value  a value is unsafe or out of range          fix the repo config or settings
-  135: 	transport.bad_id     the repo or client is not a plain id       fix the repo config
-  136: 	io.write             the error file cannot be created           check the temp directory
-  137: 
-  138: =head3 FORMAL SPECIFICATION
-  139: 
-  140: 	pre server ∈ SERVER ∧ repo ∈ Id ∧ client ∈ Id ∧ role ∈ ROLES ∧ program ∈ PROGRAM
-  141: 	    ∧ (port = ⊥ ∨ 0 &lt; port ≤ 65535) ∧ ∀ a : extra_args • a ∈ TEXT ∧ '\n' ∉ a
-  142: 	argv = ⟨ssh⟩ ⁀ options ⁀ ⟨server, program, --repo, repo, --client, client, --role, role, --proto, PROTO⟩
-  143: 
-  144: =head3 PSEUDOCODE
-  145: 
-  146: 	validate every argument
-  147: 	build ssh's options: fixed ones, host key policy, known hosts, identity,
-  148: 	port, extra arguments
-  149: 	append the server, then the remote command
-  150: 	wrap a .cmd/.bat ssh in COMSPEC on Windows
-  151: 	start it with standard error going to a temporary file
-  152: 
-  153: =cut
-  154: 
-  155: sub new {
-  156: 	my $class = shift;
-  157: 	my $args = named(\@_, {
-  158: 		map({ $_ =&gt; { type =&gt; 'string', optional =&gt; 1 } }
-  159: 			qw(server repo client role server_command host_key_checking known_hosts identity port command)),
-  160: 		extra_args =&gt; { type =&gt; 'arrayref', optional =&gt; 1 },
-  161: 	}, 'Transport::SSH-&gt;new');
-  162: 
-  163: 	for my $required (qw(server repo client)) {
-  164: 		throw('transport.missing', { transport =&gt; 'SSH', what =&gt; $required })
-  165: 			unless defined $args-&gt;{$required} &amp;&amp; length $args-&gt;{$required};
-  166: 	}
-  167: 	_check('server', $args-&gt;{server}, valid_server($args-&gt;{server}));
-  168: 
-  169: 	for my $check ([ repo =&gt; \&amp;validate_repo_name ], [ client =&gt; \&amp;validate_client_id ]) {
-  170: 		my ($field, $validate) = @{$check};
-  171: 		my ($ok, $reason) = $validate-&gt;($args-&gt;{$field});
-  172: 		throw('transport.bad_id', { reason =&gt; $reason }) unless $ok;
-  173: 	}
-  174: 
-  175: 	my $role = $args-&gt;{role} || $ROLE_CLIENT;
-  176: 	_check('role', $role, any { $_ eq $role } @ROLES);
-  177: 
-  178: 	my $program = _given($args-&gt;{server_command}) // $SERVER_PROGRAM;
-  179: 	_check('server_command', $program, valid_program($program));
-  180: 
-  181: 	my $checking = _given($args-&gt;{host_key_checking}) // $HOST_KEY_CHECKING[0];
-  182: 	_check('host_key_checking', $checking, any { $_ eq $checking } @HOST_KEY_CHECKING);
-  183: 
-  184: 	my @command = (_given($args-&gt;{command}) // 'ssh', @SSH_OPTIONS, '-o', "StrictHostKeyChecking=$checking");
-  185: 
-  186: 	if (defined(my $known = _given($args-&gt;{known_hosts}))) {
-  187: 		_check('known_hosts', $known, $known !~ $UNSAFE_ARG);
-  188: 		push @command, '-o', "UserKnownHostsFile=$known";
-  189: 	}
-  190: 	if (defined(my $identity = _given($args-&gt;{identity}))) {
-  191: 		_check('identity', $identity, $identity !~ $UNSAFE_ARG);
-  192: 		push @command, '-i', $identity;
-  193: 	}
-  194: 	if (defined(my $port = _given($args-&gt;{port}))) {
-  195: 		_check('port', $port, $port =~ /\A\d{1,5}\z/ &amp;&amp; $port &gt; 0 &amp;&amp; $port &lt;= $MAX_PORT);
-  196: 		push @command, '-p', $port;
-  197: 	}
-  198: 	for my $extra (@{ $args-&gt;{extra_args} || [] }) {
-  199: 		_check('extra_args', $extra // '', defined $extra &amp;&amp; !ref $extra &amp;&amp; $extra !~ $UNSAFE_ARG);
-  200: 		push @command, $extra;
-  201: 	}
-  202: 
-  203: 	# The remote shell splits this back into arguments; every value is
-  204: 	# restricted (above) to characters that are inert in a POSIX shell.
-  205: 	push @command, $args-&gt;{server}, $program,
-  206: 		'--repo', $args-&gt;{repo}, '--client', $args-&gt;{client}, '--role', $role, '--proto', $PROTO;
-  207: 
-  208: 	if ($^O eq 'MSWin32' &amp;&amp; $command[0] =~ /\.(?:cmd|bat)\z/i) {
-  209: 		unshift @command, _given($ENV{COMSPEC}) // 'cmd.exe', '/d', '/c';
-  210: 	}
-  211: 
-  212: 	return bless { command =&gt; \@command, status =&gt; undef, stderr =&gt; '', %{ _spawn(\@command) } }, $class;
-  213: }
-  214: 
-  215: =head2 reader
-  216: 
-  217: Documented with L&lt;/exit_status&gt; below.
-  218: 
-  219: =head2 writer
-  220: 
-  221: Documented with L&lt;/exit_status&gt; below.
-  222: 
-  223: =head2 command
-  224: 
-  225: Documented with L&lt;/exit_status&gt; below.
-  226: 
-  227: =head2 exit_status
-  228: 
-  229: Purpose: the session's pipes, the argv that was run, and ssh's exit status.
-  230: 
-  231: Args: none.
-  232: 
-  233: Returns: the read and write handles; a copy of the argv (for C&lt;--verbose&gt; and
-  234: tests); the exit status after L&lt;/close&gt; (undef before).
-  235: 
-  236: Side Effects: none.
-  237: 
-  238: Usage:
-  239: 
-  240: 	my $argv = $transport-&gt;command;
-  241: 
-  242: =head3 EXAMPLE
-  243: 
-  244: 	print "ran: @{ $transport-&gt;command }\n";
-  245: 
-  246: =head3 API SPECIFICATION
-  247: 
-  248: =head4 INPUT
-  249: 
-  250: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
-  251: 
-  252: =head4 OUTPUT
-  253: 
-  254: 	{ type =&gt; 'scalar' }
-  255: 
-  256: =head3 MESSAGES
-  257: 
-  258: None.
-  259: 
-  260: =head3 FORMAL SPECIFICATION
-  261: 
-  262: 	command = copy(self.command) ; exit_status = self.status
-  263: 
-  264: =cut
-  265: 
-  266: sub reader {
-  267: 	my ($self) = @_;
-  268: 
-  269: 	return $self-&gt;{reader};
-<span class="dup-line">  270: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>}</span><span class="dup-line">  271: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  272: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>sub writer {</span><span class="dup-line">  273: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	my ($self) = @_;</span><span class="dup-line">  274: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  275: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	return $self-&gt;{writer};</span><span class="dup-line">  276: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>}</span><span class="dup-line">  277: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  278: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>sub command {</span><span class="dup-line">  279: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	my ($self) = @_;</span>  280: 
-  281: 	return [ @{ $self-&gt;{command} } ];
-  282: }
-  283: 
-  284: sub exit_status {
-  285: 	my ($self) = @_;
-  286: 
-  287: 	return $self-&gt;{status};
-  288: }
-  289: 
-  290: =head2 close
-  291: 
-  292: Purpose: end the ssh session.
-  293: 
-  294: Args: none.
-  295: 
-  296: Returns: 1 when ssh exited 0 by itself, else 0.  Repeated calls return 1.
-  297: 
-  298: Side Effects: closes both pipes, reaps ssh, records its exit status and
-  299: signal, and reads what it wrote to standard error.  An ssh that has not
-  300: exited after C&lt;$App::FileSync::Process::GRACE_SECONDS&gt; is stopped (and C&lt;close&gt;
-  301: returns 0), so a session whose far end never sees end of file cannot hang
-  302: the client.
-  303: 
-  304: Usage:
+   18: use File::Spec;
+   19: use File::Temp ();
+   20: use List::Util qw(any);
+   21: use Readonly;
+   22: use Sub::Private { mode =&gt; 'enforce' };
+   23: 
+   24: use App::FileSync qw(validate_client_id validate_repo_name);
+   25: use App::FileSync::Args qw(named);
+   26: use App::FileSync::Constants qw($PROTOCOL_VERSION $ROLE_CLIENT @ROLES $SERVER_PROGRAM);
+   27: use App::FileSync::I18N qw(throw strip_location);
+   28: use App::FileSync::IO qw(read_text);
+   29: use App::FileSync::Process;
+   30: 
+   31: use version; our $VERSION = version-&gt;declare('0.003.0');
+   32: 
+   33: # Kept for compatibility: the protocol version sent as --proto.
+   34: our $PROTO = $PROTOCOL_VERSION;
+   35: 
+   36: # Options every session uses: no prompts, keepalives so a dead link is
+   37: # noticed, and a bounded connect.
+   38: Readonly my @SSH_OPTIONS =&gt; (
+   39: 	'-T',
+   40: 	'-o', 'BatchMode=yes',
+   41: 	'-o', 'ServerAliveInterval=30',
+   42: 	'-o', 'ConnectTimeout=10',
+   43: );
+   44: 
+   45: # Host key policies a repo may choose.
+   46: Readonly my @HOST_KEY_CHECKING =&gt; qw(yes accept-new);
+   47: 
+   48: # The highest TCP port.
+   49: Readonly::Scalar my $MAX_PORT =&gt; 65_535;
+   50: 
+   51: # Characters that would end or split an argument.
+   52: Readonly my $UNSAFE_ARG =&gt; qr/[\0\n]/;
+   53: 
+   54: # user@host, host, or a bracketed IPv6 literal.  Both the user and the host
+   55: # start with a letter or digit, so neither can be read as an ssh option.
+   56: Readonly my $SERVER =&gt; qr/\A(?:[A-Za-z0-9][A-Za-z0-9._-]*@)?
+   57: 	(?:[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?|\[[0-9A-Fa-f:]+\])\z/x;
+   58: 
+   59: # A remote program path: only characters inert in a POSIX shell, and not
+   60: # starting with '-'.
+   61: Readonly my $PROGRAM =&gt; qr{\A[A-Za-z0-9._/][A-Za-z0-9._/-]*\z};
+   62: 
+   63: =encoding utf8
+   64: 
+   65: =head1 NAME
+   66: 
+   67: App::FileSync::Transport::SSH - run the server over ssh
+   68: 
+   69: =head1 SYNOPSIS
+   70: 
+   71: 	my $transport = App::FileSync::Transport::SSH-&gt;new(
+   72: 		server =&gt; 'filesync@files.example.com', repo =&gt; 'docs', client =&gt; 'laptop',
+   73: 		identity =&gt; '~/.ssh/filesync_ed25519',
+   74: 	);
+   75: 	...
+   76: 	$transport-&gt;close or warn $transport-&gt;error_text;
+   77: 
+   78: =head1 METHODS
+   79: 
+   80: =head2 new
+   81: 
+   82: Purpose: start C&lt;filesync-server&gt; on the server host for one session.
+   83: 
+   84: Args: C&lt;server&gt; (C&lt;user@host&gt;, C&lt;host&gt; or C&lt;user@[v6]&gt;), C&lt;repo&gt;, C&lt;client&gt;,
+   85: optional C&lt;role&gt; (default C&lt;client&gt;), C&lt;server_command&gt; (default
+   86: C&lt;filesync-server&gt;), C&lt;host_key_checking&gt; (C&lt;yes&gt;, the default, or
+   87: C&lt;accept-new&gt;), C&lt;known_hosts&gt;, C&lt;identity&gt;, C&lt;port&gt;, C&lt;command&gt; (the local
+   88: ssh program), C&lt;extra_args&gt; (arrayref of extra ssh arguments).
+   89: 
+   90: Returns: the transport.
+   91: 
+   92: Side Effects: runs C&lt;ssh ... SERVER PROGRAM --repo R --client C --role X
+   93: --proto 2&gt;.  ssh's standard error goes to a temporary file, never the
+   94: protocol pipe, and is available from L&lt;/error_text&gt;.  On Windows a C&lt;.cmd&gt; or
+   95: C&lt;.bat&gt; ssh wrapper is started through C&lt;COMSPEC&gt;, since CreateProcess cannot
+   96: start one directly.
+   97: 
+   98: Usage:
+   99: 
+  100: 	my $transport = App::FileSync::Transport::SSH-&gt;new(%args);
+  101: 
+  102: =head3 EXAMPLE
+  103: 
+  104: 	my $t = App::FileSync::Transport::SSH-&gt;new(
+  105: 		server =&gt; 'backup', repo =&gt; 'photos', client =&gt; 'nas', role =&gt; 'replica', port =&gt; 2222,
+  106: 	);
+  107: 	print join(' ', @{ $t-&gt;command }), "\n";
+  108: 
+  109: =head3 API SPECIFICATION
+  110: 
+  111: =head4 INPUT
+  112: 
+  113: 	{
+  114: 		server            =&gt; { type =&gt; 'string', matches =&gt; $SERVER },
+  115: 		repo              =&gt; { type =&gt; 'string', min =&gt; 1, max =&gt; 64 },
+  116: 		client            =&gt; { type =&gt; 'string', min =&gt; 1, max =&gt; 64 },
+  117: 		role              =&gt; { type =&gt; 'string', optional =&gt; 1, memberof =&gt; [ 'client', 'replica' ] },
+  118: 		server_command    =&gt; { type =&gt; 'string', optional =&gt; 1, matches =&gt; $PROGRAM },
+  119: 		host_key_checking =&gt; { type =&gt; 'string', optional =&gt; 1, memberof =&gt; [ 'yes', 'accept-new' ] },
+  120: 		known_hosts       =&gt; { type =&gt; 'string', optional =&gt; 1 },
+  121: 		identity          =&gt; { type =&gt; 'string', optional =&gt; 1 },
+  122: 		port              =&gt; { type =&gt; 'integer', optional =&gt; 1, min =&gt; 1, max =&gt; 65535 },
+  123: 		command           =&gt; { type =&gt; 'string', optional =&gt; 1 },
+  124: 		extra_args        =&gt; { type =&gt; 'arrayref', optional =&gt; 1 },
+  125: 	}
+  126: 
+  127: =head4 OUTPUT
+  128: 
+  129: 	{ type =&gt; 'object', isa =&gt; 'App::FileSync::Transport::SSH' }
+  130: 
+  131: =head3 MESSAGES
+  132: 
+  133: 	Key                  Meaning                                    Resolution
+  134: 	transport.missing    server, repo or client absent              fix the repo config
+  135: 	transport.bad_value  a value is unsafe or out of range          fix the repo config or settings
+  136: 	transport.bad_id     the repo or client is not a plain id       fix the repo config
+  137: 	io.write             the error file cannot be created           check the temp directory
+  138: 
+  139: =head3 FORMAL SPECIFICATION
+  140: 
+  141: 	pre server ∈ SERVER ∧ repo ∈ Id ∧ client ∈ Id ∧ role ∈ ROLES ∧ program ∈ PROGRAM
+  142: 	    ∧ (port = ⊥ ∨ 0 &lt; port ≤ 65535) ∧ ∀ a : extra_args • a ∈ TEXT ∧ '\n' ∉ a
+  143: 	argv = ⟨ssh⟩ ⁀ options ⁀ ⟨server, program, --repo, repo, --client, client, --role, role, --proto, PROTO⟩
+  144: 
+  145: =head3 PSEUDOCODE
+  146: 
+  147: 	validate every argument
+  148: 	build ssh's options: fixed ones, host key policy, known hosts, identity,
+  149: 	port, extra arguments
+  150: 	append the server, then the remote command
+  151: 	wrap a .cmd/.bat ssh in COMSPEC on Windows
+  152: 	start it with standard error going to a temporary file
+  153: 
+  154: =cut
+  155: 
+  156: sub new {
+  157: 	my $class = shift;
+  158: 	my $args = named(\@_, {
+  159: 		map({ $_ =&gt; { type =&gt; 'string', optional =&gt; 1 } }
+  160: 			qw(server repo client role server_command host_key_checking known_hosts identity port command)),
+  161: 		extra_args =&gt; { type =&gt; 'arrayref', optional =&gt; 1 },
+  162: 	}, 'Transport::SSH-&gt;new');
+  163: 
+  164: 	for my $required (qw(server repo client)) {
+  165: 		throw('transport.missing', { transport =&gt; 'SSH', what =&gt; $required })
+  166: 			unless defined $args-&gt;{$required} &amp;&amp; length $args-&gt;{$required};
+  167: 	}
+  168: 	_check('server', $args-&gt;{server}, valid_server($args-&gt;{server}));
+  169: 
+  170: 	for my $check ([ repo =&gt; \&amp;validate_repo_name ], [ client =&gt; \&amp;validate_client_id ]) {
+  171: 		my ($field, $validate) = @{$check};
+  172: 		my ($ok, $reason) = $validate-&gt;($args-&gt;{$field});
+  173: 		throw('transport.bad_id', { reason =&gt; $reason }) unless $ok;
+  174: 	}
+  175: 
+  176: 	my $role = $args-&gt;{role} || $ROLE_CLIENT;
+  177: 	_check('role', $role, any { $_ eq $role } @ROLES);
+  178: 
+  179: 	my $program = _given($args-&gt;{server_command}) // $SERVER_PROGRAM;
+  180: 	_check('server_command', $program, valid_program($program));
+  181: 
+  182: 	my $checking = _given($args-&gt;{host_key_checking}) // $HOST_KEY_CHECKING[0];
+  183: 	_check('host_key_checking', $checking, any { $_ eq $checking } @HOST_KEY_CHECKING);
+  184: 
+  185: 	my @command = (_given($args-&gt;{command}) // 'ssh', @SSH_OPTIONS, '-o', "StrictHostKeyChecking=$checking");
+  186: 
+  187: 	if (defined(my $known = _given($args-&gt;{known_hosts}))) {
+  188: 		_check('known_hosts', $known, $known !~ $UNSAFE_ARG);
+  189: 		push @command, '-o', "UserKnownHostsFile=$known";
+  190: 	}
+  191: 	if (defined(my $identity = _given($args-&gt;{identity}))) {
+  192: 		_check('identity', $identity, $identity !~ $UNSAFE_ARG);
+  193: 		push @command, '-i', $identity;
+  194: 	}
+  195: 	if (defined(my $port = _given($args-&gt;{port}))) {
+  196: 		_check('port', $port, $port =~ /\A\d{1,5}\z/ &amp;&amp; $port &gt; 0 &amp;&amp; $port &lt;= $MAX_PORT);
+  197: 		push @command, '-p', $port;
+  198: 	}
+  199: 	for my $extra (@{ $args-&gt;{extra_args} || [] }) {
+  200: 		_check('extra_args', $extra // '', defined $extra &amp;&amp; !ref $extra &amp;&amp; $extra !~ $UNSAFE_ARG);
+  201: 		push @command, $extra;
+  202: 	}
+  203: 
+  204: 	# The remote shell splits this back into arguments; every value is
+  205: 	# restricted (above) to characters that are inert in a POSIX shell.
+  206: 	push @command, $args-&gt;{server}, $program,
+  207: 		'--repo', $args-&gt;{repo}, '--client', $args-&gt;{client}, '--role', $role, '--proto', $PROTO;
+  208: 
+  209: 	if ($^O eq 'MSWin32' &amp;&amp; $command[0] =~ /\.(?:cmd|bat)\z/i) {
+  210: 		unshift @command, _given($ENV{COMSPEC}) // 'cmd.exe', '/d', '/c';
+  211: 	}
+  212: 
+  213: 	return bless { command =&gt; \@command, status =&gt; undef, stderr =&gt; '', %{ _spawn(\@command) } }, $class;
+  214: }
+  215: 
+  216: =head2 reader
+  217: 
+  218: Documented with L&lt;/exit_status&gt; below.
+  219: 
+  220: =head2 writer
+  221: 
+  222: Documented with L&lt;/exit_status&gt; below.
+  223: 
+  224: =head2 command
+  225: 
+  226: Documented with L&lt;/exit_status&gt; below.
+  227: 
+  228: =head2 exit_status
+  229: 
+  230: Purpose: the session's pipes, the argv that was run, and ssh's exit status.
+  231: 
+  232: Args: none.
+  233: 
+  234: Returns: the read and write handles; a copy of the argv (for C&lt;--verbose&gt; and
+  235: tests); the exit status after L&lt;/close&gt; (undef before).
+  236: 
+  237: Side Effects: none.
+  238: 
+  239: Usage:
+  240: 
+  241: 	my $argv = $transport-&gt;command;
+  242: 
+  243: =head3 EXAMPLE
+  244: 
+  245: 	print "ran: @{ $transport-&gt;command }\n";
+  246: 
+  247: =head3 API SPECIFICATION
+  248: 
+  249: =head4 INPUT
+  250: 
+  251: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
+  252: 
+  253: =head4 OUTPUT
+  254: 
+  255: 	{ type =&gt; 'scalar' }
+  256: 
+  257: =head3 MESSAGES
+  258: 
+  259: None.
+  260: 
+  261: =head3 FORMAL SPECIFICATION
+  262: 
+  263: 	command = copy(self.command) ; exit_status = self.status
+  264: 
+  265: =cut
+  266: 
+  267: sub reader {
+  268: 	my ($self) = @_;
+  269: 
+  270: 	return $self-&gt;{reader};
+<span class="dup-line">  271: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>}</span><span class="dup-line">  272: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  273: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>sub writer {</span><span class="dup-line">  274: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	my ($self) = @_;</span><span class="dup-line">  275: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  276: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	return $self-&gt;{writer};</span><span class="dup-line">  277: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>}</span><span class="dup-line">  278: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a></span><span class="dup-line">  279: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>sub command {</span><span class="dup-line">  280: <a href="Local.pm.html" class="cpd-dot" title="Duplicate: lib/App/FileSync/Transport/Local.pm line 172" target="_blank">&#9670;</a>	my ($self) = @_;</span>  281: 
+  282: 	return [ @{ $self-&gt;{command} } ];
+  283: }
+  284: 
+  285: sub exit_status {
+  286: 	my ($self) = @_;
+  287: 
+  288: 	return $self-&gt;{status};
+  289: }
+  290: 
+  291: =head2 close
+  292: 
+  293: Purpose: end the ssh session.
+  294: 
+  295: Args: none.
+  296: 
+  297: Returns: 1 when ssh exited 0 by itself, else 0 (a nonzero exit, a signal, or
+  298: being stopped).  Repeated calls return 1.
+  299: 
+  300: Side Effects: closes both pipes, reaps ssh, records its exit status and
+  301: signal, and reads what it wrote to standard error.  An ssh that has not
+  302: exited after C&lt;$App::FileSync::Process::GRACE_SECONDS&gt; is stopped (and C&lt;close&gt;
+  303: returns 0), so a session whose far end never sees end of file cannot hang
+  304: the client.
   305: 
-  306: 	$transport-&gt;close or warn $transport-&gt;error_text, "\n";
+  306: Usage:
   307: 
-  308: =head3 EXAMPLE
+  308: 	$transport-&gt;close or warn $transport-&gt;error_text, "\n";
   309: 
-  310: 	unless ($transport-&gt;close) {
-  311: 		printf "ssh exited %d: %s\n", $transport-&gt;exit_status, $transport-&gt;error_text;
-  312: 	}
-  313: 
-  314: =head3 API SPECIFICATION
+  310: =head3 EXAMPLE
+  311: 
+  312: 	unless ($transport-&gt;close) {
+  313: 		printf "ssh exited %d: %s\n", $transport-&gt;exit_status, $transport-&gt;error_text;
+  314: 	}
   315: 
-  316: =head4 INPUT
+  316: =head3 API SPECIFICATION
   317: 
-  318: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
+  318: =head4 INPUT
   319: 
-  320: =head4 OUTPUT
+  320: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
   321: 
-  322: 	{ type =&gt; 'integer', memberof =&gt; [ 0, 1 ] }
+  322: =head4 OUTPUT
   323: 
-  324: =head3 MESSAGES
+  324: 	{ type =&gt; 'integer', memberof =&gt; [ 0, 1 ] }
   325: 
-  326: None.
+  326: =head3 MESSAGES
   327: 
-  328: =head3 FORMAL SPECIFICATION
+  328: None.
   329: 
-  330: 	close = 1 ⇔ closed ∨ exit(ssh) = 0
+  330: =head3 FORMAL SPECIFICATION
   331: 
-  332: =cut
+  332: 	close = 1 ⇔ closed ∨ exit(ssh) = 0
   333: 
-  334: sub close {	## no critic (Subroutines::ProhibitBuiltinHomonyms, Subroutines::ProhibitAmbiguousNames) -- transport interface
-  335: 	my ($self) = @_;
-  336: 
-  337: 	return 1 if $self-&gt;{closed}++;
+  334: =cut
+  335: 
+  336: sub close {	## no critic (Subroutines::ProhibitBuiltinHomonyms, Subroutines::ProhibitAmbiguousNames) -- transport interface
+  337: 	my ($self) = @_;
   338: 
-  339: 	for my $handle (grep { defined } @{$self}{qw(writer reader)}) {
-  340: 		CORE::close($handle);
-  341: 	}
-  342: 
-  343: 	if ($self-&gt;{pid}) {
-  344: 		my $end = App::FileSync::Process::reap(pid =&gt; $self-&gt;{pid});
-  345: 		@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
-  346: 	}
-  347: 	$self-&gt;{stderr} = _slurp($self-&gt;{error_path});
-  348: 
-  349: 	return ($self-&gt;{status} || 0) == 0 &amp;&amp; !$self-&gt;{killed} ? 1 : 0;
-  350: }
-  351: 
-  352: =head2 error_text
-  353: 
-  354: Purpose: what ssh or the remote shell said, for when the protocol failed.
-  355: 
-  356: Args: none.
-  357: 
-  358: Returns: the text, trimmed, with blank lines collapsed.
-  359: 
-  360: Side Effects: reads the error file if L&lt;/close&gt; has not yet.
-  361: 
-  362: Usage:
-  363: 
-  364: 	my $why = $transport-&gt;error_text;
-  365: 
-  366: =head3 EXAMPLE
-  367: 
-  368: 	print $transport-&gt;error_text, "\n";	# "Permission denied (publickey)."
-  369: 
-  370: =head3 API SPECIFICATION
-  371: 
-  372: =head4 INPUT
-  373: 
-  374: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
-  375: 
-  376: =head4 OUTPUT
-  377: 
-  378: 	{ type =&gt; 'string' }
-  379: 
-  380: =head3 MESSAGES
-  381: 
-  382: None.
-  383: 
-  384: =head3 FORMAL SPECIFICATION
-  385: 
-  386: 	error_text = squeeze(trim(stderr))
-  387: 
-  388: =cut
-  389: 
-  390: sub error_text {
-  391: 	my ($self) = @_;
+  339: 	return 1 if $self-&gt;{closed}++;
+  340: 
+  341: 	for my $handle (grep { defined } @{$self}{qw(writer reader)}) {
+  342: 		CORE::close($handle);
+  343: 	}
+  344: 
+  345: 	if ($self-&gt;{pid}) {
+  346: 		my $end = App::FileSync::Process::reap(pid =&gt; $self-&gt;{pid});
+  347: 		@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
+  348: 	}
+  349: 	$self-&gt;{stderr} = _slurp($self-&gt;{error_path});
+  350: 
+  351: 	# A signal death leaves the exit status at 0, but is not a clean exit.
+  352: 	return ($self-&gt;{status} || 0) == 0 &amp;&amp; !$self-&gt;{signal} &amp;&amp; !$self-&gt;{killed} ? 1 : 0;
+  353: }
+  354: 
+  355: =head2 error_text
+  356: 
+  357: Purpose: what ssh or the remote shell said, for when the protocol failed.
+  358: 
+  359: Args: none.
+  360: 
+  361: Returns: the text, trimmed, with blank lines collapsed.
+  362: 
+  363: Side Effects: reads the error file if L&lt;/close&gt; has not yet.
+  364: 
+  365: Usage:
+  366: 
+  367: 	my $why = $transport-&gt;error_text;
+  368: 
+  369: =head3 EXAMPLE
+  370: 
+  371: 	print $transport-&gt;error_text, "\n";	# "Permission denied (publickey)."
+  372: 
+  373: =head3 API SPECIFICATION
+  374: 
+  375: =head4 INPUT
+  376: 
+  377: 	[ { name =&gt; 'self', type =&gt; 'object' } ]
+  378: 
+  379: =head4 OUTPUT
+  380: 
+  381: 	{ type =&gt; 'string' }
+  382: 
+  383: =head3 MESSAGES
+  384: 
+  385: None.
+  386: 
+  387: =head3 FORMAL SPECIFICATION
+  388: 
+  389: 	error_text = squeeze(trim(stderr))
+  390: 
+  391: =cut
   392: 
-  393: 	my $text = length $self-&gt;{stderr} ? $self-&gt;{stderr} : _slurp($self-&gt;{error_path});
-  394: 	$text =~ s/\A\s+|\s+\z//g;
-  395: 	$text =~ s/\n+/\n/g;
-  396: 	return $text;
-  397: }
-  398: 
-  399: =head2 valid_server
-  400: 
-  401: Documented with L&lt;/valid_program&gt; below.
-  402: 
-  403: =head2 valid_program
-  404: 
-  405: Purpose: check a server address and a remote program path.
-  406: 
-  407: Args: the value.
-  408: 
-  409: Returns: 1 or 0.
-  410: 
-  411: A server is C&lt;user@host&gt;, C&lt;host&gt; or C&lt;user@[ipv6]&gt;; the user and host must
-  412: start with a letter or digit, so neither can be read as an ssh option (a
-  413: leading C&lt;-&gt;) and nothing can split into another word.  A program is a path of
-  414: letters, digits, C&lt;.&gt;, C&lt;_&gt;, C&lt;/&gt; and C&lt;-&gt;, not starting with C&lt;-&gt;.
-  415: 
-  416: Side Effects: none.
-  417: 
-  418: Usage:
-  419: 
-  420: 	die "bad server\n" unless App::FileSync::Transport::SSH::valid_server($server);
-  421: 
-  422: =head3 EXAMPLE
-  423: 
-  424: 	App::FileSync::Transport::SSH::valid_server('filesync@files.example.com');	# 1
-  425: 	App::FileSync::Transport::SSH::valid_server('-oProxyCommand=sh');		# 0
-  426: 	App::FileSync::Transport::SSH::valid_server('-v@host');				# 0
-  427: 
-  428: =head3 API SPECIFICATION
-  429: 
-  430: =head4 INPUT
-  431: 
-  432: 	[ { name =&gt; 'value', type =&gt; 'string', optional =&gt; 1 } ]
-  433: 
-  434: =head4 OUTPUT
-  435: 
-  436: 	{ type =&gt; 'integer', memberof =&gt; [ 0, 1 ] }
-  437: 
-  438: =head3 MESSAGES
-  439: 
-  440: None.
-  441: 
-  442: =head3 FORMAL SPECIFICATION
-  443: 
-  444: 	valid_server(v) ⇔ v ∈ SERVER
-  445: 	valid_program(v) ⇔ v ∈ PROGRAM
+  393: sub error_text {
+  394: 	my ($self) = @_;
+  395: 
+  396: 	my $text = length $self-&gt;{stderr} ? $self-&gt;{stderr} : _slurp($self-&gt;{error_path});
+  397: 	$text =~ s/\A\s+|\s+\z//g;
+  398: 	$text =~ s/\n+/\n/g;
+  399: 	return $text;
+  400: }
+  401: 
+  402: =head2 valid_server
+  403: 
+  404: Documented with L&lt;/valid_program&gt; below.
+  405: 
+  406: =head2 valid_program
+  407: 
+  408: Purpose: check a server address and a remote program path.
+  409: 
+  410: Args: the value.
+  411: 
+  412: Returns: 1 or 0.
+  413: 
+  414: A server is C&lt;user@host&gt;, C&lt;host&gt; or C&lt;user@[ipv6]&gt;; the user and host must
+  415: start with a letter or digit, so neither can be read as an ssh option (a
+  416: leading C&lt;-&gt;) and nothing can split into another word.  A program is a path of
+  417: letters, digits, C&lt;.&gt;, C&lt;_&gt;, C&lt;/&gt; and C&lt;-&gt;, not starting with C&lt;-&gt;.
+  418: 
+  419: Side Effects: none.
+  420: 
+  421: Usage:
+  422: 
+  423: 	die "bad server\n" unless App::FileSync::Transport::SSH::valid_server($server);
+  424: 
+  425: =head3 EXAMPLE
+  426: 
+  427: 	App::FileSync::Transport::SSH::valid_server('filesync@files.example.com');	# 1
+  428: 	App::FileSync::Transport::SSH::valid_server('-oProxyCommand=sh');		# 0
+  429: 	App::FileSync::Transport::SSH::valid_server('-v@host');				# 0
+  430: 
+  431: =head3 API SPECIFICATION
+  432: 
+  433: =head4 INPUT
+  434: 
+  435: 	[ { name =&gt; 'value', type =&gt; 'string', optional =&gt; 1 } ]
+  436: 
+  437: =head4 OUTPUT
+  438: 
+  439: 	{ type =&gt; 'integer', memberof =&gt; [ 0, 1 ] }
+  440: 
+  441: =head3 MESSAGES
+  442: 
+  443: None.
+  444: 
+  445: =head3 FORMAL SPECIFICATION
   446: 
-  447: =cut
-  448: 
-  449: sub valid_server {
-  450: 	my ($value) = @_;
+  447: 	valid_server(v) ⇔ v ∈ SERVER
+  448: 	valid_program(v) ⇔ v ∈ PROGRAM
+  449: 
+  450: =cut
   451: 
-  452: 	return (defined $value &amp;&amp; $value =~ $SERVER) ? 1 : 0;
-  453: }
+  452: sub valid_server {
+  453: 	my ($value) = @_;
   454: 
-  455: sub valid_program {
-  456: 	my ($value) = @_;
+  455: 	return (defined $value &amp;&amp; $value =~ $SERVER) ? 1 : 0;
+  456: }
   457: 
-  458: 	return (defined $value &amp;&amp; $value =~ $PROGRAM) ? 1 : 0;
-  459: }
+  458: sub valid_program {
+  459: 	my ($value) = @_;
   460: 
-  461: # _spawn
-  462: # Purpose:     start ssh with stderr going to a temporary file.
-  463: # Entry:       $command is the full argv.
-  464: # Exit:        returns { pid, writer, reader, errors, error_path }.
-  465: # Side effects: creates the error file (removed when the object goes) and
-  466: #              starts the process.  App::FileSync::Process rather than
-  467: #              fork/exec: on Windows fork() is a pseudo-process whose pipe
-  468: #              handles are not always duplicated, and IPC::Open3 alone lets
-  469: #              ssh inherit our end of its stdin, so it never saw end of file.
-  470: sub _spawn :Private {
-  471: 	my ($command) = @_;
-  472: 
-  473: 	my $errors = File::Temp-&gt;new(UNLINK =&gt; 1);
-  474: 	my $error_path = $errors-&gt;filename;
-  475: 	open my $err_fh, '&gt;', $error_path;
-  476: 
-  477: 	my $child = eval { App::FileSync::Process::spawn(command =&gt; $command, stderr =&gt; fileno($err_fh)) };
-  478: 	my $error = $@;
-  479: 	CORE::close($err_fh);
-  480: 	die $error unless $child;
-  481: 
-  482: 	return { %{$child}, errors =&gt; $errors, error_path =&gt; $error_path };
-  483: }
-  484: 
-  485: # _check
-  486: # Purpose:     refuse an unsafe or out-of-range argument.
-  487: # Entry:       $ok is the result of the check.
-  488: # Exit:        returns 1.
-  489: # Side effects: raises transport.bad_value naming the field.
-  490: sub _check :Private {
-  491: 	my ($field, $value, $ok) = @_;
+  461: 	return (defined $value &amp;&amp; $value =~ $PROGRAM) ? 1 : 0;
+  462: }
+  463: 
+  464: # _spawn
+  465: # Purpose:     start ssh with stderr going to a temporary file.
+  466: # Entry:       $command is the full argv.
+  467: # Exit:        returns { pid, writer, reader, errors, error_path }.
+  468: # Side effects: creates the error file (removed when the object goes) and
+  469: #              starts the process.  App::FileSync::Process rather than
+  470: #              fork/exec: on Windows fork() is a pseudo-process whose pipe
+  471: #              handles are not always duplicated, and IPC::Open3 alone lets
+  472: #              ssh inherit our end of its stdin, so it never saw end of file.
+  473: sub _spawn :Private {
+  474: 	my ($command) = @_;
+  475: 
+  476: 	local $@;	# its evals must not clear the caller's $@
+  477: 
+  478: 	# ssh's standard error goes to a file; one that cannot be made is
+  479: 	# io.write, whichever of File::Temp or open refused.
+  480: 	my ($errors, $err_fh);
+  481: 	eval {
+  482: 		$errors = File::Temp-&gt;new(UNLINK =&gt; 1);
+  483: 		open $err_fh, '&gt;', $errors-&gt;filename;
+  484: 		1;
+  485: 	} or throw('io.write', { path =&gt; File::Spec-&gt;tmpdir, error =&gt; strip_location($@) });
+  486: 	my $error_path = $errors-&gt;filename;
+  487: 
+  488: 	my $child = eval { App::FileSync::Process::spawn(command =&gt; $command, stderr =&gt; fileno($err_fh)) };
+  489: 	my $error = $@;
+  490: 	CORE::close($err_fh);
+  491: 	die $error unless $child;
   492: 
-  493: 	throw('transport.bad_value', { field =&gt; $field, value =&gt; $value }) unless $ok;
-  494: 	return 1;
-  495: }
-  496: 
-  497: # _given
-  498: # Purpose:     treat an empty string like an absent value.
-  499: # Entry:       any scalar.
-  500: # Exit:        returns the value, or undef if undefined or empty.
-  501: # Side effects: none.
-  502: sub _given :Private {
-  503: 	my ($value) = @_;
-  504: 
-  505: 	return (defined $value &amp;&amp; length $value) ? $value : undef;
+  493: 	return { %{$child}, errors =&gt; $errors, error_path =&gt; $error_path };
+  494: }
+  495: 
+  496: # _check
+  497: # Purpose:     refuse an unsafe or out-of-range argument.
+  498: # Entry:       $ok is the result of the check.
+  499: # Exit:        returns 1.
+  500: # Side effects: raises transport.bad_value naming the field.
+  501: sub _check :Private {
+  502: 	my ($field, $value, $ok) = @_;
+  503: 
+  504: 	throw('transport.bad_value', { field =&gt; $field, value =&gt; $value }) unless $ok;
+  505: 	return 1;
   506: }
   507: 
-  508: # _slurp
-  509: # Purpose:     the error file's contents.
-  510: # Entry:       $path may be undef or gone.
-  511: # Exit:        returns the text, or ''.
-  512: # Side effects: reads the file; an unreadable one is treated as empty
-  513: #              (there is nothing better to report).
-  514: sub _slurp :Private {
-  515: 	my ($path) = @_;
-  516: 
-  517: 	# Diagnostics only: a file that is missing or unreadable says nothing.
-  518: 	my $text = (defined $path &amp;&amp; -e $path) ? eval { read_text($path) } : undef;
-  519: 	return $text // '';
-  520: }
-  521: 
-  522: 1;
-  523: 
-  524: __END__
-  525: 
-  526: =head1 LIMITATIONS
-  527: 
-  528: =over 4
-  529: 
-  530: =item * C&lt;extra_args&gt; are passed to ssh unchecked apart from embedded NULs and
-  531: newlines: they are the user's own options, and can therefore do anything ssh
-  532: options can (C&lt;-o ProxyCommand=...&gt; included).  Only trusted configuration
-  533: should set them.
-  534: 
-  535: =item * C&lt;known_hosts&gt; and C&lt;identity&gt; are not tilde-expanded here; ssh expands
-  536: C&lt;~&gt; in C&lt;-i&gt; but not in C&lt;UserKnownHostsFile&gt; on every version.
+  508: # _given
+  509: # Purpose:     treat an empty string like an absent value.
+  510: # Entry:       any scalar.
+  511: # Exit:        returns the value, or undef if undefined or empty.
+  512: # Side effects: none.
+  513: sub _given :Private {
+  514: 	my ($value) = @_;
+  515: 
+  516: 	return (defined $value &amp;&amp; length $value) ? $value : undef;
+  517: }
+  518: 
+  519: # _slurp
+  520: # Purpose:     the error file's contents.
+  521: # Entry:       $path may be undef or gone.
+  522: # Exit:        returns the text, or ''.
+  523: # Side effects: reads the file; an unreadable one is treated as empty
+  524: #              (there is nothing better to report).
+  525: sub _slurp :Private {
+  526: 	my ($path) = @_;
+  527: 	local $@;	# its evals must not clear the caller's $@
+  528: 
+  529: 	# Diagnostics only: a file that is missing or unreadable says nothing.
+  530: 	my $text = (defined $path &amp;&amp; -e $path) ? eval { read_text($path) } : undef;
+  531: 	return $text // '';
+  532: }
+  533: 
+  534: 1;
+  535: 
+  536: __END__
   537: 
-  538: =back
+  538: =head1 LIMITATIONS
   539: 
-  540: =head1 AUTHOR
+  540: =over 4
   541: 
-  542: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
-  543: 
-  544: =head1 LICENCE AND COPYRIGHT
-  545: 
-  546: Copyright 2026 Nigel Horne.
-  547: 
-  548: Usage is subject to the GPL2 licence terms.
-  549: If you use it,
-  550: please let me know.
+  542: =item * C&lt;extra_args&gt; are passed to ssh unchecked apart from embedded NULs and
+  543: newlines: they are the user's own options, and can therefore do anything ssh
+  544: options can (C&lt;-o ProxyCommand=...&gt; included).  Only trusted configuration
+  545: should set them.
+  546: 
+  547: =item * C&lt;known_hosts&gt; and C&lt;identity&gt; are not tilde-expanded here; ssh expands
+  548: C&lt;~&gt; in C&lt;-i&gt; but not in C&lt;UserKnownHostsFile&gt; on every version.
+  549: 
+  550: =back
   551: 
-  552: =cut
+  552: =head1 AUTHOR
+  553: 
+  554: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+  555: 
+  556: =head1 LICENCE AND COPYRIGHT
+  557: 
+  558: Copyright 2026 Nigel Horne.
+  559: 
+  560: Usage is subject to the GPL2 licence terms.
+  561: If you use it,
+  562: please let me know.
+  563: 
+  564: =cut
 </pre>
 
 <script>
