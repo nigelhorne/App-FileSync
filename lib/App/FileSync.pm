@@ -597,6 +597,7 @@ sub parse_until {
 # Side effects: raises when.bad for anything else.
 sub _parse_when :Private {
 	my ($value, $option) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	# timegm croaks on a date that does not exist (2026-13-01, 2026-02-30);
 	# that is the same mistake as any other bad value.

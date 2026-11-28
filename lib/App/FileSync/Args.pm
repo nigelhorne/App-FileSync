@@ -151,8 +151,10 @@ Args: C<\@args>, C<\@names> (one per position), C<\%schema>, C<$routine>.
 Returns: a hashref keyed by C<@names>; missing trailing arguments are
 C<undef> and must be C<optional> in the schema.
 
-Side Effects: raises C<args.invalid>, or C<args.extra> when there are more
-arguments than names.
+Side Effects: raises C<args.extra> when there are more arguments than names;
+otherwise a missing or invalid argument raises the same catalogued C<args.*>
+message as L</named> would (C<args.missing>, C<args.too_short> and so on),
+with C<args.invalid> for anything those do not cover.
 
 Usage:
 
@@ -181,8 +183,8 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning                                     Resolution
-	args.invalid   an argument is missing or invalid           fix the call
 	args.extra     more arguments than names                   fix the call
+	args.*         as for L</named>                            fix the call
 
 =head3 FORMAL SPECIFICATION
 
@@ -273,6 +275,7 @@ sub with_options {
 # Side effects: none beyond the raise.
 sub _validate :Private {
 	my ($input, $schema, $routine) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $valid = eval { validate_strict(schema => $schema, input => $input) };
 	unless ($valid) {

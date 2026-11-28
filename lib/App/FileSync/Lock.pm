@@ -69,7 +69,7 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning                        Resolution
-	args.invalid   no path was given              pass path
+	args.missing   no path was given              pass path
 	io.append      the lock file cannot be made   check permissions
 
 =head3 FORMAL SPECIFICATION

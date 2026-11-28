@@ -175,6 +175,7 @@ sub scan {
 		ignore => { type => 'object', optional => 1 },
 		cache  => { type => 'hashref', optional => 1 },
 	}, 'Scan::scan');
+	local $@;	# the per-file evals must not clear the caller's $@
 
 	my $context = {
 		ignore   => $args->{ignore},

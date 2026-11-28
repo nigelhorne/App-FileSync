@@ -93,10 +93,17 @@ Usage:
 	{
 		type => 'hashref',
 		schema => {
+			root     => { type => 'string', min => 1 },
 			ok       => { type => 'integer', min => 0, max => 1 },
 			modified => { type => 'arrayref' },
 			missing  => { type => 'arrayref' },
 			extra    => { type => 'arrayref' },
+			deep     => { type => 'integer', min => 0, max => 1 },
+			files    => { type => 'integer', min => 0 },
+			known    => { type => 'integer', min => 0 },
+			rehashed => { type => 'integer', min => 0 },
+			trusted  => { type => 'integer', min => 0 },
+			sampled  => { type => 'integer', min => 0 },
 		},
 	}
 

@@ -453,6 +453,29 @@ subtest 'Server: a refused request still reads its payload, so the client gets t
 	$s->{transport}->close();
 };
 
+subtest 'Server: a refused dcopy is answered at once' => sub {
+	# Old: a dcopy's len (the length to copy) was taken for the length of a
+	# payload, so a refused dcopy left the server waiting for bytes the client
+	# never sends, while the client waited for the refusal: the session hung.
+	my $env = TestSync->new_env();
+	$env->write_file('client', 'push.txt', "push me\n", $T0);
+
+	my $s = session($env);
+	is($s->{plan}{'push.txt'}{a}, 'push', 'push.txt is a push');
+	my $reply = eval {
+		local $SIG{ALRM} = sub { die "no reply\n" };
+		alarm 10;
+		$s->{conn}->send({ cmd => 'dcopy', p => 'push.txt', off => 0, len => 5 });
+		my $answer = $s->{conn}->recv();
+		alarm 0;
+		$answer;
+	};
+	alarm 0;
+	ok($reply, 'a reply comes back') or diag($@);
+	is($reply && $reply->{error}, "Delta data for 'push.txt' without a delta", 'the refusal');
+	$s->{transport}->close();
+};
+
 subtest 'Server: a delta pull no smaller than the file is not sent' => sub {
 	# The server estimates a delta's size as its literal bytes plus 12 bytes a
 	# record plus 64, and sends the file whole unless that is smaller.  This
@@ -889,6 +912,18 @@ subtest 'Server: a real session names no server paths' => sub {
 
 # --- Client -----------------------------------------------------------------
 
+subtest 'Client: a configuration without a client_id says so' => sub {
+	# Old: the id was checked only once the session had started, after the
+	# transport had refused it in its own words ("Local transport: no client
+	# given"), so the documented message never appeared.
+	my $env = TestSync->new_env();
+	my $config = App::FileSync::Config::load_client($env->{config_path});
+	delete $config->{client_id};
+	my $client = App::FileSync::Client->new(config => $config, name => 'docs', logger => Log::Abstraction->new());
+	my $error = eval { $client->sync(); 1 } ? undef : strip_location($@);
+	is($error, 'No client_id in the client configuration', 'client.no_client_id');
+};
+
 subtest 'Client: each repo has its own local trash' => sub {
 	my $env = TestSync->new_env();
 	$env->write_file('client', 'a.txt', "a\n", $T0);
@@ -1074,6 +1109,59 @@ subtest 'Transport::SSH: an ssh that has to be stopped is a failed close' => sub
 	my $ssh = App::FileSync::Transport::SSH->new(server => 'host', repo => 'docs', client => 'test-1', command => $fake);
 	is($ssh->close(), 0, 'close reports the failure (old: it would have waited for ssh forever)');
 	ok($ssh->{killed}, 'and records that ssh was stopped');
+};
+
+subtest 'Transport::SSH: an ssh killed by a signal is a failed close' => sub {
+	# Old: close looked only at the exit status, which a signal death leaves
+	# at 0, so an ssh killed mid-session was reported as a clean exit.
+	plan skip_all => 'the stand-in ssh is a #! script' if $^O eq 'MSWin32';
+
+	my $fake = File::Spec->catfile(tempdir(CLEANUP => 1), 'killed-ssh');
+	open my $fh, '>', $fake or die "Cannot write $fake: $!";
+	print {$fh} "#!$^X\nkill 'KILL', \$\$;\n";
+	close $fh;
+	chmod 0755, $fake or die "chmod: $!";
+
+	my $ssh = App::FileSync::Transport::SSH->new(server => 'host', repo => 'docs', client => 'test-1', command => $fake);
+	readline($ssh->reader());
+	is($ssh->close(), 0, 'close reports the failure');
+	is($ssh->exit_status(), 0, 'though the exit status is 0');
+};
+
+subtest 'Transport::SSH: no temporary file for its stderr is the documented io.write' => sub {
+	# Old: File::Temp's own croak escaped, naming File/Temp.pm and its line.
+	no warnings 'redefine';
+	local *File::Temp::new = sub { die "Error in tempfile() using template /tmp/XXXX: Could not create temp file /tmp/x: Permission denied at /x/File/Temp.pm line 1.\n" };
+	my $error = eval { App::FileSync::Transport::SSH->new(server => 'host', repo => 'docs', client => 'test-1'); 1 } ? undef : strip_location($@);
+	like($error, qr/\ACannot write \S+: Error in tempfile\(\) using template \S+: Could not create temp file \S+: Permission denied\z/, 'io.write');
+};
+
+subtest 'Routines that use eval internally leave the caller\'s $@ alone' => sub {
+	# Old: a routine whose internal eval succeeded cleared $@ on the way out,
+	# so a caller reporting an earlier error lost it.
+	my $env = TestSync->new_env();
+	my $dir = tempdir(CLEANUP => 1);
+	my $file = File::Spec->catfile($dir, 'f.txt');
+	my $store = App::FileSync::Store->new(root => $env->{server}, repo => 'docs');
+	my $admin = App::FileSync::Admin->new(root => $env->{server}, logger => Log::Abstraction->new());
+	my $client = $env->client();
+	$client->sync();	# so the run log and cache exist, and their readers' evals run
+	my %calls = (
+		'IO::write_atomic' => sub { App::FileSync::IO::write_atomic($file, 'x') },
+		'IO::sha256_file'  => sub { App::FileSync::IO::sha256_file($file) },
+		'Scan::scan'       => sub { App::FileSync::Scan::scan(root => $dir) },
+		'Delta::signature' => sub { App::FileSync::Delta::signature($file) },
+		'Store::load_index' => sub { $store->load_index() },
+		'Admin::client_list' => sub { $admin->client_list('docs') },
+		'Client::log' => sub { $client->log() },
+		'Client::cache' => sub { $client->cache() },
+		'CLI::run_client' => sub { App::FileSync::CLI::run_client('no-such-command') },	# logs to stderr only
+	);
+	for my $name (sort keys %calls) {
+		local $@ = 'an earlier error';
+		$calls{$name}->();
+		is($@, 'an earlier error', $name);
+	}
 };
 
 # --- Settings ---------------------------------------------------------------

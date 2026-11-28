@@ -3,8 +3,21 @@ Revision history for App-FileSync
 0.002.3
 	[ Testing ]
 	- Added white-box testing
+	- Added black-box unit tests of every public routine (t/unit.t)
 
 	[ Bug Fixes ]
+	- A delta push the server refused part-way (a dcopy) hung the sync:
+	  the server waited for data the client never sends, and the client
+	  waited for the refusal.  The refusal now comes back at once.
+	- An ssh killed by a signal was reported as a clean exit.
+	- A client configuration without a client_id failed with "Local
+	  transport: no client given"; it now says "No client_id in the
+	  client configuration".
+	- When ssh could not create the temporary file for its error output,
+	  the error named a Perl file and line; it is now an ordinary
+	  "Cannot write" error.
+	- Many routines cleared the caller's $@ (an error being reported)
+	  when an eval inside them succeeded; they now leave it alone.
 	- A sync that deleted a directory failed with "Cannot move ... Invalid
 	  cross-device link" when the repo and its trash were on different
 	  filesystems, on that run and every later one.  Files were already

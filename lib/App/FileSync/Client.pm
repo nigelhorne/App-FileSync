@@ -270,6 +270,7 @@ Usage:
 
 sub sync {
 	my ($self) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $repo = $self->_repo_config();
 	my $result = eval { $self->_run_session($repo) };
@@ -356,6 +357,7 @@ Usage:
 
 sub log {	## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public API name
 	my ($self, %raw) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	# One exit code is accepted as shorthand for a list of one.
 	$raw{exits} = [ $raw{exits} ] if defined $raw{exits} && !ref $raw{exits};
@@ -861,6 +863,7 @@ None; a damaged cache is treated as empty.
 
 sub cache {
 	my ($self) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $path = $self->cache_path();
 	my $cache = -e $path ? eval { json_decode(read_text($path)) } : undef;
@@ -874,7 +877,8 @@ sub cache {
 # Purpose:     one attempt: check the root, lock, connect, run the session.
 # Entry:       $repo is this repo's client config.
 # Exit:        returns a result hashref; a lock refusal is a result, not an
-#              exception.
+#              exception.  A configuration without a client_id raises
+#              client.no_client_id before anything is started.
 # Side effects: holds the lock for the session; starts and closes the
 #              transport.  When the transport failed, its own error text
 #              ("Permission denied (publickey)", a host key mismatch) is
@@ -883,6 +887,10 @@ sub _run_session :Private {
 	my ($self, $repo) = @_;
 
 	my $root = $self->_checked_root($repo);
+	# Before the transport, which needs the id too and would refuse it in its
+	# own words.
+	my $client_id = $self->{config}{client_id};
+	$self->_throw('client.no_client_id') unless defined $client_id && length $client_id;
 	my $lock = $self->_lock() or return $self->_locked_result();
 
 	my $transport = $self->_transport($repo);
@@ -911,7 +919,6 @@ sub _session :Private {
 
 	my $opts = $self->{opts};
 	my $client_id = $self->{config}{client_id};
-	$self->_throw('client.no_client_id') unless defined $client_id && length $client_id;
 
 	$connection->send({
 		cmd              => 'hello',

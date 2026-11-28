@@ -47,6 +47,9 @@ Purpose: compile a list of patterns.
 
 Args: C<patterns> (arrayref of strings; undefined entries, blanks and comments
 are skipped), C<case_insensitive> (boolean).
+A comment is a line that is C<#> alone or starts with C<# > (after optional
+blanks), so C<#draft#> is a pattern naming that file, as editors leave behind.
+Blanks around a pattern are removed.
 
 Returns: an C<App::FileSync::Ignore> object.
 

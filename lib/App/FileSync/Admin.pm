@@ -255,6 +255,7 @@ sub repo_create {
 		max_delete_percent => { type => 'integer', min => 0, max => $MAX_PERCENT, optional => 1 },
 		ignore             => { type => 'arrayref', optional => 1 },
 	}, 'Admin::repo_create');
+	local $@;	# its evals must not clear the caller's $@
 
 	my $name = $self->_valid_repo($args->{name});
 
@@ -505,6 +506,7 @@ Usage:
 
 sub client_list {
 	my ($self, $repo) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $store = $self->_store($repo);
 	my $clients = $store->config->{clients};
@@ -572,6 +574,7 @@ Usage:
 sub client_forget {
 	my $self = shift;
 	my $args = named(\@_, { %REPO, client => { type => 'string', min => 1 } }, 'Admin::client_forget');
+	local $@;	# its evals must not clear the caller's $@
 
 	# base_path validates the id, so "../x" cannot reach outside the repo.
 	my $path = $self->_store($args->{repo})->base_path($args->{client});
@@ -1107,6 +1110,7 @@ sub _event_filter :Private {
 #              killed run) are skipped, not fatal.
 sub _read_events :Private {
 	my ($file) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $fh = open_file($file, '<');
 	my @events = grep { ref($_) eq 'HASH' } map { chomp; length ? eval { json_decode($_) } : () } <$fh>;

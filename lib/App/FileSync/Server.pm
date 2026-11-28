@@ -96,6 +96,10 @@ Readonly my %MAY => (
 	ack    => [ 'pull', 'delete_local', 'conflict:remote' ],
 );
 
+# Requests whose "len" is a field of the request, not the length of a payload
+# after it: a refused one has nothing on the wire to discard.
+Readonly my %LEN_IS_FIELD => (dcopy => 1);
+
 # The flags a forced command may carry, and the pinned field each must match.
 Readonly my %FORCED_FLAGS => (repo => 'repo', client => 'client', role => 'role', proto => 'proto');
 
@@ -633,9 +637,12 @@ sub _loop :Private {
 #              can close the pipe under that write: the client then sees a
 #              broken pipe (on Windows, where the server often wins the race)
 #              instead of the refusal.  A bad length, a failed transport or a
-#              read error leaves the bytes where they are.
+#              read error leaves the bytes where they are.  A dcopy's len is the
+#              length to copy, so a dcopy has no payload.
 sub _discard_payload :Private {
 	my ($self, $message) = @_;
+
+	return 1 if $LEN_IS_FIELD{ $message->{cmd} // '' };
 
 	my $length = $message->{len};
 	return 1 unless defined $length && $length =~ $UINT && $length > 0

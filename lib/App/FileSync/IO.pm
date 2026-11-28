@@ -122,6 +122,7 @@ Usage:
 
 sub open_file {
 	my ($path, $mode) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $fh;
 	unless (eval { open $fh, $mode, $path; 1 }) {
@@ -236,6 +237,7 @@ Usage:
 
 sub temp_file {
 	my ($directory) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	ensure_dir($directory);
 
@@ -303,6 +305,7 @@ Usage:
 
 sub write_atomic {
 	my ($path, $data) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my ($fh, $temp) = @{ temp_file(dirname($path)) };
 
@@ -431,6 +434,7 @@ Usage:
 
 sub clear_target {
 	my ($path) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	# Symlinks first: -d follows them, and a link to a directory must be
 	# unlinked, not rmdir'ed.
@@ -493,6 +497,7 @@ Usage:
 
 sub set_mtime {
 	my ($path, $mtime) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	return 1 unless defined $mtime;
 
@@ -555,6 +560,7 @@ None; an unreadable file yields C<undef>.
 
 sub sha256_file {
 	my ($path) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $sha = Digest::SHA->new($SHA_BITS);
 	my $ok = -f $path && eval { $sha->addfile($path, 'b'); 1 };
@@ -730,6 +736,7 @@ Usage:
 
 sub append_line {
 	my ($path, $line) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	ensure_dir(dirname($path));
 	my $prefix = _ends_mid_line($path) ? "\n" : '';
@@ -802,6 +809,7 @@ sub ensure_dir {
 # Side effects: $temp disappears either way.
 sub _rename_or_discard :Private {
 	my ($temp, $target) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	unless (eval { rename $temp, $target; 1 }) {
 		my $error = os_error($@);

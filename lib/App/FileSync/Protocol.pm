@@ -109,7 +109,8 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning                       Resolution
-	args.invalid   a handle is missing           pass in and out
+	args.missing   a handle is missing           pass in and out
+	args.invalid   in or out is not a handle     pass in and out
 
 =head3 FORMAL SPECIFICATION
 
@@ -240,6 +241,7 @@ Usage:
 
 sub recv {	## no critic (Subroutines::ProhibitBuiltinHomonyms)
 	my ($self) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $line = $self->read_line();
 	my $message = eval { json_decode($line) };
@@ -684,6 +686,7 @@ sub _write :Private {
 #              (and closed, for end of file) and raises.
 sub _fill :Private {
 	my ($self) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $chunk;
 	my $read = eval { sysread($self->{in}, $chunk, $READ_SIZE) };

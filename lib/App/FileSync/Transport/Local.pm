@@ -153,7 +153,7 @@ Usage:
 
 =head4 OUTPUT
 
-	{ type => 'object' }
+	{ type => 'handle' }
 
 =head3 MESSAGES
 

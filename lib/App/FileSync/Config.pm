@@ -76,7 +76,7 @@ Purpose: the client's state directory.
 Args: none.
 
 Returns: C<FILESYNC_HOME>, else F<~/.filesync> (using C<HOME>, then
-C<USERPROFILE>).
+C<USERPROFILE>).  An empty variable counts as unset.
 
 Side Effects: none.
 
@@ -130,7 +130,8 @@ Purpose: where the client's repo list is stored.
 
 Args: none.
 
-Returns: C<FILESYNC_CONFIG>, else F<HOME_DIR/config.json>.
+Returns: C<FILESYNC_CONFIG>, else F<HOME_DIR/config.json>.  An empty
+C<FILESYNC_CONFIG> counts as unset.
 
 Side Effects: none.
 
@@ -314,8 +315,10 @@ Usage:
 
 =head3 MESSAGES
 
-	Key        Meaning                       Resolution
-	io.write   the file cannot be written    check permissions and space
+	Key         Meaning                             Resolution
+	io.temp     no temporary file can be made       check permissions and space
+	io.write    the file cannot be written          check permissions and space
+	io.rename   the new file cannot replace the old check permissions
 
 =head3 FORMAL SPECIFICATION
 
@@ -428,7 +431,8 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning                 Resolution
-	args.invalid   no name was given       pass the repo name
+	args.missing   no name was given       pass the repo name
+	args.too_short the name is empty       pass the repo name
 
 =head3 FORMAL SPECIFICATION
 
@@ -495,6 +499,7 @@ Usage:
 	config.no_repo      no such repo under the root    filesync-admin repo create
 	config.parse        the file is not valid JSON     fix it by hand
 	config.not_object   the JSON is not an object      fix it by hand
+	io.read             the file cannot be read        check permissions
 
 =head3 FORMAL SPECIFICATION
 
@@ -558,7 +563,10 @@ Usage:
 	Key               Meaning                       Resolution
 	config.bad_repo   the name is not a valid id    use letters, digits, . _ -
 	io.mkdir          the directory cannot be made  check permissions
+	io.temp           no temporary file can be made check permissions and space
 	io.write          the file cannot be written    check permissions and space
+	io.rename         the new file cannot replace   check permissions
+	                  the old one
 
 =head3 FORMAL SPECIFICATION
 
@@ -603,6 +611,7 @@ sub _check_repo :Private {
 # Side effects: raises config.parse or config.not_object.
 sub _load_object :Private {
 	my ($path) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $text = read_text($path);
 	my $data = eval { json_decode($text) };

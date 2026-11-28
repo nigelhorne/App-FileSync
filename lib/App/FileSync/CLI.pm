@@ -159,16 +159,19 @@ Usage:
 
 =head3 MESSAGES
 
-	Key                 Meaning                                   Resolution
-	cli.unknown_command the command is not known                  run "filesync help"
-	cli.usage.*         the options could not be parsed           see the usage line
-	cli.unexpected      extra arguments were given                remove them
-	cli.required        a required argument is missing            supply it
-	cli.no_repos        no repos are configured                   filesync init
-	cli.no_repo         the named repo is not configured          check --repo
-	cli.need_repo       several repos and no --repo               pass --repo
-	cli.init.*          init was given an unusable value          see the message
-	cli.server.*        the server was started wrongly            fix authorized_keys
+	Key                     Meaning                                   Resolution
+	cli.unknown_command     the command is not known                  run "filesync help"
+	cli.unknown_snapshot    snapshot was given an unknown verb        run "filesync help"
+	cli.admin.unknown_verb  a repo or client verb is not known        run "filesync-admin help"
+	cli.admin.root_value    --root was given no value                 give the directory
+	cli.usage.*             the options could not be parsed           see the usage line
+	cli.unexpected          extra arguments were given                remove them
+	cli.required            a required argument is missing            supply it
+	cli.no_repos            no repos are configured                   filesync init
+	cli.no_repo             the named repo is not configured          check --repo
+	cli.need_repo           several repos and no --repo               pass --repo
+	cli.init.*              init was given an unusable value          see the message
+	cli.server.*            the server was started wrongly            fix authorized_keys
 
 =head3 FORMAL SPECIFICATION
 
@@ -205,6 +208,7 @@ sub run_server {
 # Side effects: reports the error without its Perl location.
 sub _run :Private {
 	my ($code, @args) = @_;
+	local $@;	# its eval must not clear the caller's $@
 
 	# A handler returns its exit code; one that died returns nothing.
 	my $exit = eval { $code->(@args) };

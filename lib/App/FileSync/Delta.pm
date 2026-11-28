@@ -225,6 +225,7 @@ Usage:
 
 sub signature {
 	my ($path, $block) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	return undef unless defined $path && length $path && -f $path;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
 	my $size = -s _;
@@ -400,6 +401,7 @@ Usage:
 
 sub diff {
 	my ($path, $signature, $out) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	throw('delta.no_output') unless $out;
 	my $block = $signature->{blocklen} or throw('delta.no_block');
@@ -549,6 +551,7 @@ Usage:
 
 sub read_op {
 	my ($in) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $type = _read_some($in, 1, 'delta', 'delta.read');
 	return () unless length $type;
@@ -597,7 +600,10 @@ Usage:
 
 	Key                   Meaning                            Resolution
 	io.read               the old file cannot be read        check permissions
-	io.seek               a copy points outside the file     the delta does not fit this file
+	io.seek               the old file cannot seek (a pipe)  pass a regular file
+	io.short              a copy reaches past the old file   the delta does not fit this file
+	delta.read            the delta cannot be read           check the spool
+	delta.bad_record      an unknown record type             a peer bug; resync with --no-delta
 	delta.write_restored  the output cannot be written       check space
 
 =head3 FORMAL SPECIFICATION
@@ -609,6 +615,7 @@ Usage:
 
 sub apply {
 	my ($old_path, $in, $out) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $old = open_file($old_path, '<');
 	my $written = 0;
@@ -670,6 +677,7 @@ Usage:
 
 sub read_exact {
 	my ($fh, $length, $what) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	my $bytes = '';
 	while (length($bytes) < $length) {

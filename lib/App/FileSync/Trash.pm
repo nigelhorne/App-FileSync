@@ -122,6 +122,7 @@ sub move_to_trash {
 		root  => { type => 'string', min => 1 },
 		epoch => { type => 'number', optional => 1 },
 	}, 'Trash::move_to_trash');
+	local $@;	# its evals must not clear the caller's $@
 
 	my $src = $args->{src};
 	my $epoch = defined $args->{epoch} ? $args->{epoch} : time;
@@ -204,6 +205,7 @@ sub prune {
 		now     => { type => 'number', optional => 1 },
 		dry_run => { type => 'boolean', optional => 1 },
 	}, 'Trash::prune');
+	local $@;	# its evals must not clear the caller's $@
 
 	my $root = $args->{root};
 	my $days = defined $args->{days} ? $args->{days} : $TRASH_DAYS;
@@ -267,7 +269,7 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning                     Resolution
-	args.invalid   no rel was given            pass the path
+	args.missing   no rel was given            pass the path
 	path.unsafe    rel could leave the trash   a caller bug
 
 =head3 FORMAL SPECIFICATION

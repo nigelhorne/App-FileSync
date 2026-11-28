@@ -115,15 +115,16 @@ Usage:
 		type => 'hashref',
 		schema => {
 			pid    => { type => 'integer', min => 1 },
-			writer => { type => 'object' },
-			reader => { type => 'object' },
+			writer => { type => 'handle' },
+			reader => { type => 'handle' },
 		},
 	}
 
 =head3 MESSAGES
 
 	Key              Meaning                       Resolution
-	args.invalid     command or stderr is missing  pass them
+	args.missing     command or stderr is missing  pass them
+	args.too_few     command is an empty list      pass the argv
 	process.spawn    the program could not start   check that it exists and runs
 	process.inherit  Windows refused a handle flag see the error text
 
@@ -150,6 +151,7 @@ sub spawn {
 		command => { type => 'arrayref', min => 1 },
 		stderr  => { type => 'integer', min => 0 },
 	}, 'Process::spawn');
+	local $@;	# its evals must not clear the caller's $@
 
 	my @command = @{ $args->{command} };
 	my ($pid, $writer, $reader);
@@ -215,7 +217,7 @@ Usage:
 =head3 MESSAGES
 
 	Key            Meaning          Resolution
-	args.invalid   no pid given     pass it
+	args.missing   no pid given     pass it
 
 =head3 FORMAL SPECIFICATION
 
@@ -291,6 +293,7 @@ sub _wait_for :Private {
 #              plus the inheritance flags it leaves set.
 sub _spawn_windows :Private {
 	my ($command, $stderr) = @_;
+	local $@;	# its evals must not clear the caller's $@
 
 	pipe(my $child_in, my $writer);
 	pipe(my $reader, my $child_out);

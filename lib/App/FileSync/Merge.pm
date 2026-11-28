@@ -92,6 +92,15 @@ hashes with C<a> (pull, push, delete_local, delete_remote or conflict) and
 C<p> (the path); deletions come first, so a type change never writes over a
 directory.  Warnings are translated sentences.
 
+Transfers (C<pull>, C<push>) carry C<t> and, for a file, C<h>, the hash the
+receiver must verify against; C<delete_local> carries C<t>.  A C<conflict>
+action carries C<winner> (C<client> or C<remote>), C<winner_type>, C<h> (the
+winner's hash, for a file), C<loser_type> and, when the loser is a file,
+C<loser_name> (from L<App::FileSync/conflict_name>).  A file beats an empty
+directory; between two files the client wins only when its mtime is more than
+2 seconds newer than the master's, so a tie goes to the master.  C<client_id>
+defaults to C<unknown> and C<now> to the current time.
+
 Side Effects: none.
 
 Usage:

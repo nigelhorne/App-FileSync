@@ -222,7 +222,11 @@ Usage:
 	snapshot.bad_date    the date is not YYYY-MM-DD           fix the argument
 	snapshot.bad_mode    the mode is not hardlink or copy     fix snapshot_mode
 	snapshot.read        a directory cannot be read           check permissions
-	snapshot.failed      a link, copy or rename failed        check permissions and space
+	snapshot.failed      the snapshot cannot be renamed into  check permissions and space
+	                     place, or a mode cannot be set
+	io.copy              a file cannot be copied (copy mode,  check permissions and space
+	                     or a link across filesystems)
+	io.mkdir             a directory cannot be created        check permissions
 
 =head3 FORMAL SPECIFICATION
 
@@ -248,6 +252,7 @@ sub create {
 		now  => { type => 'number', optional => 1 },
 		mode => { type => 'string', optional => 1 },
 	}, 'Snapshot::create');
+	local $@;	# its evals must not clear the caller's $@
 
 	my $root = $args->{root};
 	throw('snapshot.not_dir', { path => $root }) unless -d $root;
