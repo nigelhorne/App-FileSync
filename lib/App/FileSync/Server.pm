@@ -915,10 +915,8 @@ sub _delta_start :Private {
 
 	my $path = $message->{p};
 	$self->_expect('delta', $path);
-	$self->_throw('server.bad_field', { field => 'h', path => $path })
-		unless defined $message->{h} && $message->{h} =~ $SHA256_HEX;
-	$self->_uint($message, 's');
 
+	# _open_upload checks s and h, which a delta needs as much as a put.
 	my $upload = $self->_open_upload($path, $message);
 	$upload->{delta} = 1;
 
@@ -1235,21 +1233,26 @@ sub _finish :Private {
 
 # _open_upload
 # Purpose:     start an upload for a planned path.
-# Entry:       $message has s, h, m, mode (s and h may be absent for a put).
+# Entry:       $message has s, h, m, mode; m and mode may be absent.
 # Exit:        returns the upload record.
 # Side effects: creates the parent directory and a temporary file; raises
 #              server.busy if the path is already being received, and
-#              server.bad_field for a malformed s, h, m or mode.
+#              server.bad_field for a missing s or h, or a malformed s, h, m
+#              or mode.  s and h are required: without a size nothing stops
+#              a client filling the disk, and without a hash nothing checks
+#              what arrived.
 sub _open_upload :Private {
 	my ($self, $path, $message) = @_;
 
 	$self->_throw('server.busy', { path => $path }) if $self->{uploads}{$path};
 
-	my $size = defined $message->{s} ? $self->_uint($message, 's') : undef;
+	my $size = $self->_uint($message, 's');
+	$self->_throw('server.bad_field', { field => 'h', path => $path })
+		unless defined $message->{h} && $message->{h} =~ $SHA256_HEX;
 
 	# The same checks as a manifest entry: these go to chmod and utime on the
 	# master file, and into the index every other client then pulls from.
-	my %form = (h => $SHA256_HEX, m => $MTIME, mode => $UINT);
+	my %form = (m => $MTIME, mode => $UINT);
 	for my $field (sort keys %form) {
 		$self->_throw('server.bad_field', { field => $field, path => $path })
 			if defined $message->{$field} && $message->{$field} !~ $form{$field};
@@ -1296,7 +1299,7 @@ sub _append_upload :Private {
 	my ($self, $path, $upload, $bytes) = @_;
 
 	my $length = length $bytes;
-	if (defined $upload->{size} && $upload->{got} + $length > $upload->{size}) {
+	if ($upload->{got} + $length > $upload->{size}) {
 		$self->_discard_upload($path);
 		$self->_throw('server.overflow', { path => $path });
 	}
@@ -1329,8 +1332,8 @@ sub _commit_upload :Private {
 	my $hash = $upload->{sha}->hexdigest();
 	my ($key, %args) =
 		  !$closed ? ('io.write', path => $upload->{temp}, error => $error)
-		: (defined $upload->{hash} && $hash ne $upload->{hash}) ? ('server.hash_mismatch', path => $path, expected => $upload->{hash}, got => $hash)
-		: (defined $upload->{size} && $upload->{got} != $upload->{size}) ? ('server.size_mismatch', path => $path, expected => $upload->{size}, got => $upload->{got})
+		: ($hash ne $upload->{hash}) ? ('server.hash_mismatch', path => $path, expected => $upload->{hash}, got => $hash)
+		: ($upload->{got} != $upload->{size}) ? ('server.size_mismatch', path => $path, expected => $upload->{size}, got => $upload->{got})
 		: ();
 	if ($key) {
 		eval { unlink $upload->{temp} };

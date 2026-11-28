@@ -55,8 +55,10 @@
 		nothing changed. A tree of a million files means a plan message of the order
 		of a hundred megabytes. A change journal or Merkle summary would remove
 		that, at the cost of the "everything is inspectable with cat" property.</li>
-		<li><strong>No line-length cap on the wire.</strong> Because of the previous
-		point, a control message cannot be bounded without breaking large trees.
+		<li><strong>A generous line-length cap on the wire.</strong> Because of the
+		previous point, a control message may be up to 256&nbsp;MiB, enough for a
+		plan of some 2.5 million files; a larger tree must be split into several
+		repos. A misbehaving peer can make the other side buffer that much once.
 		The peer is authenticated by ssh and pinned by the forced command, so this is
 		a resource risk from a misbehaving client, not from the network.</li>
 		<li><strong>Lock-step protocol.</strong> One request is in flight at a time
@@ -128,7 +130,8 @@
 
 	<ul>
 		<li>Symlinks, devices, sockets, extended attributes, ACLs and ownership.
-		Permission bits are carried only between POSIX systems.</li>
+		Permission bits are carried only between POSIX systems, and setuid and
+		setgid never are.</li>
 		<li><strong>Unicode normalisation is not reconciled</strong>, so the same
 		name in NFC (Linux) and NFD (older macOS) is two different files. A
 		case-insensitive client cannot hold two master paths that differ only in

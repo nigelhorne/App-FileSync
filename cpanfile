@@ -43,13 +43,17 @@ on 'configure' => sub {
 };
 
 on 'test' => sub {
+	requires 'Encode';
 	requires 'Errno';
 	requires 'File::Find';
 	requires 'File::Temp';
 	requires 'Test::Exception';
+	requires 'Test::Memory::Cycle';
+	requires 'Test::Mockingbird', '0.14';
 	requires 'Test::Mockingbird::TimeTravel', '0.14';
 	requires 'Test::Most';
 	requires 'Test::Permissions';
+	requires 'Test::Returns';
 	requires 'Tie::Hash';
 };
 

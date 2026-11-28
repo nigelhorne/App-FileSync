@@ -111,6 +111,14 @@ Readonly::Scalar my $UTC_STAMP => '%Y%m%dT%H%M%SZ';
 # protocol are this implementation.
 my $JSON = JSON::MaybeXS->new->canonical->allow_nonref;
 
+# The same encoder with every non-ASCII character written as a \u escape, for
+# a structure holding a character above 255.  utf8(0) text is one character
+# per byte on the wire, so such a character has no byte to be: printing it
+# warned "Wide character" and wrote the whole line as UTF-8, which also changed
+# every byte 128-255 elsewhere in it (a Latin-1 path, say).  The escapes are
+# ASCII and decode to the same strings, so only these lines pay their cost.
+my $JSON_ASCII = JSON::MaybeXS->new->canonical->allow_nonref->ascii;
+
 # Both backends return UTF8-flagged strings even though paths are byte strings on
 # disk.  Left alone, the flag makes -e/stat encode the name a second time and
 # every non-ASCII file "disappears".  This downgrades back to the original
@@ -195,7 +203,9 @@ Purpose: encode a structure as one line of canonical JSON.
 
 Args: C<$data>, any JSON-encodable value.
 
-Returns: the JSON text, keys sorted, with no trailing newline.
+Returns: the JSON text, keys sorted, with no trailing newline.  The text never
+holds a character above 255, so it can be printed to a byte stream: when the
+data holds one, every non-ASCII character is written as a C<\u> escape instead.
 
 Side Effects: none.
 
@@ -233,7 +243,8 @@ L<JSON::XS>, else L<JSON::PP>.
 sub json_encode {
 	my ($data) = @_;
 
-	return $JSON->encode($data);
+	my $text = $JSON->encode($data);
+	return $text =~ /[^\x00-\xff]/ ? $JSON_ASCII->encode($data) : $text;
 }
 
 =head2 json_decode
@@ -1047,7 +1058,8 @@ until an administrator points them at a rebuilt master.
 per file and the server answers with the whole plan as a single JSON line, so
 a run costs O(files) in time, memory and bandwidth even when nothing changed.
 A tree of a million files means a plan message of the order of a hundred
-megabytes.  JSON goes through L<JSON::MaybeXS>, which installs and uses
+megabytes; a control line over 256 MiB (some 2.5 million files) is refused,
+so a larger tree must be split into several repos.  JSON goes through L<JSON::MaybeXS>, which installs and uses
 L<Cpanel::JSON::XS> wherever there is a compiler: it decodes about 70 times
 faster than the core L<JSON::PP> (0.2 seconds against 15 for a 100,000-file
 manifest).  A pure-Perl install (C<PUREPERL_ONLY=1>) falls back to JSON::PP.  A change journal or Merkle summary would remove that, at the cost

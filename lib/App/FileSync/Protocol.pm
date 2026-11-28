@@ -34,6 +34,11 @@ our $COMPRESS_MIN = 256;
 our $MAX_WIRE     = 64 * 1024 * 1024;
 our $MAX_INFLATED = 64 * 1024 * 1024;
 
+# The longest control line accepted.  The plan for a large tree is one line,
+# about 100 MB per million files, so this leaves room for some 2.5 million;
+# without a cap a peer that never sends a newline grows the buffer forever.
+our $MAX_LINE     = 256 * 1024 * 1024;
+
 # zlib level: the default trade-off between speed and size.
 Readonly::Scalar my $DEFLATE_LEVEL => 6;
 
@@ -461,6 +466,8 @@ Usage:
 
 	Key                       Meaning                          Resolution
 	protocol.negative         a negative length was asked for  a caller bug
+	protocol.line_too_long    a line longer than $MAX_LINE     a peer bug, or a plan too
+	                          bytes arrived                    large: split the repo
 	protocol.eof              the peer closed the connection   see the peer's log
 	protocol.read_failed      the pipe failed                  see the transport's stderr
 
@@ -474,8 +481,14 @@ Usage:
 sub read_line {
 	my ($self) = @_;
 
-	my $position;
-	$self->_fill() while ($position = index($self->{buffer}, "\n")) < 0;
+	# Search only the bytes added since the last look: rescanning the whole
+	# buffer after each read made a long line quadratic.
+	my ($position, $from) = (-1, 0);
+	while (($position = index($self->{buffer}, "\n", $from)) < 0) {
+		$from = length $self->{buffer};
+		$self->_throw('protocol.line_too_long', { max => $MAX_LINE }) if $from > $MAX_LINE;
+		$self->_fill();
+	}
 
 	my $line = substr($self->{buffer}, 0, $position);
 	substr($self->{buffer}, 0, $position + 1, '');
@@ -761,12 +774,10 @@ __END__
 
 =over 4
 
-=item * There is no cap on the length of a control line, because the plan for
-a large tree is one line; see L<App::FileSync/LIMITATIONS>.
-
-=item * The size check on a compressed payload happens after inflating it, so
-a hostile peer can make the receiver allocate a large buffer once.  The peer
-is authenticated by ssh before it can send anything.
+=item * A control line may be up to C<$MAX_LINE> (256 MiB) long, because the
+plan for a large tree is one line; see L<App::FileSync/LIMITATIONS>.  A hostile
+peer can make the receiver buffer that much once.  The peer is authenticated by
+ssh before it can send anything.
 
 =item * The method names C<send>, C<recv> and C<close> shadow Perl builtins;
 call them as methods only.

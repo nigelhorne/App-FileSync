@@ -135,6 +135,7 @@ our %MESSAGES = (
 	'protocol.corrupt'      => 'Protocol: corrupt compressed payload',
 	'protocol.too_large'    => 'Protocol: compressed payload expands beyond the limit',
 	'protocol.negative'     => 'Protocol: negative payload length',
+	'protocol.line_too_long' => 'Protocol: a message from the peer is longer than %{max}d bytes',
 	'protocol.read_failed'  => 'Protocol: read error: %{error}s',
 	'protocol.eof'          => 'Protocol: connection closed by the peer',
 
@@ -246,6 +247,12 @@ our %MESSAGES = (
 	'client.conflict_exists'  => 'Conflict copy already exists: %{path}s',
 	'client.conflict_move'    => 'Cannot preserve %{path}s as %{to}s: %{error}s',
 	'client.unsafe'           => q{Unsafe path '%{path}s': %{reason}s},
+	'client.symlink'          => 'Refusing to go through symlinked directory %{path}s',
+	'client.unreadable_delete' => {
+		_by   => 'count',
+		one   => q{Refusing to delete '%{path}s' from the server: '%{dir}s' could not be read here (%{reason}s), so it only looks deleted; fix its permissions and sync again},
+		other => q{Refusing to delete %{count}d paths, such as '%{path}s', from the server: '%{dir}s' could not be read here (%{reason}s), so they only look deleted; fix its permissions and sync again},
+	},
 	'client.cannot_stat'      => 'Cannot stat %{path}s: %{error}s',
 	'client.need_server_root' => 'Repo %{repo}s needs a server_root for the local transport',
 	'client.need_server'      => 'Repo %{repo}s needs a server (user@host) for the ssh transport',

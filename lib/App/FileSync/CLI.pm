@@ -433,6 +433,7 @@ sub _client_init :Private {
 		'port=i'          => \$opt{port},
 		'accept-host-key' => \$opt{accept},
 	}, 'init');
+	_no_more(\@args, 'init');
 
 	my $repo = _require($opt{repo}, 'init', '--repo');
 	my $root = _require($opt{root}, 'init', '--root');
@@ -535,6 +536,8 @@ sub _client_sync :Private {
 		(map { ($_ => \$opt{$_}) } qw(dry-run force verbose quiet json no-prune no-delta)),
 		'config=s' => \$opt{config},
 	}, 'sync');
+	# A repo named without --repo would otherwise sync every repo.
+	_no_more(\@args, 'sync');
 
 	my $config = App::FileSync::Config::load_client($opt{config});
 	my $names = _repos($config, \@given, 1);
@@ -637,6 +640,7 @@ sub _client_status :Private {
 
 	my (@given, %opt);
 	_options(\@args, { 'repo=s@' => \@given, json => \$opt{json}, 'config=s' => \$opt{config} }, 'status');
+	_no_more(\@args, 'status');
 
 	my $config = App::FileSync::Config::load_client($opt{config});
 	my @status;
@@ -1203,7 +1207,9 @@ sub _admin_repo_create :Private {
 }
 
 sub _admin_repo_list :Private {
-	my ($admin) = @_;
+	my ($admin, @args) = @_;
+
+	_no_more(\@args, 'repo list');
 
 	my $repos = $admin->repo_list();
 	if (@{$repos}) {
@@ -1218,7 +1224,9 @@ sub _admin_repo_list :Private {
 sub _admin_repo_show :Private {
 	my ($admin, @args) = @_;
 
-	my $info = $admin->repo_show(_require(shift @args, 'repo show', 'NAME'));
+	my $name = _require(shift @args, 'repo show', 'NAME');
+	_no_more(\@args, 'repo show');
+	my $info = $admin->repo_show($name);
 	my $config = $info->{config};
 	# A missing setting means its default, as in Store::prune_trash and
 	# Merge::check_delete_limit; 0 keeps the trash forever or switches a
@@ -1413,6 +1421,7 @@ sub _admin_client_allow :Private {
 	_options(\@args, { 'repo=s' => \$opt{repo}, 'role=s' => \$opt{role} }, 'client_allow');
 	my $client = _require(shift @args, 'client allow', 'ID');
 	my $repo = _require($opt{repo}, 'client allow', '--repo');
+	_no_more(\@args, 'client allow');
 
 	my $result = $admin->client_allow(repo => $repo, client => $client, role => $opt{role});
 	_say('cli.client.allowed', { %{$result}, repo => $repo });
@@ -1425,6 +1434,7 @@ sub _admin_client_list :Private {
 	my %opt;
 	_options(\@args, { 'repo=s' => \$opt{repo} }, 'client_list');
 	my $repo = _require($opt{repo}, 'client list', '--repo');
+	_no_more(\@args, 'client list');
 
 	my $clients = $admin->client_list($repo);
 	if (@{$clients}) {
@@ -1443,6 +1453,7 @@ sub _admin_client_forget :Private {
 	_options(\@args, { 'repo=s' => \$opt{repo} }, 'client_forget');
 	my $repo = _require($opt{repo}, 'client forget', '--repo');
 	my $client = _require(shift @args, 'client forget', 'ID');
+	_no_more(\@args, 'client forget');
 
 	my $result = $admin->client_forget(repo => $repo, client => $client);
 	_say($result->{removed} ? 'cli.client.forgot' : 'cli.client.nothing', { client => $client, path => $result->{path} });

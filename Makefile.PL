@@ -70,13 +70,17 @@ WriteMakefile(
 		'version'        => '0.77',
 		%windows_only,
 	}, TEST_REQUIRES   => {
+		'Encode'         => 0,
 		'Errno'          => 0,
 		'File::Find'     => 0,
 		'File::Temp'     => 0,
 		'Test::Exception' => 0,
+		'Test::Memory::Cycle' => 0,
+		'Test::Mockingbird' => '0.14',
 		'Test::Mockingbird::TimeTravel' => '0.14',
 		'Test::Most'     => 0,
 		'Test::Permissions' => 0,
+		'Test::Returns'  => 0,
 		'Tie::Hash'      => 0,
 	}, META_MERGE      => {
 		'meta-spec' => { version => 2 },

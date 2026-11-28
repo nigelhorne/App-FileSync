@@ -56,6 +56,7 @@ my $file_entry = sub {
 		unless (eval { $sha->addfile($abs, 'b'); 1 }) {
 			# Digest::SHA croaks with its own location; people see the reason only.
 			$context->{skipped}{$rel} = message('scan.unreadable', { error => strip_location($@) });
+			$context->{unreadable}{$rel} = 1;
 			$context->{stats}{skipped}++;
 			return undef;	## no critic (Subroutines::ProhibitExplicitReturnUndef)
 		}
@@ -93,12 +94,15 @@ Purpose: walk a tree and describe every regular file and empty directory.
 Args: C<root> (required), C<ignore> (an L<App::FileSync::Ignore>), C<cache>
 (a previous manifest whose entries are reused when size and mtime still match).
 
-Returns: a hashref with three hashrefs:
+Returns: a hashref with four hashrefs:
 
 	manifest  path => { t => 'f', s => size, m => mtime, h => sha256, mode => bits }
 	          path => { t => 'd' }    (only directories empty after ignores)
 	stats     { files, dirs, bytes, hashed, cached, skipped }
 	skipped   path => reason, for symlinks, special files and unreadable entries
+	unreadable path => 1, the skipped paths that exist but could not be read
+	          ('.' when the root itself cannot be listed).  Whatever is at
+	          or below them is unknown, not deleted.
 
 Side Effects: reads every file that is not cached.  Never writes.
 
@@ -129,6 +133,7 @@ Usage:
 			manifest => { type => 'hashref' },
 			stats    => { type => 'hashref' },
 			skipped  => { type => 'hashref' },
+			unreadable => { type => 'hashref' },
 		},
 	}
 
@@ -176,6 +181,7 @@ sub scan {
 		cache    => $args->{cache} || {},
 		manifest => {},
 		skipped  => {},
+		unreadable => {},
 		stats    => { map { $_ => 0 } qw(files dirs bytes hashed cached skipped) },
 	};
 
@@ -185,6 +191,7 @@ sub scan {
 		manifest => $context->{manifest},
 		stats    => $context->{stats},
 		skipped  => $context->{skipped},
+		unreadable => $context->{unreadable},
 	};
 }
 
@@ -323,11 +330,14 @@ sub _walk :Private {
 # Entry:       $key names the reason in the catalogue; $error is the OS
 #              reason where there is one.
 # Exit:        returns 1.
-# Side effects: updates $context->{skipped} and the skipped count.
+# Side effects: updates $context->{skipped} and the skipped count, and
+#              $context->{unreadable} for a path that exists but could not
+#              be read (anything with an OS error, unlike a symlink).
 sub _skip :Private {
 	my ($context, $rel, $key, $error) = @_;
 
 	$context->{skipped}{$rel} = message($key, { error => $error });
+	$context->{unreadable}{$rel} = 1 if defined $error;
 	$context->{stats}{skipped}++;
 	return 1;
 }

@@ -54,6 +54,61 @@
 		copied into the trash, keeping its modes, times and symlinks, and then
 		removed. If the copy fails, the partial copy is removed and the original
 		is left in place.</li>
+		<li><code>filesync sync NAME</code> (without <code>--repo</code>) synced
+		every repo. <code>sync</code>, <code>status</code>, <code>init</code> and
+		the admin commands <code>repo list</code>, <code>repo show</code> and
+		<code>client allow</code>/<code>list</code>/<code>forget</code> now refuse
+		arguments they do not take, as the other commands already did.
+		<code>client forget --repo R A B</code> used to forget only A.</li>
+		<li>A symlinked directory in a client&rsquo;s tree could be written
+		through: a file another client created under that name was pulled to
+		wherever the link pointed. Such a path is now refused.
+		<code>filesync-admin restore</code> had the same hole in the master and now
+		refuses it too.</li>
+		<li>The server followed a symlink in the master when sending a file, and
+		did not check the mtime and mode of an upload (only the manifest&rsquo;s).
+		Both are now refused.</li>
+		<li>A directory the scan could not read was recorded as an empty directory;
+		it is now only reported as skipped, and the reason no longer carries a Perl
+		file and line.</li>
+		<li>Files of 4 GiB and more got delta blocks over 1 MiB, which the server
+		refuses, so every delta pull of them failed. Signatures now stop at the
+		4 GiB reach of a copy record, and a malformed block length from a peer is
+		refused.</li>
+		<li>A small compressed frame could make the reader inflate gigabytes before
+		its size was checked; the limit now applies while inflating.</li>
+		<li>An impossible date (<code>--since 2026-02-30</code>) leaked
+		Time::Local&rsquo;s message and location; it is now &ldquo;Bad --since
+		&hellip;&rdquo;. A trash directory named like one no longer stops trash
+		pruning, and a trash bucket that could not be removed is no longer reported
+		as removed.</li>
+		<li>A conflict copy of a file with a very long extension got a name too long
+		to create.</li>
+		<li>Setting a file&rsquo;s time could fail silently.</li>
+		<li>A hostile repo name is refused by the server&rsquo;s config loader, and the
+		trash refuses a path that would leave it, as everywhere else.</li>
+		<li>A settings file given by bare name (no directory) looked for
+		<code>universal.json</code> in <code>/</code> instead of beside it.</li>
+		<li>A directory the client could not read looked deleted, so the sync
+		deleted its files from the server and every other client. The sync now
+		stops before changing anything and names the directory.</li>
+		<li>Setuid and setgid bits are no longer synced, so a client cannot push a
+		set-id program to the others. Other permissions and the sticky bit still
+		are.</li>
+		<li>The server requires the size and hash of every upload; without them an
+		upload had no size limit and nothing checked what arrived.</li>
+		<li>A control message is limited to 256&nbsp;MiB (a plan of some 2.5 million
+		files), so a peer that never sends a newline cannot exhaust memory. Reading
+		a long message no longer rescans it after every read.</li>
+		<li>A message holding a character outside Latin-1 printed &ldquo;Wide
+		character&rdquo; and went out as UTF-8, changing any Latin-1 byte in the same
+		message. Such characters are now sent as <code>\u</code> escapes.</li>
+	</ul>
+
+	<h3>Testing</h3>
+	<ul>
+		<li>White-box tests for every function, including the private helpers
+		(<code>t/function.t</code>).</li>
 	</ul>
 
 	<h2 id="v0-002-2">0.002.2 <span class="muted">&mdash; 18 November 2026</span></h2>

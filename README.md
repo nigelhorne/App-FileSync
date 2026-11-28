@@ -49,7 +49,9 @@ Purpose: encode a structure as one line of canonical JSON.
 
 Args: `$data`, any JSON-encodable value.
 
-Returns: the JSON text, keys sorted, with no trailing newline.
+Returns: the JSON text, keys sorted, with no trailing newline.  The text never
+holds a character above 255, so it can be printed to a byte stream: when the
+data holds one, every non-ASCII character is written as a `\u` escape instead.
 
 Side Effects: none.
 
@@ -824,7 +826,8 @@ until an administrator points them at a rebuilt master.
 per file and the server answers with the whole plan as a single JSON line, so
 a run costs O(files) in time, memory and bandwidth even when nothing changed.
 A tree of a million files means a plan message of the order of a hundred
-megabytes.  JSON goes through [JSON::MaybeXS](https://metacpan.org/pod/JSON%3A%3AMaybeXS), which installs and uses
+megabytes; a control line over 256 MiB (some 2.5 million files) is refused,
+so a larger tree must be split into several repos.  JSON goes through [JSON::MaybeXS](https://metacpan.org/pod/JSON%3A%3AMaybeXS), which installs and uses
 [Cpanel::JSON::XS](https://metacpan.org/pod/Cpanel%3A%3AJSON%3A%3AXS) wherever there is a compiler: it decodes about 70 times
 faster than the core [JSON::PP](https://metacpan.org/pod/JSON%3A%3APP) (0.2 seconds against 15 for a 100,000-file
 manifest).  A pure-Perl install (`PUREPERL_ONLY=1`) falls back to JSON::PP.  A change journal or Merkle summary would remove that, at the cost

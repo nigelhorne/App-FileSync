@@ -19,7 +19,11 @@ use warnings;
 
 use Cwd ();
 use Digest::SHA ();
+use Encode ();
 use Errno qw(ENOENT EACCES EXDEV);
+use File::Basename ();
+use FindBin qw($Bin);
+use lib "$Bin/lib";
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -51,6 +55,9 @@ use App::FileSync::Snapshot;
 use App::FileSync::Store;
 use App::FileSync::Admin;
 use App::FileSync::Server;
+use App::FileSync::Client;
+use App::FileSync::CLI;
+use TestSync;
 use App::FileSync::Trash;
 use App::FileSync::Transport::Local;
 use App::FileSync::Transport::SSH;
@@ -1366,9 +1373,11 @@ subtest 'Scan::_walk and _skip' => sub {
 
 	my $skip = { skipped => {}, stats => { skipped => 0 } };
 	is(App::FileSync::Scan::_skip($skip, 'p', 'scan.cannot_stat', 'boom'), 1, '_skip returns 1');
-	is_deeply($skip, { skipped => { p => 'cannot stat: boom' }, stats => { skipped => 1 } }, 'and records the reason');
+	is_deeply($skip, { skipped => { p => 'cannot stat: boom' }, unreadable => { p => 1 }, stats => { skipped => 1 } },
+		'and records the reason, and that the path exists but could not be read');
 	App::FileSync::Scan::_skip($skip, 'q', 'scan.symlink');
 	is($skip->{skipped}{q}, 'symbolic link', 'a reason without an OS error');
+	ok(!exists $skip->{unreadable}{q}, 'a symlink is skipped on purpose, not unreadable');
 	is($skip->{stats}{skipped}, 2, 'counted');
 
 	# A file that vanishes between readdir and lstat is skipped, not fatal.
@@ -4081,26 +4090,36 @@ subtest 'Server::_put, _chunk, _chunk_end and the upload helpers' => sub {
 	error_is(sub { $server->_chunk_end({ p => 'b' }) }, "Size mismatch for 'b': expected 5, got 3", 'a short upload');
 
 	error_is(sub { $server->_chunk({ p => 'b', len => $App::FileSync::Constants::MAX_CHUNK_BYTES + 1 }) }, "Data for 'b' without a put", 'a chunk with no put');
-	$server->_put({ p => 'b' });
+	$server->_put({ p => 'b', s => 1, h => $file{h} });
 	error_is(sub { $server->_chunk({ p => 'b', len => $App::FileSync::Constants::MAX_CHUNK_BYTES + 1 }) }, "Chunk for 'b' is too large", 'an oversized chunk');
 	error_is(sub { $server->_chunk({ p => 'b', len => 'lots' }) }, "Bad 'len' for 'b'", 'a junk length');
 	error_is(sub { $server->_chunk_end({}) }, "Data for '' without a put", 'chunk_end with no path');
 	$server->_discard_uploads();
 
 	# The fields that reach chmod, utime and the index are checked before
-	# anything is opened (old: only the manifest was checked).
-	for my $bad ([ m => 'yesterday' ], [ mode => '-1' ], [ mode => '0x1ff' ], [ h => 'nothex' ], [ s => '1.5' ]) {
+	# anything is opened (old: only the manifest was checked), and a put
+	# must announce its size and hash (old: without them the upload had no
+	# size limit and nothing checked what arrived).
+	my %good = (p => 'b', s => 1, h => $file{h});
+	for my $bad ([ m => 'yesterday' ], [ mode => '-1' ], [ mode => '0x1ff' ], [ h => 'nothex' ], [ s => '1.5' ], [ s => undef ], [ h => undef ]) {
 		my ($field, $value) = @{$bad};
-		error_is(sub { $server->_put({ p => 'b', $field => $value }) }, "Bad '$field' for 'b'", "put with $field '$value'");
+		my $shown = $value // 'missing';
+		error_is(sub { $server->_put({ %good, $field => $value }) }, "Bad '$field' for 'b'", "put with $field $shown");
 		ok(!$server->{uploads}{b}, '... opens nothing');
 	}
 
-	$server->_put({ p => 'b', s => 1 });
+	$server->_put({ %good });
 	my $upload = $server->{uploads}{b};
-	$upload->{fh} = full_disk_handle();
-	my $error = do { eval { $server->_append_upload('b', $upload, 'x'); close $upload->{fh} or die "close\n" }; $@ };
-	ok(defined $error, 'a full disk fails the upload');
-	ok(!$server->{uploads}{b}, 'and discards it');
+	# A write that fails mid-upload (here a handle that has gone away, as
+	# a lost disk would leave it) is reported and the upload abandoned.
+	my $temp_b = $upload->{temp};
+	close $upload->{fh};
+	{
+		local $SIG{__WARN__} = sub {};
+		error_is(sub { $server->_append_upload('b', $upload, 'x') }, "Cannot write $temp_b: ${\ do { local $! = Errno::EBADF(); qq{$!} }}", 'a failed write');
+	}
+	ok(!$server->{uploads}{b}, 'discards the upload');
+	ok(!-e $temp_b, 'and its temp');
 	error_is(sub { $server->_put({ p => 'other' }) }, "Write of unplanned path 'other'", 'an unplanned put');
 };
 
@@ -4111,7 +4130,7 @@ subtest 'Server::_put of a conflict and _preserve_loser' => sub {
 	master_file($server, 'c.txt', 'master version');
 	$server->{index}{'c.txt'} = { t => 'f', h => 'old' };
 	error_is(sub { $server->_put({ p => 'c.txt', conflict_name => '../../etc/x' }) }, "Conflict copy of 'c.txt' must be named 'c (conflict).txt'", 'a client cannot choose the name');
-	$server->_put({ p => 'c.txt', h => Digest::SHA::sha256_hex('client') });
+	$server->_put({ p => 'c.txt', s => 6, h => Digest::SHA::sha256_hex('client') });
 	is(slurp(master_file($server, 'c (conflict).txt')), 'master version', 'the loser is kept');
 	is_deeply($server->{index}{'c (conflict).txt'}, { t => 'f', h => 'old' }, 'with its index entry');
 	ok(!exists $server->{index}{'c.txt'}, 'moved, not copied');
@@ -4155,7 +4174,7 @@ subtest 'Server::_signature, _delta_start, _delta_copy, _delta_literal, _delta_e
 
 	error_is(sub { $server->_delta_literal({ p => 'big' }) }, "Delta data for 'big' without a delta", 'a literal after the end');
 	$server->{plan}{big} = { p => 'big', a => 'push' };
-	$server->_put({ p => 'big' });
+	$server->_put({ p => 'big', s => 0, h => Digest::SHA::sha256_hex('') });
 	error_is(sub { $server->_open_delta({ p => 'big' }) }, "Delta data for 'big' without a delta", 'a delta record for a whole-file put');
 	$server->_discard_uploads();
 	error_is(sub { $server->_delta_start({ p => 'big', h => 'short', s => 1 }) }, "Bad 'h' for 'big'", 'a delta without a real hash');
@@ -4276,6 +4295,644 @@ subtest 'Server::_plan and _finish' => sub {
 	$server->_finish();
 	ok($server->{finished}, 'a dry run finishes without applying anything');
 	ok(!-e $server->{store}->base_path('pc'), 'and writes no base');
+};
+
+# ============================================================================
+# App::FileSync::Client
+# ============================================================================
+
+# Purpose: a client for repo 'docs' in a fresh TestSync world (server root,
+# client root with its marker, home), logging to a recorder instead of
+# stderr.  The caller localises %ENV, which new_env changes.
+sub new_client {
+	my (%opts) = @_;
+	my $env = TestSync->new_env();
+	my $client = App::FileSync::Client->new(
+		config   => App::FileSync::Config::load_client($env->{config_path}),
+		name     => 'docs',
+		opts     => \%opts,
+		logger   => Function::Logger->new(),
+		settings => {},
+	);
+	return ($client, $env);
+}
+
+subtest 'Client::new and the path accessors' => sub {
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	isa_ok($client, 'App::FileSync::Client');
+	is($client->cache_path(), File::Spec->catfile($env->{home}, 'cache', 'docs.json'), 'cache_path');
+	is($client->log_path(), File::Spec->catfile($env->{home}, 'logs', 'docs.jsonl'), 'log_path');
+	is($client->_trash_root(), File::Spec->catdir($env->{home}, 'trash', 'repos', 'docs'), '_trash_root');
+	is($client->_legacy_trash_root(), File::Spec->catdir($env->{home}, 'trash'), '_legacy_trash_root');
+	freed_ok(sub { App::FileSync::Client->new(config => {}, name => 'docs', logger => Function::Logger->new()) }, 'a client');
+
+	error_is(sub { App::FileSync::Client->new(name => 'docs') }, 'Client: no config', 'no config');
+	for my $bad ('../x', 'a/b', '') {
+		my (undef, $reason) = App::FileSync::validate_repo_name($bad);
+		error_is(sub { App::FileSync::Client->new(config => {}, name => $bad, logger => Function::Logger->new()) }, "Client: $reason", "name '\Q$bad\E' cannot reach outside the home");
+	}
+	my $nameless = App::FileSync::Client->new(config => { repos => {} }, name => 'gone', logger => Function::Logger->new());
+	error_is(sub { $nameless->sync() }, "No repo 'gone' in ${\ App::FileSync::Config::client_config_path() }", 'a repo the config does not have');
+};
+
+subtest 'Client::sync end to end' => sub {
+	# Strategy: one real session over the local transport moves a file each
+	# way and records the run; a dry run changes nothing.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	$env->write_file(client => 'up.txt', 'from the client');
+	$env->write_file(server => 'down.txt', 'from the server');
+
+	my $preview = App::FileSync::Client->new(config => $client->{config}, name => 'docs', opts => { dry_run => 1 }, logger => Function::Logger->new(), settings => {})->sync();
+	is($preview->{dry_run}, 1, 'a dry run');
+	is_deeply([ sort map { "$_->{a}:$_->{p}" } @{ $preview->{actions} } ], [ 'pull:down.txt', 'push:up.txt' ], 'lists the plan');
+	ok(!$env->exists_in(client => 'down.txt'), 'and pulls nothing');
+
+	my $result = $client->sync();
+	verbose(explain($result->{summary}));
+	is($result->{exit}, 0, 'a clean sync');
+	is_deeply([ @{ $result->{summary} }{qw(pulled pushed)} ], [ 1, 1 ], 'one each way');
+	is($env->read_file(client => 'down.txt'), 'from the server', 'pulled');
+	is($env->read_file(server => 'up.txt'), 'from the client', 'pushed');
+	ok(exists $client->cache()->{entries}{'up.txt'}, 'the cache records the tree');
+	is(scalar @{ $client->log()->{runs} }, 2, 'both runs are in the log');
+	memory_cycle_ok($result, 'the result has no cycles');
+
+	unlink File::Spec->catfile($env->{client}, '.filesync-root');
+	error_is(sub { $client->sync() }, "Sync root $env->{client} has no .filesync-root marker (unmounted drive?); refusing to sync", 'an unmounted root is never synced');
+	my $last = $client->log()->{runs}[-1];
+	is($last->{exit}, $App::FileSync::Constants::EXIT_FATAL, 'and the failed attempt is recorded');
+	unlike($last->{error}, qr/ line \d+/, 'without a Perl location');
+};
+
+subtest 'Client::sync refuses a symlinked directory in the client tree' => sub {
+	# Strategy: Scan never lists what is under a symlink, so a path under one
+	# can only come from another client.  Pulling it would write through
+	# the link to wherever it points (old: it did).
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my $elsewhere = scratch();
+	SKIP: {
+		skip 'no symlinks', 3 unless eval { symlink $elsewhere, File::Spec->catfile($env->{client}, 'linked') };
+		$env->write_file(server => 'linked/planted.txt', 'from another client');
+		my $link = File::Spec->catfile($env->{client}, 'linked');
+		my $error = do { eval { $client->sync() }; strip_location($@) };
+		is($error, "Refusing to go through symlinked directory $link", 'the pull is refused');
+		ok(!-e File::Spec->catfile($elsewhere, 'planted.txt'), 'nothing lands outside the root');
+		error_is(sub { $client->_abs('linked/deeper/x') }, "Refusing to go through symlinked directory $link", '_abs at any depth');
+	}
+	is($client->_abs('new/dir/x'), File::Spec->catfile($env->{client}, qw(new dir x)), '_abs of directories not yet made');
+	error_is(sub { $client->_abs('../x') }, "Unsafe path '../x': parent path component", '_abs of a parent path');
+	error_is(sub { $client->_abs('/etc/passwd') }, "Unsafe path '/etc/passwd': absolute path", '_abs of an absolute path');
+};
+
+subtest 'Client::log, _read_jsonl and _has_warnings' => sub {
+	local %ENV = %ENV;
+	my ($client) = new_client();
+	put_file($client->log_path(), join "\n",
+		'{"ts":100,"exit":0}', 'garbage', '[1]', '{"ts":200,"exit":3,"summary":{"conflicts":1}}',
+		'{"ts":300,"exit":0,"warnings":["w"]}', '{"ts":400,"exit":2,"summary":{"skipped":1}}', '');
+	is_deeply([ map { $_->{ts} } @{ $client->log()->{runs} } ], [ 100, 200, 300, 400 ], 'junk lines are skipped');
+	is_deeply([ map { $_->{ts} } @{ $client->log(limit => 2)->{runs} } ], [ 300, 400 ], 'the newest within the limit');
+	is_deeply([ map { $_->{ts} } @{ $client->log(exits => 0)->{runs} } ], [ 100, 300 ], 'one exit code');
+	is_deeply([ map { $_->{ts} } @{ $client->log(exits => [ 2, 3 ])->{runs} } ], [ 200, 400 ], 'several');
+	is_deeply([ map { $_->{ts} } @{ $client->log(warnings => 1)->{runs} } ], [ 200, 300, 400 ], 'runs with warnings');
+	is_deeply([ map { $_->{ts} } @{ $client->log(since => 150, until => 350)->{runs} } ], [ 200, 300 ], 'a time window');
+	error_is(sub { $client->log(since => 'soon') }, "Bad --since 'soon' (use YYYY-MM-DD or an epoch)", 'a bad --since');
+	error_is(sub { $client->log(limit => 'all') }, "Client::log: 'limit' must be a whole number, not 'all'", 'a bad limit');
+	error_is(sub { $client->log(colour => 1) }, "Client::log: 'colour' is not a known argument", 'an unknown option');
+	is_deeply(App::FileSync::Client::_read_jsonl(File::Spec->catfile(scratch(), 'none')), [], '_read_jsonl of a missing file');
+	is(App::FileSync::Client::_has_warnings({ warnings => 'not a list' }), 0, '_has_warnings ignores a malformed list');
+	is(App::FileSync::Client::_has_warnings({}), 0, 'and an empty entry');
+};
+
+subtest 'Client::verify, cache and _save_cache' => sub {
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	$env->write_file(client => 'a.txt', 'a');
+	$client->sync();
+	ok($client->verify()->{ok}, 'verify after a sync');
+	$env->write_file(client => 'a.txt', 'changed!');
+	ok(!$client->verify(deep => 1)->{ok}, 'a change is found');
+	put_file($client->cache_path(), '{"entries":');
+	is_deeply($client->cache(), { entries => {} }, 'a corrupt cache is empty, so the next sync rescans');
+	put_file($client->cache_path(), '{"entries":[]}');
+	is_deeply($client->cache()->{entries}, {}, 'entries that are not a hash are empty');
+	error_is(sub { $client->verify(fast => 1) }, "Client::verify: 'fast' is not a known argument", 'an unknown option');
+	is($client->_save_cache({ x => { t => 'd' } }, {}, ['*.tmp']), 1, '_save_cache');
+	is_deeply($client->cache()->{ignore}, ['*.tmp'], 'records the patterns verify needs offline');
+};
+
+subtest 'Client::restore' => sub {
+	# Strategy: the newest trashed version comes back, never over a file
+	# and never along a path that leaves the root.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my $trash = $client->_trash_root();
+	put_file(File::Spec->catfile($trash, qw(2026 01 01 d x.txt)), 'old');
+	put_file(File::Spec->catfile($trash, qw(2026 02 01 d x.txt)), 'new');
+	is(scalar @{ $client->restore(path => 'd/x.txt', list => 1)->{versions} }, 2, 'list');
+	my $done = $client->restore(path => 'd/x.txt');
+	is($env->read_file(client => 'd/x.txt'), 'new', 'the newest');
+	my $target = File::Spec->catfile($env->{client}, 'd', 'x.txt');
+	error_is(sub { $client->restore(path => 'd/x.txt') }, "Refusing to overwrite $target; move it aside or use --to DIR", 'never over a file');
+	my $to = scratch();
+	$client->restore(path => 'd/x.txt', to => $to);
+	is(slurp(File::Spec->catfile($to, 'd', 'x.txt')), 'new', 'or into another directory');
+	error_is(sub { $client->restore(path => 'none') }, "No trashed version of 'none' for repo 'docs' in $trash", 'nothing trashed');
+	error_is(sub { $client->restore(path => '../../.ssh/id_rsa') }, "Unsafe path '../../.ssh/id_rsa': parent path component", 'a path out of the root');
+	my (undef, $missing) = App::FileSync::validate_relpath(undef);
+	error_is(sub { $client->restore() }, "Unsafe path '': $missing", 'no path');
+};
+
+subtest 'Client::snapshot_create, snapshot_list and snapshot_restore' => sub {
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	error_is(sub { $client->snapshot_create() }, "Repo 'docs' is a client, not a replica; only a replica keeps snapshots", 'a client keeps no snapshots');
+	$client->{config}{repos}{docs}{role} = 'replica';
+	$env->write_file(client => 'r.txt', 'replica data');
+	my $made = $client->snapshot_create(keep => 0);
+	is($made->{created}, 1, 'a replica snapshots');
+	is_deeply($made->{pruned}, [], 'keep 0 prunes nothing');
+	is(scalar @{ $client->snapshot_list()->{snapshots} }, 1, 'snapshot_list');
+	# Replace rather than edit in place, as a sync does: a hard-linked
+	# snapshot shares the inode, so an in-place edit would change it too
+	# (a documented limitation of hardlink mode).
+	unlink File::Spec->catfile($env->{client}, 'r.txt');
+	$env->write_file(client => 'r.txt', 'damaged');
+	my $back = $client->snapshot_restore(date => $made->{date}, path => 'r.txt');
+	is($env->read_file(client => 'r.txt'), 'replica data', 'snapshot_restore rolls a path back');
+	is($back->{into_root}, 1, 'into the root');
+	error_is(sub { $client->snapshot_create(keep => -1) }, "Client::snapshot_create: 'keep' must be at least 0, not -1", 'a negative keep');
+
+	my $lock = $client->_lock();
+	SKIP: {
+		skip 'flock semantics differ on Windows', 2 if $^O eq 'MSWin32';
+		is($client->snapshot_create()->{exit}, $App::FileSync::Constants::EXIT_LOCKED, 'a locked repo is exit 2, not an error');
+		is($client->sync()->{locked}, 1, 'and so is a sync');
+	}
+	close $lock;
+	is_deeply($client->_locked_result('why'), { repo => 'docs', ok => 0, exit => $App::FileSync::Constants::EXIT_LOCKED, locked => 1, error => 'why' }, '_locked_result');
+	is($client->_locked_result()->{error}, "Another filesync run holds the lock for 'docs'", 'with its default reason');
+};
+
+subtest 'Client::_transport, _settings, _repo_config and _checked_root' => sub {
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	error_is(sub { $client->_transport({ transport => 'local' }) }, 'Repo docs needs a server_root for the local transport', 'local without a root');
+	error_is(sub { $client->_transport({ transport => 'carrier-pigeon' }) }, "Unknown transport 'carrier-pigeon' for repo docs", 'an unknown transport');
+	error_is(sub { $client->_transport({}) }, 'Repo docs needs a server (user@host) for the ssh transport', 'ssh without a server');
+	is_deeply($client->_settings(), {}, '_settings as given');
+	my $fresh = App::FileSync::Client->new(config => {}, name => 'docs', logger => Function::Logger->new());
+	mock 'App::FileSync::Settings::load' => sub { return undef };
+	is_deeply($fresh->_settings(), {}, '_settings never returns undef');
+	restore_all();
+
+	error_is(sub { $client->_checked_root({}) }, "Sync root for 'docs' is not a directory: (unset)", 'no root');
+	my $file = put_file(File::Spec->catfile(scratch(), 'f'), 'x');
+	error_is(sub { $client->_checked_root({ root => $file }) }, "Sync root for 'docs' is not a directory: $file", 'a file as the root');
+	is($client->_checked_root({ root => $env->{client} }), $env->{client}, 'a marked root');
+	$client->{config}{repos}{docs} = 'junk';
+	error_is(sub { $client->_repo_config() }, "No repo 'docs' in ${\ App::FileSync::Config::client_config_path() }", 'a repo entry that is not a hash');
+};
+
+subtest 'Client::_request, _delta_bytes, _receive and _finish_pull' => sub {
+	# Strategy: everything the server sends is checked before it touches
+	# the client's tree: refusals, copy ranges, hashes and sizes.
+	local %ENV = %ENV;
+	my ($client, $env) = new_client();
+	my $conn = Function::Connection->new({ ok => 0, error => 'nope' }, { ok => 0 });
+	my $first = do { eval { $client->_request($conn, { cmd => 'x' }, 'client.req.plan', {}) }; strip_location($@) };
+	like($first, qr/nope/, 'a refusal carries the server\'s reason');
+	my $second = do { eval { $client->_request($conn, { cmd => 'x' }, 'client.req.plan', {}) }; strip_location($@) };
+	like($second, qr/unknown error/, 'and a refusal without one says so');
+
+	my $old_file = put_file(File::Spec->catfile(scratch(), 'old'), 'abcdef');
+	open my $old, '<:raw', $old_file or die $!;
+	is($client->_delta_bytes($conn, { op => 'copy', off => 1, len => 3 }, $old, $old_file, 'p', 6), 'bcd', 'a copy');
+	is($client->_delta_bytes($conn, { op => 'copy', off => 6, len => 0 }, $old, $old_file, 'p', 6), '', 'an empty copy at the end');
+	for my $bad ([ 5, 2 ], [ -1, 1 ], [ '1.5', 1 ], [ 0, undef ], [ undef, 1 ]) {
+		error_is(sub { $client->_delta_bytes($conn, { op => 'copy', off => $bad->[0], len => $bad->[1] }, $old, $old_file, 'p', 6) },
+			'Bad copy instruction for p', 'a copy of ' . join(',', map { $_ // 'undef' } @{$bad}));
+	}
+	error_is(sub { $client->_delta_bytes($conn, { op => 'rm' }, $old, $old_file, 'p', 6) }, 'Unknown delta instruction for p', 'an unknown op');
+	close $old;
+
+	my $dir = scratch();
+	my $abs = File::Spec->catfile($dir, 'f');
+	my $receipt = $client->_receive($abs, sub { $_[0]->('he'); $_[0]->('llo'); return { s => 5 } });
+	is_deeply([ @{$receipt}{qw(written hash)} ], [ 5, Digest::SHA::sha256_hex('hello') ], '_receive counts and hashes');
+	ok(-e $receipt->{temp}, 'into a temp beside the target');
+	unlink $receipt->{temp};
+	my $temps = sub { [ grep { /\A\.filesync-tmp/ } @{ App::FileSync::IO::list_dir($dir) } ] };
+	throws_ok { $client->_receive($abs, sub { $_[0]->('x'); die "connection lost\n" }) } qr/\Aconnection lost\n\z/, 'a failure mid-transfer is re-raised unchanged';
+	is_deeply($temps->(), [], 'and its temp removed');
+
+	my $action = { p => 'f', h => Digest::SHA::sha256_hex('expected') };
+	$receipt = $client->_receive($abs, sub { $_[0]->('tampered'); return {} });
+	error_is(sub { $client->_finish_pull($conn, $action, {}, $abs, $receipt) },
+		"Hash mismatch while copying f: expected $action->{h}, got ${\ Digest::SHA::sha256_hex('tampered') }", 'a hash mismatch');
+	ok(!-e $abs, 'installs nothing');
+	is_deeply($temps->(), [], 'and removes the temp');
+	$receipt = $client->_receive($abs, sub { $_[0]->('abc'); return { s => 4 } });
+	error_is(sub { $client->_finish_pull($conn, { p => 'f' }, {}, $abs, $receipt) }, 'Size mismatch while copying f: expected 4, got 3', 'a size mismatch');
+	ok(!-e $abs, 'installs nothing either');
+};
+
+subtest 'Client::_record_run, _trim_log and small helpers' => sub {
+	local %ENV = %ENV;
+	my ($client) = new_client();
+	is($client->_record_run({ exit => '3', summary => 'junk', warnings => ["w at x.pm line 1.\n"], error => "e at y.pm line 2.\n", locked => 1 }), 1, '_record_run');
+	my $run = $client->log()->{runs}[-1];
+	is_deeply([ @{$run}{qw(exit locked error)} ], [ 3, 1, 'e' ], 'the exit as a number, the error without a location');
+	is_deeply($run->{warnings}, ['w'], 'and the warnings too');
+	is($run->{summary}{pulled}, 0, 'a malformed summary becomes zeros');
+	mock 'App::FileSync::Client::append_line' => sub { die "disk full\n" };
+	is($client->_record_run({}), 0, 'a log that cannot be written');
+	restore_all();
+	is($client->{logger}{lines}[-1][0], 'warn', 'is a warning, not a failed sync');
+
+	my $log = $client->log_path();
+	put_file($log, join('', map { "{\"ts\":$_}\n" } 1 .. $App::FileSync::Client::LOG_LIMIT + 5));
+	is($client->_trim_log($log), 1, '_trim_log trims');
+	my @left = split /\n/, slurp($log);
+	is(scalar @left, $App::FileSync::Client::LOG_LIMIT, 'to the limit');
+	is($left[0], '{"ts":6}', 'keeping the newest');
+	is($client->_trim_log($log), 0, 'and leaves a short log alone');
+
+	is_deeply(App::FileSync::Client::_with_reserved(['*.tmp']), [ '*.tmp', '.filesync-snapshots' ], '_with_reserved adds the snapshot directory');
+	is_deeply(App::FileSync::Client::_with_reserved(['.filesync-snapshots']), ['.filesync-snapshots'], 'once');
+	my $root = scratch();
+	like(App::FileSync::Client::_case_insensitive($root), qr/\A[01]\z/, '_case_insensitive answers 1 or 0');
+	is_deeply(App::FileSync::IO::list_dir($root), [], 'and leaves no probe behind');
+	is(App::FileSync::Client::_case_insensitive(File::Spec->catdir($root, 'missing')), $^O eq 'MSWin32' ? 1 : 0, 'an unwritable root falls back to the OS');
+	error_is(sub { $client->_apply(Function::Connection->new(), { a => 'explode', p => 'x' }, {}, {}) }, "Unknown action 'explode' for x", 'an unknown planned action');
+};
+
+# ============================================================================
+# App::FileSync::CLI
+# ============================================================================
+
+# Purpose: run code with standard output captured, returning what it printed
+# and what it returned.  The handlers print with plain print, which goes to
+# the selected handle.
+sub stdout_of {
+	my ($code) = @_;
+	my $out = '';
+	open my $fh, '>', \$out or die $!;
+	my $old = select $fh;
+	my @result = eval { $code->() };
+	my $error = $@;
+	select $old;
+	close $fh;
+	die $error if $error;
+	return ($out, $result[0]);
+}
+
+# Purpose: run a program entry point and return its exit code, its output
+# and the error it reported, without the report reaching the real stderr.
+sub run_cli {
+	my ($entry, @args) = @_;
+	my @reported;
+	mock 'App::FileSync::CLI::_report_error' => sub { push @reported, $_[0]; return 1 };
+	my ($out, $exit) = eval { stdout_of(sub { no strict 'refs'; &{"App::FileSync::CLI::$entry"}(@args) }) };
+	my $error = $@;
+	restore_all();
+	die $error if $error;
+	return { exit => $exit, out => $out, error => $reported[0] };
+}
+
+subtest 'CLI::run_client, _run, _dispatch and the argument helpers' => sub {
+	# Strategy: every failure becomes exit 1 and one reported line with no
+	# Perl location; stray arguments are refused, not ignored.
+	local %ENV = %ENV;
+	my $env = TestSync->new_env();
+	my $help = run_cli('run_client');
+	is($help->{exit}, 0, 'no command is help');
+	like($help->{out}, qr/\S/, 'and prints it');
+	my $version = run_cli('run_client', 'version');
+	is($version->{out}, "filesync $App::FileSync::VERSION (protocol $App::FileSync::Constants::PROTOCOL_VERSION)\n", 'version');
+	my $unknown = run_cli('run_client', 'frobnicate');
+	is_deeply([ @{$unknown}{qw(exit error)} ], [ 1, "Unknown command 'frobnicate' (try: filesync help)" ], 'an unknown command');
+	is(run_cli('run_client', 'DESTROY')->{exit}, 1, 'a method name is not a command');
+	my $stray = run_cli('run_client', 'sync', 'docs');
+	is($stray->{error}, 'sync: unexpected arguments: docs', 'a repo given without --repo is refused (old: every repo was synced)');
+	is(run_cli('run_client', 'status', 'docs')->{error}, 'status: unexpected arguments: docs', 'status too');
+	{
+		local $SIG{__WARN__} = sub {};
+		like(run_cli('run_client', 'log', '--bogus')->{error}, qr/\AUsage: filesync log /, 'an unknown option prints the usage');
+	}
+
+	is(App::FileSync::CLI::_run(sub { 7 }), 7, '_run passes the exit code through');
+	mock 'App::FileSync::CLI::_report_error' => sub { $main::reported = $_[0]; 1 };
+	is(App::FileSync::CLI::_run(sub { die "boom at lib/x.pm line 9.\n" }), 1, 'a death is exit 1');
+	restore_all();
+	is($main::reported, 'boom', 'reported without its location');
+
+	error_is(sub { App::FileSync::CLI::_no_more([ 'a', 'b' ], 'cmd') }, 'cmd: unexpected arguments: a b', '_no_more');
+	is(App::FileSync::CLI::_no_more([], 'cmd'), 1, 'nothing left');
+	error_is(sub { App::FileSync::CLI::_require('', 'cmd', '--x') }, 'cmd: --x is required', '_require of an empty value');
+	is(App::FileSync::CLI::_require('0', 'cmd', '--x'), '0', '"0" is a value');
+	my $config = { repos => { a => {}, b => {} } };
+	is_deeply(App::FileSync::CLI::_repos($config, [], 1), [qw(a b)], '_repos: all, sorted');
+	error_is(sub { App::FileSync::CLI::_repos($config, ['c'], 1) }, "No repo 'c' in the configuration", 'an unknown repo');
+	error_is(sub { App::FileSync::CLI::_repos({ repos => {} }, [], 1) }, 'No repos configured; run filesync init first', 'none configured');
+	is_deeply(App::FileSync::CLI::_repos({ repos => {} }, [], 0), [], 'which may be fine');
+	is(App::FileSync::CLI::_one_repo({ repos => { a => {} } }, undef, 'x'), 'a', '_one_repo: the only one');
+	error_is(sub { App::FileSync::CLI::_one_repo($config, undef, 'restore') }, 'restore: --repo is required when several repos are configured', 'several');
+	error_is(sub { App::FileSync::CLI::_one_repo({ repos => {} }, 'a', 'x') }, 'No repos configured; run filesync init first', 'none');
+};
+
+subtest 'CLI::_client_init and _check_id' => sub {
+	# Strategy: everything that will reach the server is checked at init,
+	# before any file is written.
+	local %ENV = %ENV;
+	my $env = TestSync->new_env();
+	my $root = File::Spec->catdir(scratch(), 'tree');
+	my $config = File::Spec->catfile(scratch(), 'c.json');
+	my %base = ('--repo' => 'notes', '--root' => $root, '--config' => $config);
+	my @local = ('--server-root', File::Spec->catdir(scratch(), 'srv'));
+	my ($out, $exit) = stdout_of(sub { App::FileSync::CLI::_client_init(%base, @local, '--id', 'laptop') });
+	is($exit, 0, 'init');
+	like($out, qr/\AInitialised repo 'notes'\n  client id: laptop\n/, 'reports what it did');
+	ok(-e File::Spec->catfile($root, '.filesync-root'), 'writes the root marker');
+	my $saved = App::FileSync::Config::load_client($config);
+	is_deeply([ @{ $saved->{repos}{notes} }{qw(transport role remote_repo)} ], [qw(local client notes)], 'and the repo');
+
+	my $init = sub { my @args = @_; return sub { stdout_of(sub { App::FileSync::CLI::_client_init(%base, @args) }) } };
+	my (undef, $repo_reason) = App::FileSync::validate_repo_name('../x');
+	error_is($init->(@local, '--remote-repo', '../x'), "init: $repo_reason", 'a hostile remote repo');
+	my (undef, $id_reason) = App::FileSync::validate_client_id('a b');
+	error_is($init->(@local, '--id', 'a b'), "init: $id_reason", 'a hostile client id');
+	error_is($init->(@local, '--role', 'boss'), "init: bad role 'boss'", 'a bad role');
+	error_is($init->(@local, '--snapshot-mode', 'symlink'), "init: bad snapshot mode 'symlink' (want hardlink or copy)", 'a bad snapshot mode');
+	error_is($init->('--transport', 'ftp'), "init: unknown transport 'ftp'", 'an unknown transport');
+	error_is($init->('--transport', 'local'), 'init: the local transport needs --server-root', 'local without a root');
+	error_is($init->(), 'init: the ssh transport needs --server', 'ssh without a server');
+	error_is($init->('--server', '-oProxyCommand=x'), "init: bad server '-oProxyCommand=x' (want user\@host or host)", 'a server that is an ssh option');
+	my $missing = File::Spec->catfile(scratch(), 'none');
+	error_is($init->('--server', 'h', '--known-hosts', $missing), "init: --known-hosts does not exist: $missing", 'a missing known-hosts file');
+	error_is($init->(@local, '--accept-host-key'), 'init: --accept-host-key only applies to the ssh transport', '--accept-host-key with local');
+	error_is($init->(@local, 'extra'), 'init: unexpected arguments: extra', 'a stray argument (old: ignored)');
+	error_is(sub { stdout_of(sub { App::FileSync::CLI::_client_init('--root', $root) }) }, 'init: --repo is required', 'no repo');
+	my ($help) = stdout_of(sub { App::FileSync::CLI::_client_init('--help') });
+	like($help, qr/\S/, 'init --help');
+
+	is(App::FileSync::CLI::_check_id(\&App::FileSync::validate_client_id, 'ok-id'), 1, '_check_id');
+	mock 'Sys::Hostname::hostname' => sub { 'My_Laptop.example.com' };
+	is(App::FileSync::CLI::_default_client_id(), 'my_laptop', '_default_client_id: the short host name, lower-cased');
+	mock 'Sys::Hostname::hostname' => sub { '---' };
+	is(App::FileSync::CLI::_default_client_id(), 'client', 'nothing usable: "client"');
+	mock 'Sys::Hostname::hostname' => sub { 'a' x 100 };
+	is(length App::FileSync::CLI::_default_client_id(), $App::FileSync::Constants::MAX_ID_LENGTH, 'at most the id length');
+	mock 'Sys::Hostname::hostname' => sub { "evil host\n../x" };
+	my $id = App::FileSync::CLI::_default_client_id();
+	restore_all();
+	ok((App::FileSync::validate_client_id($id))[0], "a hostile host name still gives a valid id ($id)");
+};
+
+subtest 'CLI::_client_sync, _idle, _print_sync and _print_warnings' => sub {
+	local %ENV = %ENV;
+	my $env = TestSync->new_env();
+	$env->write_file(client => 'a.txt', 'a');
+	my $sync = run_cli('run_client', 'sync');
+	is($sync->{exit}, 0, 'a sync');
+	like($sync->{out}, qr/\bdocs\b.*\b1\b/s, 'prints a summary');
+	my $quiet = run_cli('run_client', 'sync', '--quiet');
+	is($quiet->{out}, '', 'an idle quiet sync prints nothing');
+	my $json = run_cli('run_client', 'sync', '--json');
+	my $decoded = App::FileSync::json_decode($json->{out});
+	is_deeply([ sort keys %{$decoded} ], [qw(errors results)], '--json');
+	is(run_cli('run_client', 'sync', '--repo', 'nope')->{error}, "No repo 'nope' in the configuration", 'an unknown repo');
+
+	ok(App::FileSync::CLI::_idle({ summary => {} }), '_idle: nothing happened');
+	ok(!App::FileSync::CLI::_idle({ summary => { bytes_received => 1 } }), 'bytes moved');
+	ok(!App::FileSync::CLI::_idle({ actions => [ {} ] }), 'a dry run with planned actions');
+	my ($out) = stdout_of(sub { App::FileSync::CLI::_print_warnings([ 'one', 'two' ]) });
+	is($out, "  warning: one\n  warning: two\n", '_print_warnings');
+	($out) = stdout_of(sub { App::FileSync::CLI::_print_sync('docs', { actions => [ { a => 'delete_local', p => 'x' } ], summary => {}, warnings => ['w'] }, { 'dry-run' => 1, quiet => 1 }) });
+	like($out, qr/delete local x/, 'a dry run lists what it would do');
+	unlike($out, qr/warning/, 'quiet hides warnings');
+	unlike($out, qr/sent /, 'and a dry run has no transfer line');
+
+	# One repo failing must not stop the others, and the worst exit wins.
+	my $config = App::FileSync::Config::load_client($env->{config_path});
+	$config->{repos}{broken} = { %{ $config->{repos}{docs} }, root => File::Spec->catdir(scratch(), 'missing') };
+	App::FileSync::Config::save_client($config, $env->{config_path});
+	my $mixed;
+	{
+		local $SIG{__WARN__} = sub {};
+		open my $saved, '>&', \*STDERR or die $!;
+		open STDERR, '>', File::Spec->devnull() or die $!;
+		$mixed = run_cli('run_client', 'sync');
+		open STDERR, '>&', $saved or die $!;
+	}
+	is($mixed->{exit}, $App::FileSync::Constants::EXIT_FATAL, 'a failing repo makes the run fail');
+	like($mixed->{out}, qr/\bdocs\b/, 'but the other repo still synced');
+};
+
+subtest 'CLI::_client_status, _client_log, _print_runs, _check_exits and _check_window' => sub {
+	local %ENV = %ENV;
+	my $env = TestSync->new_env();
+	like(run_cli('run_client', 'status')->{out}, qr/never/, 'status before any run');
+	run_cli('run_client', 'sync');
+	my $status = App::FileSync::json_decode(run_cli('run_client', 'status', '--json')->{out});
+	is($status->{repos}[0]{repo}, 'docs', 'status --json');
+	like(run_cli('run_client', 'log')->{out}, qr/\bdocs\b/, 'log');
+	is(run_cli('run_client', 'log', '-n', '0')->{error}, 'log: -n must be positive', '-n 0');
+	is(run_cli('run_client', 'log', '--exit', '256')->{error}, "log: --exit must be between 0 and $App::FileSync::Constants::EXIT_MAX", 'an exit code out of range');
+	is(run_cli('run_client', 'log', '--since', 'never')->{error}, "Bad --since 'never' (use YYYY-MM-DD or an epoch)", 'a bad window is refused before anything runs');
+	is(run_cli('run_client', 'log', 'extra')->{error}, 'log: unexpected arguments: extra', 'a stray argument');
+
+	my ($out) = stdout_of(sub { App::FileSync::CLI::_print_runs('docs', []) });
+	like($out, qr/docs/, '_print_runs with nothing');
+	($out) = stdout_of(sub { App::FileSync::CLI::_print_runs('docs', [ { ts => 0, exit => 1, error => "two\nlines" } ]) });
+	like($out, qr/two lines/, 'an error is flattened to one line');
+	unlike($out, qr/\n.*\n/, 'so a log line stays a line');
+	error_is(sub { App::FileSync::CLI::_check_exits([-1]) }, "log: --exit must be between 0 and $App::FileSync::Constants::EXIT_MAX", '_check_exits');
+	is(App::FileSync::CLI::_check_exits([ 0, $App::FileSync::Constants::EXIT_MAX ]), 1, 'the bounds are allowed');
+	is(App::FileSync::CLI::_check_window(undef, undef), 1, '_check_window with nothing');
+	error_is(sub { App::FileSync::CLI::_check_window(undef, '2026-13-01') }, "Bad --until '2026-13-01' (use YYYY-MM-DD or an epoch)", 'an impossible date');
+};
+
+subtest 'CLI::_client_settings, _client_verify, _client_restore, snapshots and their printers' => sub {
+	local %ENV = %ENV;
+	my $env = TestSync->new_env();
+	my $settings = run_cli('run_client', 'settings');
+	is($settings->{exit}, 0, 'settings');
+	like($settings->{out}, qr/log_level/, 'lists the settings');
+	is(ref App::FileSync::json_decode(run_cli('run_client', 'settings', '--json')->{out})->{settings}, 'ARRAY', 'settings --json');
+	is(App::FileSync::CLI::_display_setting({ key => 'ssh_identity', value => '' }), App::FileSync::I18N::message('cli.settings.ssh_default'), 'a blank ssh setting is named');
+	is(App::FileSync::CLI::_display_setting({ key => 'other', value => undef }), '', 'a blank other setting is empty');
+	is(App::FileSync::CLI::_describe_source({ source => 'yaml', label => 'f' }), App::FileSync::I18N::message('cli.source.file', { source => 'yaml', label => 'f' }), 'any file-like source is a file');
+	like(App::FileSync::CLI::_describe_repo_source({ source => 'repo', label => 'L', repo_only => 1 }), qr/\S/, '_describe_repo_source');
+
+	run_cli('run_client', 'sync');
+	is(run_cli('run_client', 'verify')->{exit}, 0, 'verify clean');
+	$env->write_file(client => 'new.txt', 'n');
+	is(run_cli('run_client', 'verify')->{exit}, $App::FileSync::Constants::EXIT_DRIFT, 'verify drift is exit 4');
+
+	is(run_cli('run_client', 'restore')->{error}, 'restore: PATH is required', 'restore without a path');
+	is(run_cli('run_client', 'restore', '../x')->{error}, "Unsafe path '../x': parent path component", 'restore of a hostile path');
+	like(run_cli('run_client', 'restore', 'none', '--list')->{out}, qr/none/, 'restore --list with nothing');
+	my ($out) = stdout_of(sub { App::FileSync::CLI::_print_versions([ { path => '/t/x' } ], 'cli.restore.no_versions', {}) });
+	like($out, qr{- .*/t/x}, '_print_versions of a vanished version shows dashes');
+
+	is(run_cli('run_client', 'snapshot', 'explode')->{error}, "Unknown snapshot command 'explode' (try: filesync help)", 'an unknown snapshot verb');
+	is(run_cli('run_client', 'snapshot', '--keep', '0')->{error}, 'snapshot: --keep must be positive', '--keep 0');
+	is(run_cli('run_client', 'snapshot')->{error}, "Repo 'docs' is a client, not a replica; only a replica keeps snapshots", 'a client has no snapshots');
+	is(run_cli('run_client', 'snapshot', 'restore')->{error}, 'snapshot restore: DATE is required', 'snapshot restore without a date');
+	is(run_cli('run_client', 'snapshot', 'list', 'x')->{error}, 'snapshot list: unexpected arguments: x', 'a stray argument');
+};
+
+subtest 'CLI formatting helpers' => sub {
+	# Strategy: sizes are scaled for people and exact for accounting;
+	# junk never reaches the format.
+	is(App::FileSync::CLI::_format_bytes(0), '0 B', '_format_bytes: zero');
+	is(App::FileSync::CLI::_format_bytes(undef), '0 B', 'undef');
+	is(App::FileSync::CLI::_format_bytes(1023), '1023 B', 'just under a kB');
+	is(App::FileSync::CLI::_format_bytes(1024), '1.0 kB', 'a kB');
+	is(App::FileSync::CLI::_format_bytes(1024 ** 3 * 5), '5.0 GB', 'GB');
+	is(App::FileSync::CLI::_bytes_exact(1234567), '1,234,567 B', '_bytes_exact groups digits');
+	is(App::FileSync::CLI::_bytes_exact(999), '999 B', 'small');
+	is(App::FileSync::CLI::_bytes_exact('12abc'), '0 B', 'junk is zero');
+	is(App::FileSync::CLI::_bytes_exact(-5), '0 B', 'so is a negative');
+	is(App::FileSync::CLI::_transfer_report({ bytes_sent => 1000, bytes_received => 2000, delta_pulled => 1 }),
+		'sent 1,000 B, received 2,000 B, 1 file by delta (1 pulled)', '_transfer_report');
+	is(App::FileSync::CLI::_transfer_report({}), 'sent 0 B, received 0 B, 0 files by delta', 'with nothing');
+	is(App::FileSync::CLI::_event_detail({ path => 'p', winner => 'client', loser_name => 'l', exit => 0, dry_run => 1, error => "a\n b" }),
+		'p winner=client loser=l exit=0 dry-run a b', '_event_detail');
+	is(App::FileSync::CLI::_event_detail({}), '', 'an empty event');
+	my ($out) = stdout_of(sub { App::FileSync::CLI::_say('cli.warning', { warning => 'w' }) });
+	is($out, "  warning: w\n", '_say');
+	preserves_globals(sub { App::FileSync::CLI::_bytes_exact(1234) }, '_bytes_exact');
+};
+
+subtest 'CLI::run_admin and the admin commands' => sub {
+	local %ENV = %ENV;
+	my $root = scratch();
+	my $admin = sub { run_cli('run_admin', '--root', $root, @_) };
+	like($admin->()->{out}, qr/\S/, 'no command is help');
+	is($admin->('frob')->{error}, "Unknown command 'frob' (try: filesync-admin help)", 'an unknown command');
+	is($admin->('repo', 'destroy')->{error}, "Unknown repo command 'destroy'", 'an unknown verb');
+	is(run_cli('run_admin', '--root')->{error}, 'filesync-admin: --root needs a value', '--root without a value');
+	like($admin->('repo', 'create', 'docs', '--max-delete-percent', '150')->{error}, qr/\A--max-delete-percent must be no more than 100, not 150\z/, 'a bad limit names the option');
+	is($admin->('repo', 'create', 'docs')->{exit}, 0, 'repo create');
+	is($admin->('repo', 'list')->{out}, "docs\n", 'repo list');
+	is($admin->('repo', 'list', 'x')->{error}, 'repo list: unexpected arguments: x', 'repo list refuses a stray argument (old: ignored)');
+	like($admin->('repo', 'show', 'docs')->{out}, qr/docs/, 'repo show');
+	is($admin->('repo', 'show', 'docs', 'more')->{error}, 'repo show: unexpected arguments: more', 'repo show with two names (old: the second was ignored)');
+	is($admin->('client', 'allow', 'pc', '--repo', 'docs')->{exit}, 0, 'client allow');
+	is($admin->('client', 'allow', 'pc', 'laptop', '--repo', 'docs')->{error}, 'client allow: unexpected arguments: laptop', 'client allow with two ids (old: the second was ignored)');
+	like($admin->('client', 'list', '--repo', 'docs')->{out}, qr/pc/, 'client list');
+	is($admin->('client', 'list', '--repo', 'docs', 'x')->{error}, 'client list: unexpected arguments: x', 'client list refuses a stray argument');
+	is($admin->('client', 'forget', 'pc', 'laptop', '--repo', 'docs')->{error}, 'client forget: unexpected arguments: laptop', 'client forget with two ids (old: only the first was forgotten)');
+	is($admin->('client', 'forget', 'pc', '--repo', 'docs')->{exit}, 0, 'client forget');
+	is($admin->('client', 'forget', '--repo', 'docs')->{error}, 'client forget: ID is required', 'client forget without an id');
+	is($admin->('log')->{error}, 'log: NAME is required', 'log without a repo');
+	is($admin->('log', '')->{error}, 'log: NAME must not be empty', 'log with an empty name');
+	is($admin->('log', 'docs')->{exit}, 0, 'log');
+	is($admin->('reindex', 'docs', '--dry-run')->{exit}, 0, 'reindex --dry-run');
+	is($admin->('verify', 'docs', '--sample', '0')->{error}, 'verify: --sample must be positive', 'verify --sample 0');
+	is($admin->('verify', 'docs')->{exit}, 0, 'verify');
+	is($admin->('restore', 'docs')->{error}, 'restore: NAME and PATH is required', 'restore without a path');
+	is($admin->('restore', 'docs', '../etc/passwd')->{error}, "Unsafe path '../etc/passwd': parent path component", 'restore of a hostile path');
+	local $ENV{FILESYNC_ROOT} = $root;
+	is(run_cli('run_admin', 'repo', 'list')->{out}, "docs\n", 'FILESYNC_ROOT is the default root');
+};
+
+subtest 'CLI::run_server and _server_main' => sub {
+	# Strategy: the pinned session comes from the command line and must
+	# agree with SSH_ORIGINAL_COMMAND; nothing runs on a terminal.
+	local %ENV = %ENV;
+	delete $ENV{SSH_ORIGINAL_COMMAND};
+	my $server = sub { run_cli('run_server', @_) };
+	my @pinned = ('--root', scratch(), '--repo', 'docs', '--client', 'pc', '--role', 'client');
+	is($server->('--repo', 'docs')->{error}, 'filesync-server: --client is required', 'a missing pin');
+	is($server->(@pinned[0 .. 5], '--role', 'god')->{error}, "filesync-server: bad role 'god'", 'a bad role');
+	is($server->(@pinned, '--proto', '99')->{error}, "filesync-server: unsupported protocol '99'", 'another protocol');
+	is($server->(@pinned, 'extra')->{error}, 'filesync-server: unexpected arguments: extra', 'a stray argument');
+	local $ENV{SSH_ORIGINAL_COMMAND} = 'filesync-server --repo other';
+	is($server->(@pinned)->{error}, "filesync-server: the remote command asks for repo 'other' but this key is pinned to 'docs'", 'an ssh command that disagrees with the pin');
+	local $ENV{SSH_ORIGINAL_COMMAND} = 'rm -rf /';
+	is($server->(@pinned)->{error}, "filesync-server: unexpected program 'rm' in the remote command", 'or runs something else');
+	delete $ENV{SSH_ORIGINAL_COMMAND};
+	SKIP: {
+		skip 'standard input is not a terminal here', 1 unless -t STDIN;
+		delete local $ENV{FILESYNC_ALLOW_TTY};
+		like($server->(@pinned)->{error}, qr/\Afilesync-server speaks the sync protocol on stdin/, 'a terminal is refused');
+	}
+};
+
+# ============================================================================
+# Follow-up: unreadable paths, line length, wide characters, set-id bits
+# ============================================================================
+
+subtest 'Client::_refuse_unreadable_deletes' => sub {
+	# Strategy: only a delete_remote at or below an unreadable path is
+	# refused; '.' (an unlistable root) covers everything; the message
+	# counts the paths and names the first.
+	local %ENV = %ENV;
+	my ($client) = new_client();
+	my @plan = ({ a => 'delete_remote', p => 'dark/a' }, { a => 'delete_remote', p => 'dark/b' }, { a => 'delete_remote', p => 'darker/c' },
+		{ a => 'pull', p => 'dark/d' }, { a => 'delete_remote', p => 'lit' });
+	my $refuse = sub { $client->_refuse_unreadable_deletes(\@plan, @_) };
+	is($refuse->({}, {}), 1, 'nothing unreadable');
+	is($refuse->(undef, undef), 1, 'no scan details at all');
+	is($refuse->({ elsewhere => 1 }, { elsewhere => 'r' }), 1, 'an unreadable path no deletion touches');
+	error_is(sub { $refuse->({ dark => 1 }, { dark => 'cannot read directory: denied' }) },
+		"Refusing to delete 2 paths, such as 'dark/a', from the server: 'dark' could not be read here (cannot read directory: denied), so they only look deleted; fix its permissions and sync again",
+		'a directory: its deletions, and not darker/ (a prefix of the name, not a parent)');
+	error_is(sub { $refuse->({ lit => 1 }, { lit => 'cannot read: denied' }) },
+		"Refusing to delete 'lit' from the server: 'lit' could not be read here (cannot read: denied), so it only looks deleted; fix its permissions and sync again",
+		'an unreadable file itself');
+	error_is(sub { $refuse->({ '.' => 1 }, {}) },
+		"Refusing to delete 4 paths, such as 'dark/a', from the server: '.' could not be read here (), so they only look deleted; fix its permissions and sync again",
+		'an unlistable root covers every deletion, even without a reason');
+	is($client->_refuse_unreadable_deletes([ { a => 'pull', p => 'x' } ], { x => 1 }, {}), 1, 'a pull under it is not a deletion');
+};
+
+subtest 'Scan::scan reports unreadable paths' => sub {
+	my $root = scratch();
+	put_file(File::Spec->catfile($root, 'a'), 'a');
+	is_deeply(App::FileSync::Scan::scan(root => $root)->{unreadable}, {}, 'none in a readable tree');
+	SKIP: {
+		skip 'no symlinks', 1 unless eval { symlink 'a', File::Spec->catfile($root, 'l') };
+		is_deeply(App::FileSync::Scan::scan(root => $root)->{unreadable}, {}, 'a symlink is skipped, not unreadable');
+	}
+	is_deeply(App::FileSync::Scan::scan(root => File::Spec->catdir($root, 'none'))->{unreadable}, { '.' => 1 }, 'an unlistable root is "."');
+	mock 'Digest::SHA::addfile' => sub { die "denied\n" };
+	my $result = App::FileSync::Scan::scan(root => $root);
+	restore_all();
+	is_deeply($result->{unreadable}, { a => 1 }, 'a file that cannot be hashed');
+};
+
+subtest 'Protocol::read_line: length limit and long lines' => sub {
+	# Strategy: a line just under the limit is read whole across many reads;
+	# one over it is refused instead of buffered without end.
+	my $long = 'y' x 300_000;
+	my $p = protocol_reading("$long\nnext\n");
+	is($p->read_line(), $long, 'a line spread over many reads');
+	is($p->read_line(), 'next', 'and the one after it');
+	local $App::FileSync::Protocol::MAX_LINE = 100_000;
+	error_is(sub { protocol_reading("$long\n")->read_line() }, 'Protocol: a message from the peer is longer than 100000 bytes', 'over the limit');
+	is(protocol_reading('z' x 99_000 . "\n")->read_line(), 'z' x 99_000, 'under it');
+};
+
+subtest 'App::FileSync::json_encode and wide characters' => sub {
+	my $wide = App::FileSync::json_encode({ k => "\x{1f600}", b => "\xff" });
+	unlike($wide, qr/[^\x00-\x7f]/, 'a character beyond the BMP is escaped too');
+	my $back = App::FileSync::json_decode($wide);
+	is($back->{b}, "\xff", 'byte 255 comes back as one byte');
+	is($back->{k}, Encode::encode('UTF-8', "\x{1f600}"), 'the wide one as its UTF-8 bytes, as json_decode documents');
+	is(App::FileSync::json_encode("\xe9"), qq("\xe9"), 'a lone byte string is not escaped');
+	preserves_globals(sub { App::FileSync::json_encode({ w => "\x{100}" }) }, 'json_encode');
+};
+
+subtest 'Constants::MODE_MASK leaves out the set-id bits' => sub {
+	is($App::FileSync::Constants::MODE_MASK & oct(6000), 0, 'no setuid or setgid');
+	is($App::FileSync::Constants::MODE_MASK & oct(1777), oct(1777), 'permissions and the sticky bit are kept');
 };
 
 done_testing();

@@ -12,6 +12,53 @@ Revision history for App-FileSync
 	  is now copied into the trash, keeping its modes, times and symlinks,
 	  and then removed.  If the copy fails, the partial copy is removed and
 	  the original is left in place.
+	- "filesync sync NAME" (without --repo) synced every repo; sync,
+	  status, init and the admin commands repo list, repo show and client
+	  allow/list/forget now refuse arguments they do not take, as the other
+	  commands already did.  "client forget --repo R A B" used to forget
+	  only A.
+	- A symlinked directory in a client's tree could be written through:
+	  a file another client created under that name was pulled to wherever
+	  the link pointed.  Such a path is now refused.  "filesync-admin
+	  restore" had the same hole in the master and now refuses it too.
+	- The server followed a symlink in the master when sending a file, and
+	  did not check the mtime and mode of an upload (only the manifest's).
+	  Both are now refused.
+	- A directory the scan could not read was recorded as an empty
+	  directory; it is now only reported as skipped.  The reason no longer
+	  carries a Perl file and line.
+	- Files of 4 GiB and more got delta blocks over 1 MiB, which the server
+	  refuses, so every delta pull of them failed.  Signatures now stop at
+	  the 4 GiB reach of a copy record, and a malformed block length from
+	  a peer is refused.
+	- A small compressed frame could make the reader inflate gigabytes
+	  before its size was checked; the limit now applies while inflating.
+	- An impossible date (--since 2026-02-30) leaked Time::Local's message
+	  and location; it is now "Bad --since ...".  A trash directory named
+	  like one no longer stops trash pruning, and a trash bucket that
+	  could not be removed is no longer reported as removed.
+	- A conflict copy of a file with a very long extension got a name too
+	  long to create.
+	- Setting a file's time could fail silently (the sync then believed
+	  the time was set).
+	- A hostile repo name is refused by the server's config loader and the
+	  trash refuses a path that would leave it, as everywhere else.
+	- A settings file given by bare name (no directory) looked for
+	  universal.json in / instead of beside it.
+	- A directory the client could not read looked deleted, so the sync
+	  deleted its files from the server and every other client.  The
+	  sync now stops before changing anything and names the directory.
+	- Setuid and setgid bits are no longer synced, so a client cannot push
+	  a set-id program to the others.  Other permissions and the sticky
+	  bit still are.
+	- The server requires the size and hash of every upload; without them
+	  an upload had no size limit and nothing checked what arrived.
+	- A control message is limited to 256 MiB (a plan of some 2.5 million
+	  files), so a peer that never sends a newline cannot exhaust memory.
+	  Reading a long message no longer rescans it after every read.
+	- A message holding a character outside Latin-1 printed "Wide
+	  character" and went out as UTF-8, changing any Latin-1 byte in the
+	  same message.  Such characters are now sent as \u escapes.
 
 0.002.2	Wed Nov 18 09:33:20 PM EST 2026
 	[ Bug Fixes ]

@@ -15,7 +15,7 @@ use Digest::SHA ();
 use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp ();
-use List::Util qw(any);
+use List::Util qw(any first);
 use Readonly;
 use Sub::Private { mode => 'enforce' };
 use Sys::Hostname ();
@@ -247,6 +247,10 @@ Usage:
 	client.refused       the server refused the session             read the reason
 	client.req.*         the server rejected a step                 read the reason
 	client.hash_mismatch a transfer arrived corrupted               rerun the sync
+	client.symlink       a directory on a planned path is a         remove the symlink, or move
+	                     symlink in this tree                       the files it holds aside
+	client.unreadable_delete  the plan deletes a path this side     fix the permissions and sync
+	                     could not read                             again
 
 =head3 FORMAL SPECIFICATION
 
@@ -937,16 +941,17 @@ sub _session :Private {
 	my $ignore = App::FileSync::Ignore->new(patterns => $patterns, case_insensitive => $hello->{case_insensitive} ? 1 : 0);
 
 	App::FileSync::Scan::clean_stale_temps(root => $root);
-	my ($manifest, $stats, $skipped) = @{ App::FileSync::Scan::scan(
+	my ($manifest, $stats, $skipped, $unreadable) = @{ App::FileSync::Scan::scan(
 		root   => $root,
 		ignore => $ignore,
 		cache  => $self->cache()->{entries},
-	) }{qw(manifest stats skipped)};
+	) }{qw(manifest stats skipped unreadable)};
 
 	$self->_send_manifest($connection, $manifest);
 
 	my $plan = $self->_request($connection, { cmd => 'plan' }, 'client.req.plan', {});
 	my @actions = @{ $plan->{actions} || [] };
+	$self->_refuse_unreadable_deletes(\@actions, $unreadable, $skipped);
 	my @warnings = (@{ $plan->{warnings} || [] },
 		map { $self->i18n('client.skipped', { path => $_, reason => $skipped->{$_} }) } sort keys %{$skipped});
 
@@ -1341,6 +1346,40 @@ sub _resolve_conflict :Private {
 	return $self->_pull($connection, \%winner, $after);
 }
 
+# _refuse_unreadable_deletes
+# Purpose:     stop a sync whose plan would delete from the server what this
+#              side merely could not read.
+# Entry:       $actions is the plan; $unreadable and $skipped come from the
+#              scan.  A path the scan could not read (or one below a
+#              directory it could not list) is missing from the manifest, so
+#              the plan takes it for a deletion.
+# Exit:        returns 1 when no planned deletion is under an unreadable path.
+# Side effects: raises client.unreadable_delete, naming the first such path,
+#              how many there are, and the unreadable path with its reason,
+#              before anything is applied.
+sub _refuse_unreadable_deletes :Private {
+	my ($self, $actions, $unreadable, $skipped) = @_;
+
+	my @dark = sort keys %{ $unreadable || {} };
+	return 1 unless @dark;
+
+	my $under = sub {
+		my ($path) = @_;
+		return first { $_ eq '.' || $path eq $_ || index($path, "$_/") == 0 } @dark;
+	};
+	my @blocked = grep { defined $_->[1] }
+		map { [ $_->{p}, $under->($_->{p}) ] } grep { $_->{a} eq 'delete_remote' } @{$actions};
+	return 1 unless @blocked;
+
+	my ($path, $dark) = @{ $blocked[0] };
+	$self->_throw('client.unreadable_delete', {
+		count  => scalar @blocked,
+		path   => $path,
+		dir    => $dark,
+		reason => $skipped->{$dark} // '',
+	});
+}
+
 # _delete_local
 # Purpose:     remove a local path the master deleted.
 # Entry:       $path is relative.
@@ -1378,13 +1417,26 @@ sub _request :Private {
 # Purpose:     the local path for a relative path from the server.
 # Entry:       $path came over the wire.
 # Exit:        returns ROOT/path.
-# Side effects: raises client.unsafe for a path that could escape the root.
+# Side effects: raises client.unsafe for a path that could escape the root,
+#              and client.symlink when a directory on the way is a symlink.
+#              Scan never lists what is under a symlink, so such a path can
+#              only come from another client's tree: writing or deleting
+#              through the link would reach outside the sync root.
 sub _abs :Private {
 	my ($self, $path) = @_;
 
 	my ($ok, $reason) = validate_relpath($path);
 	$self->_throw('client.unsafe', { path => $path // '', reason => $reason }) unless $ok;
-	return File::Spec->catfile($self->_repo_config()->{root}, split m{/}, $path);
+
+	my @parts = split m{/}, $path;
+	my $current = $self->_repo_config()->{root};
+	for my $part (@parts[ 0 .. $#parts - 1 ]) {
+		$current = File::Spec->catfile($current, $part);
+		last unless -e $current || -l $current;
+		$self->_throw('client.symlink', { path => $current }) if -l $current;
+	}
+
+	return File::Spec->catfile($self->_repo_config()->{root}, @parts);
 }
 
 # _transport

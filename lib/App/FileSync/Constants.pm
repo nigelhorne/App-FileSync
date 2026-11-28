@@ -51,8 +51,10 @@ Readonly::Scalar our $STAT_SIZE  => 7;
 Readonly::Scalar our $STAT_MTIME => 9;
 
 # Permission bits worth carrying between machines, and the mode a file gets
-# when the peer did not send one.
-Readonly::Scalar our $MODE_MASK         => oct('7777');
+# when the peer did not send one.  Setuid and setgid (04000, 02000) are left
+# out: a client could otherwise push a set-id program that every other client
+# then installs with those bits.  The sticky bit (01000) is kept.
+Readonly::Scalar our $MODE_MASK         => oct('1777');
 Readonly::Scalar our $DEFAULT_FILE_MODE => oct('644');
 
 # Reserved names inside a sync root or the master.
