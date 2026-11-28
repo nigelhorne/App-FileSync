@@ -1096,17 +1096,11 @@ subtest 'Process: reap stops a child that will not exit' => sub {
 };
 
 subtest 'Process: a program that cannot start is named' => sub {
+	# Old: on Windows the name went to cmd.exe, which started fine and only
+	# then said the program "is not recognized", so a missing program looked
+	# like a child that ran and failed.  Process now checks the program
+	# itself, and refuses it the same way on every platform.
 	my $missing = File::Spec->catfile(tempdir(CLEANUP => 1), 'no-such-program');
-	if ($^O eq 'MSWin32') {
-		# Perl on Windows retries a program it cannot start through cmd.exe,
-		# so the start succeeds and the failure is cmd.exe's exit status.
-		open my $null, '>', File::Spec->devnull() or die "null: $!";
-		my $child = App::FileSync::Process::spawn(command => [ $missing ], stderr => fileno($null));
-		close $child->{writer};
-		close $child->{reader};
-		isnt(App::FileSync::Process::reap(pid => $child->{pid}, grace => 30)->{status}, 0, 'the child reports failure');
-		return;
-	}
 	throws_ok { App::FileSync::Process::spawn(command => [ $missing ], stderr => fileno(STDERR)) }
 		qr/Cannot start '\Q$missing\E'/, 'process.spawn';
 };

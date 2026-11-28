@@ -3313,7 +3313,11 @@ subtest 'Transport::SSH::new' => sub {
 	covered('SSH::new/transport');
 
 	my ($argv) = keeps_globals('command', sub { $ssh->command });
+	# CreateProcess cannot start a batch file, so Windows runs a .cmd ssh
+	# through COMSPEC; the transport builds the same command line.
+	my @batch_runner = $^O eq $CONFIG{win32} ? (($ENV{COMSPEC} || 'cmd.exe'), '/d', '/c') : ();
 	is_deeply($argv, [
+		@batch_runner,
 		$SSH_STUB, '-T', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30', '-o', 'ConnectTimeout=10',
 		'-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=/kh', '-i', '/k', '-p', 2222, '-v',
 		'me@host', '/opt/filesync-server', '--repo', 'docs', '--client', 'pc', '--role', 'client', '--proto', 2,
@@ -5432,8 +5436,9 @@ sub cli_run_with {
 	open my $saved_out, '>&', \*STDOUT;
 	open my $saved_err, '>&', \*STDERR;
 	open my $saved_in, '<&', \*STDIN;
-	open STDOUT, '>', $out;
-	open STDERR, '>', $err;
+	# Raw, so Windows does not turn the reports' newlines into CRLF.
+	open STDOUT, '>:raw', $out;
+	open STDERR, '>:raw', $err;
 	open STDIN, '<&', $input if ref $input;
 	open STDIN, '<', $input if defined $input && !ref $input;
 	# No eval: run_* trap every error themselves, and an eval here would hide

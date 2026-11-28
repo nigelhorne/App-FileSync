@@ -177,6 +177,14 @@ sub slurp {
 	return $content;
 }
 
+# Purpose: the spelling the environment gives a variable back.  Windows
+# environment variables are case-insensitive and %ENV hands them back in upper
+# case, so a test that names one must not assume it kept its case.
+sub env_name {
+	my ($name) = @_;
+	return $^O eq $CONFIG{win32} ? uc $name : $name;
+}
+
 require File::Basename;
 
 # ============================================================================
@@ -1186,8 +1194,14 @@ subtest 'Lock::acquire' => sub {
 	error_is(sub { App::FileSync::Lock::acquire(path => $path, force => 1) }, "Lock::acquire: 'force' is not a known argument", 'an unknown option');
 	my $file = put_file(File::Spec->catfile($dir, 'plain'), '');
 	my $under = File::Spec->catfile($file, 'x.lock');
-	error_is(sub { App::FileSync::Lock::acquire(path => $under) },
-		"Cannot create directory $file: ${\ do { local $! = Errno::EEXIST(); qq{$!} }}", 'a file where the lock directory should be');
+	my $refused = eval { App::FileSync::Lock::acquire(path => $under); 1 };
+	my $clash = $@;
+	ok(!$refused, 'a file where the lock directory should be is refused');
+	# Windows adds its own text after the errno's ("File exists; Cannot create a
+	# file when that file already exists"), so only the start is the same on
+	# every platform.
+	like(strip_location($clash), qr{\ACannot create directory \Q$file\E: \Q${\ do { local $! = Errno::EEXIST(); qq{$!} }}\E},
+		'... naming the directory and the reason');
 
 	# flock locks belong to an open file, so a second open in this same
 	# process is refused too: the guard holds even within one run.
@@ -2651,8 +2665,12 @@ subtest 'Process::_point' => sub {
 	print {*Local::Point::H} "restored\n";
 	close *{'Local::Point::H'};
 	close $to;
-	is(slurp($target), "redirected\n", 'writes went to the target while pointed');
-	is(slurp($original), "restored\n", 'and back to the original after');
+	# What matters is where the bytes went, not the line ending: a text-mode
+	# handle writes CRLF on Windows.
+	(my $redirected = slurp($target)) =~ s/\r\n/\n/g;
+	(my $back = slurp($original)) =~ s/\r\n/\n/g;
+	is($redirected, "redirected\n", 'writes went to the target while pointed');
+	is($back, "restored\n", 'and back to the original after');
 
 	my $same = App::FileSync::Process::_point(\*STDERR, '>', fileno(STDERR));
 	is($same->(), 1, 'pointing a handle at itself is a no-op');
@@ -3123,7 +3141,10 @@ subtest 'Settings::logger' => sub {
 	lives_ok { App::FileSync::Settings::logger(config_file => $bad, level => 'info') } 'an argument level beats a bad one in the file';
 
 	my $log = File::Spec->catfile($home, 'logs', 'deep', 'fs.log');
-	my $to_file = put_file(File::Spec->catfile($home, 'file.json'), qq({"App__FileSync":{"log_file":"$log"}}));
+	# Through the encoder: a Windows path is full of backslashes, which are
+	# JSON escapes when written by hand.
+	my $to_file = put_file(File::Spec->catfile($home, 'file.json'),
+		App::FileSync::json_encode({ App__FileSync => { log_file => $log } }));
 	App::FileSync::Settings::logger(config_file => $to_file);
 	ok(-d File::Spec->catdir($home, 'logs', 'deep'), 'a log file\'s directory is created');
 
@@ -3143,7 +3164,8 @@ subtest 'Settings::explain' => sub {
 
 	local $ENV{App__FileSync__ssh_identity} = '/id';
 	my ($identity) = grep { $_->{key} eq 'ssh_identity' } @{ App::FileSync::Settings::explain()->{settings} };
-	is_deeply($identity, { key => 'ssh_identity', value => '/id', source => 'env', label => 'App__FileSync__ssh_identity' }, 'from the environment');
+	is_deeply($identity, { key => 'ssh_identity', value => '/id', source => 'env', label => env_name('App__FileSync__ssh_identity') },
+		'from the environment');
 
 	my $file = put_file(File::Spec->catfile($home, 's.json'), '{"App__FileSync":{"log_level":"debug"}}');
 	my ($level) = grep { $_->{key} eq 'log_level' } @{ App::FileSync::Settings::explain(config_file => $file)->{settings} };
@@ -3188,9 +3210,10 @@ subtest 'Settings private helpers' => sub {
 	is(App::FileSync::Settings::_differs('1.0', '1'), 1, '_differs compares as strings');
 
 	# Keep HARNESS_ACTIVE: without it the private subs refuse to run.
-	local %ENV = (Mixed_Case => 'v', HARNESS_ACTIVE => $ENV{HARNESS_ACTIVE});
-	is(App::FileSync::Settings::_env_key('Mixed_Case'), 'Mixed_Case', '_env_key: exact');
-	is(App::FileSync::Settings::_env_key('MIXED_CASE'), 'Mixed_Case', '_env_key: the environment\'s spelling');
+	my $mixed = env_name('Mixed_Case');
+	local %ENV = ($mixed => 'v', HARNESS_ACTIVE => $ENV{HARNESS_ACTIVE});
+	is(App::FileSync::Settings::_env_key($mixed), $mixed, '_env_key: exact');
+	is(App::FileSync::Settings::_env_key(uc $mixed), $mixed, '_env_key: the environment\'s spelling');
 	is(App::FileSync::Settings::_env_key('nothing'), undef, '_env_key: absent');
 
 	my $explanation = { 'App__FileSync.k' => { sources => [ { type => 'file', label => 'f1', value => 1 }, { type => 'env', label => 'E', value => 2 } ] },
@@ -4988,7 +5011,8 @@ sub stderr_of {
 	my ($code) = @_;
 	my $path = File::Spec->catfile(scratch(), 'stderr');
 	open my $saved, '>&', \*STDERR or die "dup: $!";
-	open STDERR, '>', $path or die "stderr: $!";
+	# Raw, so Windows does not turn the writes into CRLF.
+	open STDERR, '>:raw', $path or die "stderr: $!";
 	my @result = eval { $code->() };
 	my $error = $@;
 	open STDERR, '>&', $saved or die "restore: $!";
@@ -5760,7 +5784,10 @@ subtest 'Process::_windows_findable' => sub {
 	is($find->(File::Spec->catfile($dir, 'missing'), undef), 0, 'a path that names nothing');
 	is($find->("$dir/", undef), 0, 'a directory is not a program');
 	is($find->(File::Spec->catfile($dir, 'tool'), ''), 0, 'an empty PATHEXT adds nothing');
-	is($find->('C:tool', undef), 0, 'a drive-relative name counts as a path');
+	# A drive-relative name is resolved against the current directory of its
+	# drive, which earlier tests may have left anywhere, so the name is one
+	# that cannot exist there.
+	is($find->("C:no-such-program-$$", undef), 0, 'a drive-relative name counts as a path');
 	preserves_globals(sub { $find->(File::Spec->catfile($dir, 'missing'), undef) }, '_windows_findable');
 };
 
@@ -5781,7 +5808,10 @@ subtest 'Process::_spawn_windows' => sub {
 	ok($pid > 0, 'a child was started');
 	print {$writer} "ping\n";
 	close $writer;
-	is(scalar <$reader>, "ping\n", 'it reads the writer and writes the reader');
+	# A pipe on Windows carries CRLF, because the child's standard handles
+	# translate the newline it writes back.
+	(my $echoed = scalar <$reader>) =~ s/\r\n/\n/g;
+	is($echoed, "ping\n", 'it reads the writer and writes the reader');
 	close $reader;
 	waitpid($pid, 0);
 	is_deeply([ map { fileno $_ } \*STDIN, \*STDOUT, \*STDERR ], \@before, 'the standard handles are put back');
