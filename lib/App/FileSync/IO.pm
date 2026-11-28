@@ -18,6 +18,7 @@ use File::Copy ();
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp ();
+use Scalar::Util ();
 use Readonly;
 use Sub::Private { mode => 'enforce' };
 use Time::HiRes ();
@@ -25,7 +26,7 @@ use Time::HiRes ();
 use App::FileSync::Constants qw($MODE_MASK $TEMP_PREFIX $STAT_MODE $STAT_MTIME $SHA_BITS);
 use App::FileSync::I18N qw(throw os_error strip_location);
 
-use version; our $VERSION = version->declare('0.002.3');
+use version; our $VERSION = version->declare('0.003.0');
 
 our @EXPORT_OK = qw(
 	read_text open_file temp_file write_atomic install_file clear_target
@@ -126,8 +127,10 @@ sub open_file {
 
 	my $fh;
 	unless (eval { open $fh, $mode, $path; 1 }) {
-		# An invalid mode is refused without an errno; its text says why.
-		my $error = os_error($@);
+		# An invalid mode dies with a plain string and no errno; its text says
+		# why.  $! then still holds some earlier, unrelated error, so it is
+		# only read for a real autodie failure.
+		my $error = Scalar::Util::blessed($@) ? os_error($@) : q{};
 		$error = strip_location($@) unless length $error;
 		throw($OPEN_KEY{$mode} || 'io.read', { path => $path, error => $error });
 	}

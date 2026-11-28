@@ -46,7 +46,7 @@ use App::FileSync::Transport::SSH;
 use App::FileSync::Trash;
 use App::FileSync::Verify;
 
-use version; our $VERSION = version->declare('0.002.3');
+use version; our $VERSION = version->declare('0.003.0');
 
 # Tunables, kept as package variables so tests can localise them.
 our $CHUNK          = 262_144;
@@ -81,7 +81,7 @@ App::FileSync::Client - sync one repo, and the client-side repo commands
 
 =head1 VERSION
 
-0.002.3
+0.003.0
 
 =head1 SYNOPSIS
 

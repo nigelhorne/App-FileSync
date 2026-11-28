@@ -1220,7 +1220,7 @@ subtest 'Sub::Private is enforced outside the test harness' => sub {
 	throws_ok { App::FileSync::CLI::_default_client_id() } qr/private/i, 'a private sub called from outside its package';
 };
 
-# --- 0.002.3 white-box review ------------------------------------------------
+# --- 0.003.0 white-box review ------------------------------------------------
 
 subtest 'Args: positional refuses more arguments than names' => sub {
 	# Old: the extra arguments were dropped without a word.
@@ -1245,7 +1245,10 @@ subtest 'IO: set_mtime reports a file it cannot touch' => sub {
 
 subtest 'IO: open_file with an unknown mode says why' => sub {
 	# Old: the reason was empty ("Cannot read PATH: ").
+	# Then, on 5.42, it was whatever stale error $! held ("No such file or
+	# directory"), so a stale $! is set here.
 	my $path = File::Spec->catfile(tempdir(CLEANUP => 1), 'f');
+	local $! = Errno::ENOENT();
 	throws_ok { App::FileSync::IO::open_file($path, 'zz') } qr/Unknown open\(\) mode 'zz'/, 'the reason is kept';
 };
 
@@ -1432,7 +1435,7 @@ subtest 'CLI: commands refuse arguments they do not take' => sub {
 	throws_ok { App::FileSync::CLI::_admin_repo_list($admin, 'x') } qr/\Arepo list: unexpected arguments: x/, 'repo list X';
 };
 
-# --- 0.002.3 follow-up: set-id bits, upload fields, unreadable trees, -------
+# --- 0.003.0 follow-up: set-id bits, upload fields, unreadable trees, -------
 # --- line length and wide characters ----------------------------------------
 
 subtest 'Modes: setuid and setgid are never carried' => sub {

@@ -5,7 +5,7 @@ package App::FileSync;
 # parsing and (re-exported from App::FileSync::IO) atomic file writes.
 
 # TODO: open work from the 0.002.0 gap analysis.  None of it blocks a
-#	release: 0.002.1, 0.002.2 and 0.002.3 shipped with it.
+#	release: 0.002.1, 0.002.2 and 0.003.0 shipped with it.
 #
 # Mutation testing:
 # TODO: Server.pm's remaining survivors (about 80 of its 154 mutants) all
@@ -70,7 +70,7 @@ use App::FileSync::Constants qw($MAX_ID_LENGTH $SECONDS_PER_DAY);
 use App::FileSync::I18N qw(message throw);
 use App::FileSync::IO qw(write_atomic read_text set_mtime);
 
-use version; our $VERSION = version->declare('0.002.3');
+use version; our $VERSION = version->declare('0.003.0');
 
 our @EXPORT_OK = qw(
 	json_encode json_decode
@@ -160,7 +160,7 @@ App::FileSync - cron-driven file synchronisation without a daemon
 
 =head1 VERSION
 
-0.002.3
+0.003.0
 
 =head1 SYNOPSIS
 

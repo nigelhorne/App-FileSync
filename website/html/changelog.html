@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changes &mdash; App::FileSync</title>
-<meta name="description" content="Release history for App::FileSync, from the first draft to 0.002.3.">
+<meta name="description" content="Release history for App::FileSync, from the first draft to 0.003.0.">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12161b" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="changelog.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="App::FileSync">
 <meta property="og:title" content="Changes &mdash; App::FileSync">
-<meta property="og:description" content="Release history for App::FileSync, from the first draft to 0.002.3.">
+<meta property="og:description" content="Release history for App::FileSync, from the first draft to 0.003.0.">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="../css/site.css">
 </head>
@@ -43,7 +43,7 @@
 	<p class="lede">Revision history, newest first. The authoritative list is the
 	<code>Changes</code> file in the distribution.</p>
 
-	<h2 id="v0-002-3">0.002.3 <span class="muted">&mdash; 27 November 2026</span></h2>
+	<h2 id="v0-003-0">0.003.0 <span class="muted">&mdash; 27 November 2026</span></h2>
 
 	<h3>Bug fixes</h3>
 	<ul>
@@ -103,12 +103,38 @@
 		<li>A message holding a character outside Latin-1 printed &ldquo;Wide
 		character&rdquo; and went out as UTF-8, changing any Latin-1 byte in the same
 		message. Such characters are now sent as <code>\u</code> escapes.</li>
+		<li>On some Perls (5.40 in CI) an error from a failed open still ended with
+		&ldquo;at (eval N)[.../Fatal.pm:L] line M.&rdquo;; that location is now
+		removed like any other.</li>
+		<li>On a Windows server, an error quoting the server root as configured
+		(<code>/srv/filesync</code> rather than <code>\srv\filesync</code>) reached
+		the client with the root in it; both spellings are now replaced.</li>
+		<li>On Windows, a program that does not exist (such as a mistyped ssh path)
+		was started through <code>cmd.exe</code>, which only complained on stderr;
+		it is now the documented &ldquo;Cannot start&rdquo; error.</li>
+		<li><code>filesync snapshot --keep 0</code> was refused (&ldquo;--keep must
+		be positive&rdquo;) though it is documented to keep every snapshot; it now
+		does.</li>
+		<li>A delta push the server refused part-way (a <code>dcopy</code>) hung the
+		sync: the server waited for data the client never sends, and the client
+		waited for the refusal. The refusal now comes back at once.</li>
+		<li>An ssh killed by a signal was reported as a clean exit.</li>
+		<li>A client configuration without a <code>client_id</code> failed with
+		&ldquo;Local transport: no client given&rdquo;; it now says &ldquo;No
+		client_id in the client configuration&rdquo;.</li>
+		<li>When ssh could not create the temporary file for its error output, the
+		error named a Perl file and line; it is now an ordinary &ldquo;Cannot
+		write&rdquo; error.</li>
+		<li>Many routines cleared the caller&rsquo;s <code>$@</code> (an error being
+		reported) when an eval inside them succeeded; they now leave it alone.</li>
 	</ul>
 
 	<h3>Testing</h3>
 	<ul>
 		<li>White-box tests for every function, including the private helpers
 		(<code>t/function.t</code>).</li>
+		<li>Black-box unit tests of every public routine, checked against its
+		documentation (<code>t/unit.t</code>).</li>
 	</ul>
 
 	<h2 id="v0-002-2">0.002.2 <span class="muted">&mdash; 18 November 2026</span></h2>
@@ -340,7 +366,7 @@
 
 <footer class="site-footer">
 	<div class="wrap">
-		<p>App::FileSync 0.002.3 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
+		<p>App::FileSync 0.003.0 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
 		<p><a href="https://metacpan.org/dist/App-FileSync">CPAN</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync">GitHub</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync/issues">Issues</a> &middot;
