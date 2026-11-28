@@ -5011,8 +5011,11 @@ sub stderr_of {
 	my ($code) = @_;
 	my $path = File::Spec->catfile(scratch(), 'stderr');
 	open my $saved, '>&', \*STDERR or die "dup: $!";
-	# Raw, so Windows does not turn the writes into CRLF.
-	open STDERR, '>:raw', $path or die "stderr: $!";
+	# Reopening a standard handle keeps its old PerlIO layers (Perl dup2s the
+	# new file onto descriptor 2), so a ":raw" in the open is lost and Windows
+	# still writes CRLF.  binmode afterwards is what takes the :crlf off.
+	open STDERR, '>', $path or die "stderr: $!";
+	binmode STDERR;
 	my @result = eval { $code->() };
 	my $error = $@;
 	open STDERR, '>&', $saved or die "restore: $!";

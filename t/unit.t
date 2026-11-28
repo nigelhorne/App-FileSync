@@ -5436,9 +5436,13 @@ sub cli_run_with {
 	open my $saved_out, '>&', \*STDOUT;
 	open my $saved_err, '>&', \*STDERR;
 	open my $saved_in, '<&', \*STDIN;
-	# Raw, so Windows does not turn the reports' newlines into CRLF.
-	open STDOUT, '>:raw', $out;
-	open STDERR, '>:raw', $err;
+	# Reopening a standard handle keeps its old PerlIO layers (Perl dup2s the
+	# new file onto the descriptor), so a ":raw" in the open is lost and Windows
+	# still writes CRLF.  binmode afterwards is what takes the :crlf off.
+	open STDOUT, '>', $out;
+	open STDERR, '>', $err;
+	binmode STDOUT;
+	binmode STDERR;
 	open STDIN, '<&', $input if ref $input;
 	open STDIN, '<', $input if defined $input && !ref $input;
 	# No eval: run_* trap every error themselves, and an eval here would hide
