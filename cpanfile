@@ -1,12 +1,13 @@
 # Generated from Makefile.PL using makefilepl2cpanfile
 
-requires 'perl', '5.014';
+requires 'perl', '5.026';
 
 requires 'Carp';
 requires 'Compress::Raw::Zlib';
 requires 'Config::Abstraction', '0.41';   # explain_sources()
 requires 'Cwd';
 requires 'Digest::SHA';
+requires 'Errno';
 requires 'Exporter';
 requires 'Fcntl';
 requires 'File::Basename';
@@ -35,6 +36,7 @@ requires 'Sys::Hostname';
 requires 'Time::HiRes';
 requires 'Time::Local', '1.27';   # timegm_modern
 requires 'autodie', '2.37';
+requires 'parent';
 requires 'version', '0.77';
 recommends 'Cpanel::JSON::XS';   # JSON::MaybeXS adds it given a compiler
 
@@ -44,16 +46,19 @@ on 'configure' => sub {
 
 on 'test' => sub {
 	requires 'Encode';
-	requires 'Errno';
 	requires 'File::Find';
 	requires 'File::Temp';
-	requires 'Test::Exception';
-	requires 'Test::Memory::Cycle';
+	requires 'IPC::Open2';
+	requires 'Math::BigInt';
+	requires 'Storable';
+	requires 'Test::Exception', '0.43';
+	requires 'Test::Memory::Cycle', '1.06';
 	requires 'Test::Mockingbird', '0.14';
 	requires 'Test::Mockingbird::TimeTravel', '0.14';
+	requires 'Test::More', '0.96';   # done_testing and plan skip_all inside a subtest
 	requires 'Test::Most';
-	requires 'Test::Permissions';
-	requires 'Test::Returns';
+	requires 'Test::Permissions', '0.001.3';   # :revoke, :guard, :report; FreeBSD st_dev fix
+	requires 'Test::Returns', '0.05';   # no uninitialized-value warning on undef
 	requires 'Test::Without::Module';
 	requires 'Tie::Hash';
 };
