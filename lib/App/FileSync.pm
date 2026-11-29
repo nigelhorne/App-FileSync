@@ -24,6 +24,12 @@ package App::FileSync;
 # TODO: warn when the client cache is damaged: the run silently re-hashes
 #	every file (no data is at risk; the merge base is on the server).
 #
+# Security:
+# TODO: Log::Abstraction output (the WARN:/ERROR: lines) and the --json
+#	outputs are not passed through printable(); a server-sent path in a
+#	client warning can still carry a UTF-8 C1 control to the terminal.
+#	Filter the logger's fd destination, or escape at each warn call.
+#
 # Concurrency:
 # TODO: Trash::move_to_trash picks a free name with -e and then moves, so
 #	two sessions trashing the same path on the same day could overwrite
@@ -91,6 +97,7 @@ our @EXPORT_OK = qw(
 	validate_relpath validate_repo_name validate_client_id
 	conflict_name name_with_suffix split_name
 	format_utc parse_since parse_until
+	printable
 	write_atomic read_text set_mtime
 );
 
@@ -114,6 +121,21 @@ Readonly my $ID_PATTERN => qr/\A[A-Za-z0-9][A-Za-z0-9._-]*\z/;
 
 # What an unusable client id is replaced with in a conflict-copy name.
 Readonly::Scalar my $UNKNOWN_CLIENT => 'unknown';
+
+# What printable() makes visible: C0 controls other than tab and newline,
+# DEL, C1 controls, and the bidirectional embedding, override and isolate
+# characters that reorder how a line is shown.  One pattern for character
+# strings; one for byte strings, where a C1 control or bidi character is its
+# UTF-8 encoding, or a lone C1 byte (an 8-bit terminal's CSI is \x9b).  The
+# byte pattern skips over every other UTF-8 sequence whole, so a continuation
+# byte inside one is never taken for a lone C1 byte.
+Readonly my $UNPRINTABLE_CHARS => qr/[\x00-\x08\x0B-\x1F\x7F-\x9F\x{202A}-\x{202E}\x{2066}-\x{2069}]/;
+Readonly my $UNPRINTABLE_BYTES => qr/
+	  (\xC2[\x80-\x9F] | \xE2\x80[\xAA-\xAE] | \xE2\x81[\xA6-\xA9])	# encoded: escape
+	| ([\xC2-\xDF][\x80-\xBF] | [\xE0-\xEF][\x80-\xBF]{2} | [\xF0-\xF4][\x80-\xBF]{3})	# other UTF-8: keep
+	| ([\x00-\x08\x0B-\x1F\x7F-\x9F])	# a control byte: escape
+/x;
+Readonly::Scalar my $VISIBLE => '\\x{%x}';
 
 # format_utc's ISO 8601 basic format: 20261104T014157Z.
 Readonly::Scalar my $UTC_STAMP => '%Y%m%dT%H%M%SZ';
@@ -752,6 +774,79 @@ sub format_utc {
 	my ($epoch) = @_;
 
 	return strftime($UTC_STAMP, gmtime($epoch // time));
+}
+
+=head2 printable
+
+Purpose: make text safe to print on a terminal.  Names and error texts can
+come from another machine (a client's file name, the path a hostile client
+sent and the server journalled), and a terminal acts on control sequences in
+what it prints: ESC sequences retitle the window, move the cursor or rewrite
+earlier lines, CR overwrites the line, and bidirectional overrides make
+C<invoice\x{202E}fdp.exe> display as C<invoiceexe.pdf>.
+
+Args: C<$text>, a byte or character string.
+
+Returns: the text with each such character replaced by C<\x{HEX}> (its code
+point): C0 controls except tab and newline, DEL, C1 controls (as characters,
+UTF-8 bytes, or lone bytes), and U+202A..U+202E and U+2066..U+2069.  Every
+other character, including all other UTF-8, is unchanged, and the result is
+in the same form (bytes or characters) as the argument.  undef is returned
+as undef.
+
+Side Effects: none.
+
+Usage:
+
+	print printable($message), "\n";
+
+=head3 EXAMPLE
+
+	print printable("a\e[2Jb"), "\n";	# a\x{1b}[2Jb
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	[ { name => 'text', type => 'string', optional => 1 } ]
+
+Domain: any string.  Partitions: plain text (returned unchanged); text with
+C0, DEL or C1 controls or bidi controls (each escaped); bytes that are not
+UTF-8 (unchanged unless a control byte).
+
+=head4 OUTPUT
+
+	{ type => 'string', optional => 1 }
+
+=head3 MESSAGES
+
+None.
+
+=head3 FORMAL SPECIFICATION
+
+	UNSAFE == {0..8} ∪ {11..31} ∪ {127..159} ∪ {0x202A..0x202E} ∪ {0x2066..0x2069}
+	printable(t) = ⁀/ ⟨ esc(c) | c ← t ⟩
+	esc(c) = "\x{" ⁀ hex(c) ⁀ "}"  if c ∈ UNSAFE
+	esc(c) = c                     otherwise
+	∀ t • ran(printable(t)) ∩ UNSAFE = ∅
+
+=cut
+
+sub printable {
+	my ($text) = @_;
+
+	return $text unless defined $text;
+	my $copy = $text;
+	if (utf8::is_utf8($copy)) {
+		$copy =~ s/($UNPRINTABLE_CHARS)/sprintf($VISIBLE, ord $1)/ge;
+	} else {
+		$copy =~ s{$UNPRINTABLE_BYTES}{
+			defined $2 ? $2
+			: defined $1 ? sprintf($VISIBLE, do { my $char = $1; utf8::decode($char); ord $char })
+			: sprintf($VISIBLE, ord $3)
+		}ge;
+	}
+	return $copy;
 }
 
 =head2 split_name

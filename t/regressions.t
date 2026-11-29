@@ -1682,4 +1682,18 @@ subtest 'Protocol: a line just past MAX_LINE is refused' => sub {
 	throws_ok { App::FileSync::Protocol->new(in => $in, out => $out)->read_line() } qr/\AProtocol: a message from the peer is longer than 4 bytes/, 'refused';
 };
 
+subtest 'filesync-admin log shows a hostile client\'s escape sequences as text' => sub {
+	# Old: a path a client sent, quoted in a journalled error, reached the
+	# administrator's terminal with its ESC sequences intact, so a client
+	# could retitle the window, clear the screen or rewrite earlier lines.
+	my $root = tempdir(CLEANUP => 1);
+	App::FileSync::Admin->new(root => $root, logger => Log::Abstraction->new(logger => []))->repo_create(name => 'docs');
+	App::FileSync::Store->new(root => $root, repo => 'docs')->journal({ action => 'session', client => 'pc', result => 'error', exit => 1,
+		error => "Read of unplanned path 'x\e[2J\xc2\x9by'" });
+	local $ENV{FILESYNC_ROOT} = $root;
+	my $output = `$^X -Ilib bin/filesync-admin log docs 2>&1`;
+	like($output, qr/'x\\x\{1b\}\[2J\\x\{9b\}y'/, 'shown escaped');
+	unlike($output, qr/\e|\xc2\x9b/, 'nothing raw');
+};
+
 done_testing();

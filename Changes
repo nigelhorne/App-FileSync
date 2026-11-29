@@ -16,8 +16,17 @@ Revision history for App-FileSync
 	  and removed three that no input can reach: read_text's fallback for
 	  an undefined read, and the "no child" guard in both transports'
 	  close()
+	- Added simulated penetration tests of the remote-input boundaries:
+	  forced commands, paths, ids, terminal output, CR/LF, a CGI-style
+	  environment (t/cgi_security.t)
 
 	[ Bug Fixes ]
+	- Security: text from another machine (a file name, or a path a hostile
+	  client sent that the server journalled) was printed with its terminal
+	  escape sequences intact, so "filesync-admin log" or a sync report
+	  could retitle the window, clear the screen or rewrite earlier lines.
+	  Control characters, C1 controls and bidirectional overrides are now
+	  shown as \x{..} escapes (the new App::FileSync::printable).
 	- A path or conflict-copy name given as a character string was measured
 	  in characters, not bytes, so a name of emoji could pass the 255-byte
 	  component limit or make a conflict copy too long to create.

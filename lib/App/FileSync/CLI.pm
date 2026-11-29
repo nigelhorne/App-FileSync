@@ -18,7 +18,7 @@ use Readonly;
 use Sub::Private { mode => 'enforce' };
 use Sys::Hostname ();
 
-use App::FileSync qw(json_encode format_utc validate_repo_name validate_client_id parse_since parse_until write_atomic);
+use App::FileSync qw(json_encode format_utc validate_repo_name validate_client_id parse_since parse_until printable write_atomic);
 use App::FileSync::Admin;
 use App::FileSync::Args qw(with_options);
 use App::FileSync::Client;
@@ -230,6 +230,9 @@ sub _run :Private {
 sub _report_error :Private {
 	my ($error) = @_;
 
+	# An error can quote a path or id from another machine; see printable().
+	$error = printable($error);
+
 	my $logger = eval { App::FileSync::Settings::logger() };
 	if ($logger) {
 		$logger->error($error);
@@ -257,11 +260,13 @@ sub _dispatch :Private {
 # Purpose:     print one catalogued line.
 # Entry:       $key and its arguments.
 # Exit:        returns 1.
-# Side effects: prints to standard output.
+# Side effects: prints to standard output, with any terminal control
+#              sequences in the arguments (names and errors from other
+#              machines) made visible by printable().
 sub _say :Private {
 	my ($key, $args) = @_;
 
-	print message($key, $args), "\n";
+	print printable(message($key, $args)), "\n";
 	return 1;
 }
 

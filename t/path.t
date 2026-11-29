@@ -374,9 +374,10 @@ subtest 'Trash::versions: same day ordered by suffix, days by date' => sub {
 	}
 	my @found = @{ App::FileSync::Trash::versions(root => $trash, rel => 'f.txt') };
 	is(scalar @found, 3, 'three versions');
-	like($found[0], qr{2026/10/23/f\.txt\z}, 'the newest day first');
-	like($found[1], qr{2026/10/22/f\.txt\.1\z}, 'then the same-day copy with the higher suffix');
-	like($found[2], qr{2026/10/22/f\.txt\z}, 'then the first copy of that day');
+	# versions() returns native paths, so Windows separates with backslashes.
+	like($found[0], qr{2026[\\/]10[\\/]23[\\/]f\.txt\z}, 'the newest day first');
+	like($found[1], qr{2026[\\/]10[\\/]22[\\/]f\.txt\.1\z}, 'then the same-day copy with the higher suffix');
+	like($found[2], qr{2026[\\/]10[\\/]22[\\/]f\.txt\z}, 'then the first copy of that day');
 };
 
 subtest 'Trash::move_to_trash and restore: dangling symlinks on each side' => sub {

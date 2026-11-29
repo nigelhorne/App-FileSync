@@ -497,6 +497,70 @@ None.
     format_utc(e) = yyyy mm dd 'T' HH MM SS 'Z' of gmtime(e)
 ```
 
+### Printable
+
+Purpose: make text safe to print on a terminal.  Names and error texts can
+come from another machine (a client's file name, the path a hostile client
+sent and the server journalled), and a terminal acts on control sequences in
+what it prints: ESC sequences retitle the window, move the cursor or rewrite
+earlier lines, CR overwrites the line, and bidirectional overrides make
+`invoice\x{202E}fdp.exe` display as `invoiceexe.pdf`.
+
+Args: `$text`, a byte or character string.
+
+Returns: the text with each such character replaced by `\x{HEX}` (its code
+point): C0 controls except tab and newline, DEL, C1 controls (as characters,
+UTF-8 bytes, or lone bytes), and U+202A..U+202E and U+2066..U+2069.  Every
+other character, including all other UTF-8, is unchanged, and the result is
+in the same form (bytes or characters) as the argument.  undef is returned
+as undef.
+
+Side Effects: none.
+
+Usage:
+
+```
+    print printable($message), "\n";
+```
+
+#### Example
+
+```
+    print printable("a\e[2Jb"), "\n";       # a\x{1b}[2Jb
+```
+
+#### Api Specification
+
+##### Input
+
+```perl
+    [ { name => 'text', type => 'string', optional => 1 } ]
+```
+
+Domain: any string.  Partitions: plain text (returned unchanged); text with
+C0, DEL or C1 controls or bidi controls (each escaped); bytes that are not
+UTF-8 (unchanged unless a control byte).
+
+##### Output
+
+```perl
+    { type => 'string', optional => 1 }
+```
+
+#### Messages
+
+None.
+
+#### Formal Specification
+
+```
+    UNSAFE == {0..8} ∪ {11..31} ∪ {127..159} ∪ {0x202A..0x202E} ∪ {0x2066..0x2069}
+    printable(t) = ⁀/ ⟨ esc(c) | c ← t ⟩
+    esc(c) = "\x{" ⁀ hex(c) ⁀ "}"  if c ∈ UNSAFE
+    esc(c) = c                     otherwise
+    ∀ t • ran(printable(t)) ∩ UNSAFE = ∅
+```
+
 ### Split\_Name
 
 Purpose: split a relative path into directory, stem and extension.
