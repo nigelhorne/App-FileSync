@@ -9,6 +9,9 @@ Revision history for App-FileSync
 	  lifecycles, permission lockouts mid-operation, races (t/data-flow.t)
 	- Added domain tests: equivalence partitions and boundary values of
 	  every documented input, including multibyte text (t/domain.t)
+	- Added logic tests: the merge decision table, conflict resolution,
+	  delete limits, the server's per-action permissions and ignore
+	  precedence, each proven over every combination of inputs (t/logic.t)
 
 	[ Bug Fixes ]
 	- A path or conflict-copy name given as a character string was measured
