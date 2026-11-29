@@ -51,7 +51,7 @@ my $T0 = 1_700_000_000;
 # on purpose and its "connection closed" diagnostics are expected, but when a
 # call finds the server gone, call() shows what it said.
 sub session {
-	my ($env) = @_;
+	my ($env, %opt) = @_;
 
 	my $log = File::Spec->catfile(tempdir(CLEANUP => 1), 'server.err');
 	open my $saved, '>&', \*STDERR or die "dup stderr: $!";
@@ -66,6 +66,7 @@ sub session {
 	});
 	my $hello = $conn->recv();
 	die 'session refused' unless $hello->{ok};
+	return { transport => $transport, conn => $conn, log => $log } if ($opt{upto} // '') eq 'hello';
 
 	# Scan with the server's own ignore list, as the real client does.
 	my $ignore = App::FileSync::Ignore->new(patterns => $hello->{policy}{ignore});
@@ -1383,9 +1384,8 @@ subtest 'Server: put and delta check the fields that reach chmod and utime' => s
 	my $env = TestSync->new_env();
 	$env->write_file(client => 'a.txt', 'a');
 	my $hash = Digest::SHA::sha256_hex('a');
+	# session() has sent the manifest and the plan pushes a.txt.
 	my $conn = session($env);
-	call($conn, { cmd => 'manifest', entries => [ { p => 'a.txt', s => 1, m => 1, h => $hash, mode => 420 } ] });
-	call($conn, { cmd => 'plan' });
 	my $reply = call($conn, { cmd => 'put', p => 'a.txt', s => 1, h => $hash, m => 1, mode => 'rwx' });
 	is($reply->{error}, "Bad 'mode' for 'a.txt'", 'a junk mode is refused');
 };
@@ -1456,9 +1456,7 @@ subtest 'Server: a put must announce its size and hash' => sub {
 	$env->write_file(client => 'a.txt', 'a');
 	my $hash = Digest::SHA::sha256_hex('a');
 	for my $missing (qw(s h)) {
-		my $conn = session($env);
-		call($conn, { cmd => 'manifest', entries => [ { p => 'a.txt', s => 1, m => 1, h => $hash, mode => 420 } ] });
-		call($conn, { cmd => 'plan' });
+		my $conn = session($env);	# its plan pushes a.txt
 		my %put = (cmd => 'put', p => 'a.txt', s => 1, h => $hash, m => 1, mode => 420);
 		delete $put{$missing};
 		is(call($conn, \%put)->{error}, "Bad '$missing' for 'a.txt'", "a put without $missing is refused");
@@ -1720,6 +1718,61 @@ subtest 'IO::install_file: a failure before the rename removes the temporary fil
 	local *App::FileSync::IO::clear_target = sub { die "refused\n" };
 	throws_ok { App::FileSync::IO::install_file($temp, File::Spec->catfile($dir, 'target')) } qr/\Arefused\n\z/, 'the error is raised unchanged';
 	ok(!-e $temp, 'the temporary file is gone');
+};
+
+subtest 'Server: done before the plan is refused, and the base is kept' => sub {
+	# Old: a done straight after the hello finished the session and saved an
+	# empty base, so the next sync took every file for new.
+	my $env = TestSync->new_env();
+	$env->write_file(client => 'a.txt', "a\n");
+	$env->sync();
+	my $session = session($env, upto => 'hello');
+	is(call($session, { cmd => 'done' })->{error}, "Command 'done' is not allowed at this point in the session", 'refused');
+	ok(App::FileSync::Store->new(root => $env->{server}, repo => 'docs')->load_base('test-1')->{'a.txt'}, 'the base still lists a.txt');
+};
+
+subtest 'Server: a second plan, or a manifest after the plan, is refused' => sub {
+	# Old: both were accepted, and a second plan replaced the first part way
+	# through the session.
+	my $env = TestSync->new_env();
+	$env->write_file(client => 'a.txt', "a\n");
+	for my $late ({ cmd => 'plan' }, { cmd => 'manifest', entries => [] }) {
+		is(call(session($env), $late)->{error}, "Command '$late->{cmd}' is not allowed at this point in the session", "$late->{cmd} refused");
+	}
+};
+
+subtest 'Server: whole-file records are refused inside a delta upload' => sub {
+	# Old: _chunk and _chunk_end took any open upload, a delta's included.
+	my $env = TestSync->new_env();
+	$env->write_file(client => 'a.txt', 'a');
+	my $hash = Digest::SHA::sha256_hex('a');
+	my $session = session($env);
+	call($session, { cmd => 'delta', p => 'a.txt', s => 1, h => $hash });
+	is(call($session, { cmd => 'chunk_end', p => 'a.txt' })->{error}, "Data for 'a.txt' without a put", 'refused');
+};
+
+subtest 'Server: a path takes one change per session' => sub {
+	# Old: a second put or ack of a planned path was served again; a second
+	# ack of a conflict the master won journalled the conflict twice.
+	my $env = TestSync->new_env();
+	$env->write_file(client => 'a.txt', 'a');
+	my $hash = Digest::SHA::sha256_hex('a');
+	my $session = session($env);
+	my %put = (cmd => 'put', p => 'a.txt', s => 1, h => $hash, m => 1);
+	call($session, \%put);
+	call($session, { cmd => 'chunk', p => 'a.txt' }, 'a');
+	call($session, { cmd => 'chunk_end', p => 'a.txt' });
+	is(call($session, \%put)->{error}, "'a.txt' has already been changed in this session", 'a second put is refused');
+};
+
+subtest 'Server: the first message must be a hello' => sub {
+	# Old: any first message carrying the pinned fields was taken as the hello.
+	my $env = TestSync->new_env();
+	my $transport = App::FileSync::Transport::Local->new(root => $env->{server}, repo => 'docs', client => 'test-1');
+	my $conn = App::FileSync::Protocol->new(in => $transport->reader(), out => $transport->writer());
+	$conn->send({ cmd => 'manifest', proto => 2, client => 'test-1', role => 'client', repo => 'docs' });
+	is($conn->recv()->{error}, "Command 'manifest' is not allowed at this point in the session", 'refused');
+	$transport->close();
 };
 
 done_testing();

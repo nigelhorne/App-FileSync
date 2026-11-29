@@ -3842,7 +3842,7 @@ sub master_file {
 }
 
 # Purpose: the hello a pinned client sends.
-sub hello { return { proto => $App::FileSync::Server::PROTO, %PIN, @_ } }
+sub hello { return { cmd => 'hello', proto => $App::FileSync::Server::PROTO, %PIN, @_ } }
 
 subtest 'Server::new' => sub {
 	# Strategy: every pinned field is required and validated before any
@@ -3968,7 +3968,8 @@ subtest 'Server::_validate_hello, _check_client_allowed, _uint and _reply' => su
 	my ($server, $conn) = new_server();
 	is($server->_validate_hello(hello(dry_run => 'yes', force => 0)), 1, 'a good hello');
 	is_deeply([ @{$server}{qw(dry_run force)} ], [ 1, 0 ], 'records dry_run and force as booleans');
-	error_is(sub { $server->_validate_hello({}) }, 'Unsupported protocol version', 'no protocol');
+	error_is(sub { $server->_validate_hello({ cmd => 'hello' }) }, 'Unsupported protocol version', 'no protocol');
+	error_is(sub { $server->_validate_hello({}) }, "Command '' is not allowed at this point in the session", 'no command');
 	error_is(sub { $server->_validate_hello(hello(role => undef)) }, "Session is pinned to role 'client' but the client asked for ''", 'a missing role');
 	error_is(sub { $server->_validate_hello(hello(repo => 'docs ')) }, "Session is pinned to repo 'docs' but the client asked for 'docs '", 'a near miss');
 	is($server->_check_client_allowed(), 1, 'an empty client list allows everyone');
@@ -4221,7 +4222,9 @@ subtest 'Server::_signature, _delta_start, _delta_copy, _delta_literal, _delta_e
 	is_deeply($conn->last_reply(), { ok => 1, delta => 1 }, 'delta_end');
 
 	error_is(sub { $server->_delta_literal({ p => 'big' }) }, "Delta data for 'big' without a delta", 'a literal after the end');
+	# Plan big afresh: once applied, a path takes no second change.
 	$server->{plan}{big} = { p => 'big', a => 'push' };
+	delete $server->{applied}{big};
 	$server->_put({ p => 'big', s => 0, h => Digest::SHA::sha256_hex('') });
 	error_is(sub { $server->_open_delta({ p => 'big' }) }, "Delta data for 'big' without a delta", 'a delta record for a whole-file put');
 	$server->_discard_uploads();
@@ -4280,6 +4283,8 @@ subtest 'Server::_mkdir, _delete and _ack' => sub {
 	$server->_delete({ p => 'old.txt' });
 	ok(!-e master_file($server, 'old.txt'), 'delete moves it out of the master');
 	like($conn->last_reply()->{trash}, qr/old\.txt\z/, 'and says where');
+	# As if planned afresh, with the file already gone from the master.
+	delete $server->{applied}{'old.txt'};
 	$server->_delete({ p => 'old.txt' });
 	is($conn->last_reply()->{trash}, undef, 'deleting what is already gone is not an error');
 
@@ -4293,6 +4298,8 @@ subtest 'Server::_mkdir, _delete and _ack' => sub {
 	is_deeply($server->{base_after}{cr}, { t => 'd' }, 'a directory ack');
 	ok((grep { $_->{action} eq 'conflict' && $_->{winner} eq 'remote' } @{ App::FileSync::Admin->new(root => $server->{root}, logger => Function::Logger->new())->journal_read(repo => 'docs') }), 'a conflict the master won is journalled');
 
+	# The field checks below run on paths not yet acknowledged.
+	$server->{applied} = {};
 	error_is(sub { $server->_ack({ p => 'pulled', deleted => 1 }) }, "Ack for 'pulled' does not match its planned action", 'deleted for a pull');
 	error_is(sub { $server->_ack({ p => 'local' }) }, "Ack for 'local' does not match its planned action", 'no deleted for a delete_local');
 	error_is(sub { $server->_ack({ p => 'pulled', h => 'nothex' }) }, "Bad 'h' for 'pulled'", 'a bad hash');

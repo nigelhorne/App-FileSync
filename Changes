@@ -23,8 +23,18 @@ Revision history for App-FileSync
 	  between and inside actions, repeated runs, two syncs at once, and
 	  files changed between the scan and the step that acts on them
 	  (t/transaction.t)
+	- Added state transition tests of the server session, against the new
+	  STATE DIAGRAM in App::FileSync::Server's POD (t/transition.t)
 
 	[ Bug Fixes ]
+	- The server took requests out of order.  A done straight after the
+	  hello ended the session as a success and saved an empty base for the
+	  client, so its next sync took every file for new; a second plan, or a
+	  manifest after the plan, was accepted; the first message was not
+	  checked to be a hello; chunk and chunk_end were accepted inside a
+	  delta upload; and a planned path could be changed twice in one
+	  session (a second ack journalled its conflict twice).  Each is now
+	  refused, ending the session.  The real client never sent these.
 	- A file saved locally while a sync was running could be lost: a pull
 	  planned from the scan replaced it with the master's copy, and a
 	  planned local delete moved an edited file to the trash.  The sync now
