@@ -53,8 +53,6 @@ Returns: the JSON text, keys sorted, with no trailing newline.  The text never
 holds a character above 255, so it can be printed to a byte stream: when the
 data holds one, every non-ASCII character is written as a `\u` escape instead.
 
-Side Effects: none.
-
 Usage:
 
 ```
@@ -87,13 +85,6 @@ The JSON backend's own error for a value it cannot encode (a code reference,
 say).  [JSON::MaybeXS](https://metacpan.org/pod/JSON%3A%3AMaybeXS) chooses the backend: [Cpanel::JSON::XS](https://metacpan.org/pod/Cpanel%3A%3AJSON%3A%3AXS), else
 [JSON::XS](https://metacpan.org/pod/JSON%3A%3AXS), else [JSON::PP](https://metacpan.org/pod/JSON%3A%3APP).
 
-#### Formal Specification
-
-```
-    json_encode : VALUE → TEXT
-    json_decode(json_encode(v)) = v
-```
-
 ### Json\_Decode
 
 Purpose: decode one JSON document, keeping strings as byte strings.
@@ -102,8 +93,6 @@ Args: `$text`.
 
 Returns: the decoded structure.  Strings that fit in bytes are downgraded, so a
 path read back from JSON names the same file as the bytes it was written from.
-
-Side Effects: none.
 
 Usage:
 
@@ -138,13 +127,6 @@ The JSON backend's own error for malformed JSON, so its wording depends on
 which backend [JSON::MaybeXS](https://metacpan.org/pod/JSON%3A%3AMaybeXS) chose ([Cpanel::JSON::XS](https://metacpan.org/pod/Cpanel%3A%3AJSON%3A%3AXS), else [JSON::XS](https://metacpan.org/pod/JSON%3A%3AXS),
 else [JSON::PP](https://metacpan.org/pod/JSON%3A%3APP)).
 
-#### Formal Specification
-
-```
-    json_decode : TEXT ↛ VALUE
-    ∀ s : STRING in result • ¬ utf8_flag(s) ∨ ∃ c ∈ s • ord c > 255
-```
-
 ### Validate\_Relpath
 
 Purpose: decide whether a path is safe to join to a sync root.
@@ -155,8 +137,6 @@ Returns: a two-element list `(1, undef)` for a usable path, or
 `(0, $reason)` where `$reason` is a translated explanation.  (A list rather
 than a reference because every caller destructures it at once, and it is
 called once per path in the tree.)
-
-Side Effects: none.
 
 Usage:
 
@@ -261,8 +241,6 @@ Args: `$value`.
 Returns: `(1, undef)`, or `(0, $reason)` with a translated reason.  The
 alphabet is `[A-Za-z0-9][A-Za-z0-9._-]*`, at most 64 characters.
 
-Side Effects: none.
-
 Usage:
 
 ```perl
@@ -332,8 +310,6 @@ command-line option for the error message (default `--since`).
 Returns: the epoch, or `undef` when `$value` is undef.  A date means
 midnight UTC that day.
 
-Side Effects: none.
-
 Usage:
 
 ```perl
@@ -402,8 +378,6 @@ Args: as for ["parse\_since"](#parse_since) (default option name `--until`).
 Returns: the epoch, or `undef`.  A date means the last second of that day, so
 `--until 2026-10-22` includes that day's runs.
 
-Side Effects: none.
-
 Usage:
 
 ```perl
@@ -457,8 +431,6 @@ Purpose: a compact UTC timestamp.
 Args: optional `$epoch` (default now).
 
 Returns: `YYYYMMDDTHHMMSSZ`.
-
-Side Effects: none.
 
 Usage:
 
@@ -515,8 +487,6 @@ other character, including all other UTF-8, is unchanged, and the result is
 in the same form (bytes or characters) as the argument.  undef is returned
 as undef.
 
-Side Effects: none.
-
 Usage:
 
 ```
@@ -571,8 +541,6 @@ Returns: an arrayref `[ $dir, $stem, $ext ]`; `$dir` has no trailing slash
 and is empty at the top level, `$ext` includes its dot and is empty when there
 is none.  A leading dot (`.profile`) is part of the stem.
 
-Side Effects: none.
-
 Usage:
 
 ```perl
@@ -618,8 +586,6 @@ Args: `$path`, `$suffix` (a number).
 
 Returns: `report-2.txt` for `report.txt` and 2, keeping the directory.
 
-Side Effects: none.
-
 Usage:
 
 ```perl
@@ -653,13 +619,6 @@ Usage:
 
 None.
 
-#### Formal Specification
-
-```
-    let (d, s, e) = split_name(p)
-    name_with_suffix(p, n) = join(d, s ⁀ "-" ⁀ n ⁀ e)
-```
-
 ### Conflict\_Name
 
 Purpose: the name a losing version is kept under.
@@ -671,8 +630,6 @@ the extension, kept within 200 bytes so it fits common filesystems.  An
 extension too long to keep is trimmed as part of the stem, and the marker goes
 at the end.  A stem is never cut part-way through a UTF-8 character, so a
 name that was valid UTF-8 stays valid (macOS refuses one that is not).
-
-Side Effects: none.
 
 Usage:
 
@@ -716,16 +673,6 @@ the stem.
 #### Messages
 
 None.
-
-#### Formal Specification
-
-```
-    let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
-    let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
-    utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
-                       through a UTF-8 sequence
-    conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
-```
 
 ### Write\_Atomic
 
@@ -1007,6 +954,39 @@ plural forms and gender, but only the English catalogue ships.
 
 - [App::FileSync::I18N](https://metacpan.org/pod/App%3A%3AFileSync%3A%3AI18N) - the message catalogue
 - [Test Dashboard](https://nigelhorne.github.io/App-FileSync/coverage/)
+
+## Formal Specification
+
+### Json\_Encode
+
+```
+    json_encode : VALUE → TEXT
+    json_decode(json_encode(v)) = v
+```
+
+### Json\_Decode
+
+```
+    json_decode : TEXT ↛ VALUE
+    ∀ s : STRING in result • ¬ utf8_flag(s) ∨ ∃ c ∈ s • ord c > 255
+```
+
+### Name\_With\_Suffix
+
+```
+    let (d, s, e) = split_name(p)
+    name_with_suffix(p, n) = join(d, s ⁀ "-" ⁀ n ⁀ e)
+```
+
+### Conflict\_Name
+
+```
+    let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
+    let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
+    utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
+                       through a UTF-8 sequence
+    conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
+```
 
 ## Author
 

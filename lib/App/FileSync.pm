@@ -268,8 +268,6 @@ Returns: the JSON text, keys sorted, with no trailing newline.  The text never
 holds a character above 255, so it can be printed to a byte stream: when the
 data holds one, every non-ASCII character is written as a C<\u> escape instead.
 
-Side Effects: none.
-
 Usage:
 
 	print {$fh} json_encode($event), "\n";
@@ -294,11 +292,6 @@ The JSON backend's own error for a value it cannot encode (a code reference,
 say).  L<JSON::MaybeXS> chooses the backend: L<Cpanel::JSON::XS>, else
 L<JSON::XS>, else L<JSON::PP>.
 
-=head3 FORMAL SPECIFICATION
-
-	json_encode : VALUE → TEXT
-	json_decode(json_encode(v)) = v
-
 =cut
 
 sub json_encode {
@@ -316,8 +309,6 @@ Args: C<$text>.
 
 Returns: the decoded structure.  Strings that fit in bytes are downgraded, so a
 path read back from JSON names the same file as the bytes it was written from.
-
-Side Effects: none.
 
 Usage:
 
@@ -344,11 +335,6 @@ The JSON backend's own error for malformed JSON, so its wording depends on
 which backend L<JSON::MaybeXS> chose (L<Cpanel::JSON::XS>, else L<JSON::XS>,
 else L<JSON::PP>).
 
-=head3 FORMAL SPECIFICATION
-
-	json_decode : TEXT ↛ VALUE
-	∀ s : STRING in result • ¬ utf8_flag(s) ∨ ∃ c ∈ s • ord c > 255
-
 =cut
 
 sub json_decode {
@@ -371,8 +357,6 @@ Returns: a two-element list C<(1, undef)> for a usable path, or
 C<(0, $reason)> where C<$reason> is a translated explanation.  (A list rather
 than a reference because every caller destructures it at once, and it is
 called once per path in the tree.)
-
-Side Effects: none.
 
 Usage:
 
@@ -498,8 +482,6 @@ Args: C<$value>.
 Returns: C<(1, undef)>, or C<(0, $reason)> with a translated reason.  The
 alphabet is C<[A-Za-z0-9][A-Za-z0-9._-]*>, at most 64 characters.
 
-Side Effects: none.
-
 Usage:
 
 	my ($ok, $reason) = validate_client_id($id);
@@ -564,7 +546,6 @@ sub validate_client_id {
 # Entry:       $what_key is the catalogue key naming the kind of id;
 #              $value is the candidate.
 # Exit:        returns (1, undef) or (0, translated reason).
-# Side effects: none.
 sub _validate_id :Private {
 	my ($what_key, $value) = @_;
 
@@ -590,8 +571,6 @@ command-line option for the error message (default C<--since>).
 
 Returns: the epoch, or C<undef> when C<$value> is undef.  A date means
 midnight UTC that day.
-
-Side Effects: none.
 
 Usage:
 
@@ -655,8 +634,6 @@ Args: as for L</parse_since> (default option name C<--until>).
 
 Returns: the epoch, or C<undef>.  A date means the last second of that day, so
 C<--until 2026-10-22> includes that day's runs.
-
-Side Effects: none.
 
 Usage:
 
@@ -739,8 +716,6 @@ Args: optional C<$epoch> (default now).
 
 Returns: C<YYYYMMDDTHHMMSSZ>.
 
-Side Effects: none.
-
 Usage:
 
 	my $stamp = format_utc($run->{ts});
@@ -793,8 +768,6 @@ UTF-8 bytes, or lone bytes), and U+202A..U+202E and U+2066..U+2069.  Every
 other character, including all other UTF-8, is unchanged, and the result is
 in the same form (bytes or characters) as the argument.  undef is returned
 as undef.
-
-Side Effects: none.
 
 Usage:
 
@@ -859,8 +832,6 @@ Returns: an arrayref C<[ $dir, $stem, $ext ]>; C<$dir> has no trailing slash
 and is empty at the top level, C<$ext> includes its dot and is empty when there
 is none.  A leading dot (C<.profile>) is part of the stem.
 
-Side Effects: none.
-
 Usage:
 
 	my ($dir, $stem, $ext) = @{ split_name('a/b/report.txt') };
@@ -907,8 +878,6 @@ Args: C<$path>, C<$suffix> (a number).
 
 Returns: C<report-2.txt> for C<report.txt> and 2, keeping the directory.
 
-Side Effects: none.
-
 Usage:
 
 	my $candidate = name_with_suffix($loser_name, $n);
@@ -934,11 +903,6 @@ Usage:
 
 None.
 
-=head3 FORMAL SPECIFICATION
-
-	let (d, s, e) = split_name(p)
-	name_with_suffix(p, n) = join(d, s ⁀ "-" ⁀ n ⁀ e)
-
 =cut
 
 sub name_with_suffix {
@@ -959,8 +923,6 @@ the extension, kept within 200 bytes so it fits common filesystems.  An
 extension too long to keep is trimmed as part of the stem, and the marker goes
 at the end.  A stem is never cut part-way through a UTF-8 character, so a
 name that was valid UTF-8 stays valid (macOS refuses one that is not).
-
-Side Effects: none.
 
 Usage:
 
@@ -996,14 +958,6 @@ the stem.
 =head3 MESSAGES
 
 None.
-
-=head3 FORMAL SPECIFICATION
-
-	let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
-	let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
-	utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
-	                   through a UTF-8 sequence
-	conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
 
 =cut
 
@@ -1050,7 +1004,6 @@ sub conflict_name {
 #              name that was valid UTF-8 still is (macOS refuses one that
 #              is not).  Bytes that were never UTF-8 lose at most the
 #              trailing bytes that look like the start of a sequence.
-# Side effects: none.
 sub _trim_utf8 :Private {
 	my ($bytes) = @_;
 
@@ -1066,7 +1019,6 @@ sub _trim_utf8 :Private {
 # Purpose:     put a relative directory and a name back together.
 # Entry:       $dir may be empty (top level).
 # Exit:        returns "dir/name" or "name".
-# Side effects: none.
 sub _join_dir :Private {
 	my ($dir, $name) = @_;
 
@@ -1359,6 +1311,31 @@ plural forms and gender, but only the English catalogue ships.
 =item * L<Test Dashboard|https://nigelhorne.github.io/App-FileSync/coverage/>
 
 =back
+
+=head1 FORMAL SPECIFICATION
+
+=head2 json_encode
+
+	json_encode : VALUE → TEXT
+	json_decode(json_encode(v)) = v
+
+=head2 json_decode
+
+	json_decode : TEXT ↛ VALUE
+	∀ s : STRING in result • ¬ utf8_flag(s) ∨ ∃ c ∈ s • ord c > 255
+
+=head2 name_with_suffix
+
+	let (d, s, e) = split_name(p)
+	name_with_suffix(p, n) = join(d, s ⁀ "-" ⁀ n ⁀ e)
+
+=head2 conflict_name
+
+	let (d, s, e) = split_name(p) ; id = sanitise(c) ; t = format_utc(when)
+	let room = max(16, 200 − #(".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e))
+	utf8_prefix(s, n) = the longest prefix of s[1..n] that does not end part-way
+	                   through a UTF-8 sequence
+	conflict_name(p, c, when) = join(d, utf8_prefix(s, room) ⁀ ".conflict-" ⁀ id ⁀ "-" ⁀ t ⁀ e)
 
 =head1 AUTHOR
 
