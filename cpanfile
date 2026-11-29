@@ -33,7 +33,7 @@ requires 'Sub::Private', '0.07';
 requires 'Sub::Protected', '0.03';
 requires 'Sys::Hostname';
 requires 'Time::HiRes';
-requires 'Time::Local', '1.27';
+requires 'Time::Local', '1.27';   # timegm_modern
 requires 'autodie', '2.37';
 requires 'version', '0.77';
 recommends 'Cpanel::JSON::XS';   # JSON::MaybeXS adds it given a compiler
@@ -47,6 +47,7 @@ on 'test' => sub {
 	requires 'Errno';
 	requires 'File::Find';
 	requires 'File::Temp';
+	requires 'IPC::System::Simple';
 	requires 'Test::Exception';
 	requires 'Test::Memory::Cycle';
 	requires 'Test::Mockingbird', '0.14';
