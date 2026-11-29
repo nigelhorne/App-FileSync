@@ -200,7 +200,9 @@ sub read_text {
 	# read is checked, which autodie does at close.
 	eval { close $fh; 1 } or throw('io.read', { path => $path, error => os_error($@) });
 
-	return defined $text ? $text : '';
+	# Slurping gives '' for an empty file, and undef only after a read
+	# error, which the close above has already raised.
+	return $text;
 }
 
 =head2 temp_file

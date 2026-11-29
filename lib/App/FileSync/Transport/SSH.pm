@@ -350,10 +350,10 @@ sub close {	## no critic (Subroutines::ProhibitBuiltinHomonyms, Subroutines::Pro
 		CORE::close($handle);
 	}
 
-	if ($self->{pid}) {
-		my $end = App::FileSync::Process::reap(pid => $self->{pid});
-		@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
-	}
+	# _spawn returns a pid or raises, and {closed} lets this run once, so
+	# there is always a child to reap here.
+	my $end = App::FileSync::Process::reap(pid => $self->{pid});
+	@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
 	$self->{stderr} = _slurp($self->{error_path});
 
 	# A signal death leaves the exit status at 0, but is not a clean exit.
