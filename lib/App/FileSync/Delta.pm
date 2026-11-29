@@ -60,8 +60,17 @@ Readonly::Scalar my $HALF_BITS => 16;
 # The rolling window reads the buffer a byte at a time with vec().
 Readonly::Scalar my $BYTE_BITS => 8;
 
-# The weak checksum unpacks this many bytes at a time.
-Readonly::Scalar my $SUM_SLICE => 65_536;
+# The weak checksum unpacks this many bytes at a time, masking both sums
+# after each slice.  The slice bounds the sums: entering one, a and b are at
+# most 0xffff, so after n bytes of 0xff b is at most
+# 0xffff + n * 0xffff + 255 * n * (n + 1) / 2, which for n = 2048 is about
+# 6.7e8.  That stays an exact integer even where Perl's integers are 32 bits
+# (2**31 - 1 is about 2.1e9).  Past that, b becomes a floating-point number,
+# and & on one larger than the biggest unsigned integer gives that integer,
+# not the low bits: with 64 KiB slices every weak sum of a block over 64 KiB
+# was wrong on 32-bit Perls, so no block ever matched.  Package-scoped so a
+# test can check the bound.
+Readonly::Scalar our $SUM_SLICE => 2_048;
 
 # rsync's weak checksum: two 16-bit sums, cheap to roll by one byte.  Lexical:
 # it runs once per block.
@@ -71,9 +80,8 @@ Readonly::Scalar my $SUM_SLICE => 65_536;
 # from i on.  That needs no multiply and no index, and unpack walks the bytes
 # in C.  Unpacking a slice at a time keeps a large block from becoming one
 # huge list, and masking after each slice keeps both sums small integers
-# however long the block (the old per-byte product passed 2**63, and lost
-# precision, for blocks over about 256 MiB).  Masking early is safe: both
-# sums are only ever used modulo 2**16.
+# however long the block (see $SUM_SLICE).  Masking early is safe: both sums
+# are only ever used modulo 2**16.
 my $weak_parts = sub {
 	my ($window) = @_;
 

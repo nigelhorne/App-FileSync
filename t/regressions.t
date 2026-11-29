@@ -1775,4 +1775,18 @@ subtest 'Server: the first message must be a hello' => sub {
 	$transport->close();
 };
 
+subtest 'Delta: the weak sums stay exact integers on a 32-bit Perl' => sub {
+	# Old: the sums were masked every 64 KiB, by when b had passed 2**32.  A
+	# 32-bit Perl then held it as a floating-point number, and & on that gave
+	# 0xffff..., not the low bits, so every weak sum of a block over 64 KiB
+	# was wrong and no block matched (a CPAN Testers FAIL on armv6l).  The
+	# worst case for one slice, all 0xff bytes after sums of 0xffff, must
+	# stay below 2**31.
+	require Math::BigInt;
+	my $n = Math::BigInt->new($App::FileSync::Delta::SUM_SLICE);
+	my $half = Math::BigInt->new(0xffff);
+	my $worst = $half + $n * $half + $n * ($n + 1) / 2 * 255;
+	ok($worst < Math::BigInt->new(2)**31, "a slice of $n bytes keeps b below 2**31 ($worst)");
+};
+
 done_testing();

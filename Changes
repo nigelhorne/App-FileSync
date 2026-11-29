@@ -26,6 +26,11 @@ Revision history for App-FileSync
 	  STATE DIAGRAM in App::FileSync::Server's POD (t/transition.t)
 
 	[ Bug Fixes ]
+	- On a Perl with 32-bit integers (such as armv6l), every block delta
+	  silently became a whole-file transfer: the weak checksum of any block
+	  over 64 KiB was wrong, so no block ever matched.  The sums are now
+	  kept small enough to stay exact there too.
+	  Fixes https://matrix.perl-magpie.org/results/eb93a13a-e42c-11f1-92d0-b3d4df82f922
 	- Reading a file that turned out to be a directory gave an empty text
 	  instead of an error on Perl before 5.38, whose close does not report
 	  the failed read.  It is now io.read everywhere.
