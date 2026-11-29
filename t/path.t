@@ -8,8 +8,9 @@
 # whole graph is in one place.
 #
 # Paths that no input can take were removed from the code rather than
-# tested (see Changes): the "undef" fallback of IO::read_text and the "no
-# child" guard in both transports' close().  Coverage also reports the
+# tested (see Changes): the "no child" guard in both transports' close().
+# IO::read_text's "undef" read is not one of them: before Perl 5.38 a read
+# that fails (a directory) is not reported by close, so it is checked.  Coverage also reports the
 # "both false" side of every "X || DEFAULT" and "X // time" where DEFAULT is
 # a true constant; those are not paths and are not listed.  Branches on
 # $^O, $IS_WINDOWS and $HAS_MODES are taken on the Windows CI job.
@@ -414,11 +415,17 @@ subtest 'Trash::prune: the early exits' => sub {
 # IO
 # ===========================================================================
 
-subtest 'IO::read_text: empty and non-empty files' => sub {
-	# The "undef" fallback was removed: slurp mode gives "" for an empty
-	# file, and a failed read is raised at close.
+subtest 'IO::read_text: empty and non-empty files, and a failed read' => sub {
+	# Slurp mode gives "" for an empty file and undef only when the read
+	# fails, which is raised whether or not close reports it.
 	is(App::FileSync::IO::read_text(put_file(File::Spec->catfile(scratch(), 'empty'), '')), '', 'an empty file is ""');
 	is(App::FileSync::IO::read_text(put_file(File::Spec->catfile(scratch(), 'full'), "a\n")), "a\n", 'a file is its contents');
+	SKIP: {
+		my $dir = scratch();
+		skip 'a directory does not open for reading here', 1 unless open my $probe, '<', $dir;
+		close $probe;
+		throws_ok { App::FileSync::IO::read_text($dir) } qr/\ACannot read \Q$dir\E/, 'a directory: the failed read is io.read';
+	}
 };
 
 subtest 'IO::clear_target: a dangling symlink is a target to clear' => sub {

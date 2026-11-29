@@ -196,12 +196,13 @@ sub read_text {
 
 	my $fh = open_file($path, '<');
 	my $text = do { local $/; <$fh> };
-	# A directory opens for reading on Unix; the failure only shows when the
-	# read is checked, which autodie does at close.
+	# A directory opens for reading on Unix, and the read fails.  Slurping
+	# gives '' for an empty file, so undef is that read error: check it
+	# here, because close reports it (through autodie) only from Perl 5.38.
+	my $read_error = defined $text ? undef : os_error();
 	eval { close $fh; 1 } or throw('io.read', { path => $path, error => os_error($@) });
+	throw('io.read', { path => $path, error => $read_error }) if defined $read_error;
 
-	# Slurping gives '' for an empty file, and undef only after a read
-	# error, which the close above has already raised.
 	return $text;
 }
 

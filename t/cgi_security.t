@@ -23,6 +23,9 @@
 #
 # Every subtest runs under "local %ENV" and starts processes with an
 # environment built from scratch, so nothing here reads the user's settings.
+# Only what perl itself needs to run is carried over, read once when this
+# file loads (inside a subtest %ENV is already empty): PATH, SYSTEMROOT on
+# Windows, and PERL5LIB, where CI installs the dependencies.
 use strict;
 use warnings;
 
@@ -59,10 +62,10 @@ Readonly my %CONFIG => (
 	csi_8bit    => "\x9b",	# an 8-bit terminal's single-byte CSI
 	csi_utf8    => "\xc2\x9b",	# U+009B, CSI, as UTF-8
 	rlo         => "\xe2\x80\xae",	# U+202E RIGHT-TO-LEFT OVERRIDE, as UTF-8
-	win32       => 'MSWin32',
 );
 
-my $IS_WIN32 = $^O eq $CONFIG{win32};
+# What a started program needs from the real environment.
+Readonly my %RUNTIME => map { $_ => $ENV{$_} } grep { defined $ENV{$_} } qw(PATH PERL5LIB SYSTEMROOT);
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -105,8 +108,7 @@ sub run_program {
 	my ($program, $env, @args) = @_;
 	my $home = scratch();
 	local %ENV = (
-		PATH              => $ENV{PATH} // '',
-		($IS_WIN32 ? (SYSTEMROOT => $ENV{SYSTEMROOT} // '') : ()),
+		%RUNTIME,
 		HOME              => $home,
 		USERPROFILE       => $home,
 		FILESYNC_SETTINGS => File::Spec->catfile($home, 'none.json'),

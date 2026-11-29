@@ -13,9 +13,8 @@ Revision history for App-FileSync
 	  delete limits, the server's per-action permissions and ignore
 	  precedence, each proven over every combination of inputs (t/logic.t)
 	- Added path tests for every branch the suite did not reach (t/path.t),
-	  and removed three that no input can reach: read_text's fallback for
-	  an undefined read, and the "no child" guard in both transports'
-	  close()
+	  and removed two that no input can reach: the "no child" guard in
+	  both transports' close()
 	- Added simulated penetration tests of the remote-input boundaries:
 	  forced commands, paths, ids, terminal output, CR/LF, a CGI-style
 	  environment (t/cgi_security.t)
@@ -27,6 +26,9 @@ Revision history for App-FileSync
 	  STATE DIAGRAM in App::FileSync::Server's POD (t/transition.t)
 
 	[ Bug Fixes ]
+	- Reading a file that turned out to be a directory gave an empty text
+	  instead of an error on Perl before 5.38, whose close does not report
+	  the failed read.  It is now io.read everywhere.
 	- The server took requests out of order.  A done straight after the
 	  hello ended the session as a success and saved an empty base for the
 	  client, so its next sync took every file for new; a second plan, or a
