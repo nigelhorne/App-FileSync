@@ -290,7 +290,7 @@ a.intra-dot:hover { color: #7700bb; }
 <body>
 <button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
 <div class="nav">&larr; <a href="Local.pm.html">lib/App/FileSync/Transport/Local.pm</a> &nbsp; <a href="../../../../../index.html">&uarr; Dashboard</a> &nbsp; &nbsp;
-<a href="https://github.com/nigelhorne/App-FileSync/blob/c52ddc01fe76c325a29f48617f8155eaa0e7e32c/lib/App/FileSync/Transport/SSH.pm" target="_blank">View on GitHub &#128269;</a></div>
+<a href="https://github.com/nigelhorne/App-FileSync/blob/f384fa59393d4c0b59bc6491fe582437be9001f9/lib/App/FileSync/Transport/SSH.pm" target="_blank">View on GitHub &#128269;</a></div>
 <h1>lib/App/FileSync/Transport/SSH.pm &mdash; Duplicate Code Regions</h1>
 <div class="legend cpd-legend">
   <span class="cpd-dot">&#9670;</span> Amber lines duplicate code in another file &mdash; hover for location.<br>
@@ -639,10 +639,10 @@ a.intra-dot:hover { color: #7700bb; }
   350: 		CORE::close($handle);
   351: 	}
   352: 
-  353: 	if ($self-&gt;{pid}) {
-  354: 		my $end = App::FileSync::Process::reap(pid =&gt; $self-&gt;{pid});
-  355: 		@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
-  356: 	}
+  353: 	# _spawn returns a pid or raises, and {closed} lets this run once, so
+  354: 	# there is always a child to reap here.
+  355: 	my $end = App::FileSync::Process::reap(pid =&gt; $self-&gt;{pid});
+  356: 	@{$self}{qw(status signal killed pid)} = (@{$end}{qw(status signal killed)}, 0);
   357: 	$self-&gt;{stderr} = _slurp($self-&gt;{error_path});
   358: 
   359: 	# A signal death leaves the exit status at 0, but is not a clean exit.
