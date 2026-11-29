@@ -47,7 +47,6 @@ on 'test' => sub {
 	requires 'Errno';
 	requires 'File::Find';
 	requires 'File::Temp';
-	requires 'IPC::System::Simple';
 	requires 'Test::Exception';
 	requires 'Test::Memory::Cycle';
 	requires 'Test::Mockingbird', '0.14';

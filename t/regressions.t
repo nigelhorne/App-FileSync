@@ -1696,4 +1696,30 @@ subtest 'filesync-admin log shows a hostile client\'s escape sequences as text' 
 	unlike($output, qr/\e|\xc2\x9b/, 'nothing raw');
 };
 
+subtest 'Client: a file created locally after the scan is not overwritten by a pull' => sub {
+	# Old: the plan, made from the scan, pulled the master's a.txt over
+	# whatever was saved there since, and the user's file was lost without
+	# even a copy in the local trash.
+	my $env = TestSync->new_env();
+	$env->write_file(server => 'a.txt', "master\n");
+	my $real = \&App::FileSync::Client::_pull;
+	no warnings 'redefine';
+	local *App::FileSync::Client::_pull = sub { $env->write_file(client => 'a.txt', "mine\n"); $real->(@_) };
+	throws_ok { $env->sync() } qr/\A'a\.txt' changed here while the sync was running/, 'refused';
+	is($env->read_file(client => 'a.txt'), "mine\n", 'the local file is kept');
+};
+
+subtest 'IO::install_file: a failure before the rename removes the temporary file' => sub {
+	# Old: only a failed rename removed it; a failure clearing the target
+	# (or setting the mtime) left the temporary file in the tree.
+	my $dir = tempdir(CLEANUP => 1);
+	my ($fh, $temp) = @{ App::FileSync::IO::temp_file($dir) };
+	print {$fh} "new\n";
+	close $fh;
+	no warnings 'redefine';
+	local *App::FileSync::IO::clear_target = sub { die "refused\n" };
+	throws_ok { App::FileSync::IO::install_file($temp, File::Spec->catfile($dir, 'target')) } qr/\Arefused\n\z/, 'the error is raised unchanged';
+	ok(!-e $temp, 'the temporary file is gone');
+};
+
 done_testing();

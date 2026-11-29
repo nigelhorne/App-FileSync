@@ -351,7 +351,8 @@ Returns: C<$target>.
 
 Side Effects: sets the mode (not on Windows) and mtime on C<$temp>, removes
 whatever is at C<$target> (a file, a symlink or an empty directory), then
-renames.  C<$temp> is removed if the rename fails.
+renames.  C<$temp> is removed if any of these steps fails, and the error is
+raised unchanged.
 
 Usage:
 
@@ -392,16 +393,29 @@ Usage:
 	temp?, target? : PATH
 	pre  temp? ∈ dom FS
 	post FS'(target?) = FS(temp?) ∧ temp? ∉ dom FS'
+	failure ⇒ temp? ∉ dom FS'
 
 =cut
 
 sub install_file {
 	my ($temp, $target, $mtime, $mode) = @_;
 
-	chmod($mode & $MODE_MASK, $temp) if defined $mode && $HAS_MODES;
-	set_mtime($temp, $mtime);
+	local $@;	# its eval must not clear the caller's $@
 
-	clear_target($target);
+	# The caller hands the temporary file over, so a failure at any step
+	# removes it: left behind, it would sit in the tree until the stale-temp
+	# sweep.
+	my $ready = eval {
+		chmod($mode & $MODE_MASK, $temp) if defined $mode && $HAS_MODES;
+		set_mtime($temp, $mtime);
+		clear_target($target);
+		1;
+	};
+	unless ($ready) {
+		my $error = $@;
+		_discard($temp);
+		die $error;	## no critic (ErrorHandling::RequireCarping) -- rethrow unchanged
+	}
 	_rename_or_discard($temp, $target);
 
 	return $target;

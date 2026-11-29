@@ -19,8 +19,19 @@ Revision history for App-FileSync
 	- Added simulated penetration tests of the remote-input boundaries:
 	  forced commands, paths, ids, terminal output, CR/LF, a CGI-style
 	  environment (t/cgi_security.t)
+	- Added transaction-flow tests: a file's whole lifecycle, failures
+	  between and inside actions, repeated runs, two syncs at once, and
+	  files changed between the scan and the step that acts on them
+	  (t/transaction.t)
 
 	[ Bug Fixes ]
+	- A file saved locally while a sync was running could be lost: a pull
+	  planned from the scan replaced it with the master's copy, and a
+	  planned local delete moved an edited file to the trash.  The sync now
+	  stops when a path changed after the scan, and the next run plans the
+	  change (as a conflict if the master changed too).
+	- A pulled file that could not be installed (its old version could not
+	  be removed) left its temporary file in the sync root.
 	- Security: text from another machine (a file name, or a path a hostile
 	  client sent that the server journalled) was printed with its terminal
 	  escape sequences intact, so "filesync-admin log" or a sync report

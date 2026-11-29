@@ -251,6 +251,8 @@ Usage:
 	                     symlink in this tree                       the files it holds aside
 	client.unreadable_delete  the plan deletes a path this side     fix the permissions and sync
 	                     could not read                             again
+	client.changed_during_sync  a local path the plan replaces or  sync again: the next plan
+	                     deletes changed after the scan             sees the change
 
 =head3 FORMAL SPECIFICATION
 
@@ -953,6 +955,9 @@ sub _session :Private {
 		ignore => $ignore,
 		cache  => $self->cache()->{entries},
 	) }{qw(manifest stats skipped unreadable)};
+	# What the scan saw, kept unchanged while the plan runs, so a path someone
+	# edits mid-sync is noticed before a pull or delete replaces it.
+	@{$self}{qw(scanned skipped)} = ({ %{$manifest} }, $skipped);
 
 	$self->_send_manifest($connection, $manifest);
 
@@ -1023,6 +1028,7 @@ sub _apply :Private {
 		delete $after->{$path};
 		$summary->{deleted}++;
 	} elsif ($type eq 'delete_local') {
+		$self->_assert_unchanged($path, $self->_abs($path));
 		$self->_delete_local($path);
 		$self->_request($connection, { cmd => 'ack', p => $path, deleted => 1 }, 'client.req.ack_delete', { path => $path });
 		delete $after->{$path};
@@ -1225,6 +1231,11 @@ sub _finish_pull :Private {
 		eval { unlink $receipt->{temp} };
 		$self->_throw($key, { path => $path, %args });
 	}
+	unless (eval { $self->_assert_unchanged($path, $abs) }) {
+		my $error = $@;
+		eval { unlink $receipt->{temp} };
+		die $error;	## no critic (ErrorHandling::RequireCarping) -- rethrow unchanged
+	}
 
 	# A directory where the file goes still holds what the sync does not list
 	# (ignored files): its listed contents were deleted earlier in this plan.
@@ -1385,6 +1396,34 @@ sub _refuse_unreadable_deletes :Private {
 		dir    => $dark,
 		reason => $skipped->{$dark} // '',
 	});
+}
+
+# _assert_unchanged
+# Purpose:     refuse to replace or delete a local path that changed after
+#              the scan, so an edit made while the sync runs is never lost.
+# Entry:       $path is relative, $abs its local path; {scanned} and
+#              {skipped} are from this session's scan.
+# Exit:        returns 1 when the path is as the scan saw it: absent, a
+#              directory (a full one goes to the local trash instead), a path
+#              the scan skipped, or a file with the scanned size and mtime.
+#              Without a scan (a caller outside a session) there is nothing
+#              to compare against, so it returns 1.
+# Side effects: raises client.changed_during_sync otherwise.  The next sync
+#              scans again and plans the change (as a conflict, if the master
+#              changed too).  An edit that keeps both size and mtime is not
+#              seen.
+sub _assert_unchanged :Private {
+	my ($self, $path, $abs) = @_;
+
+	return 1 unless $self->{scanned};
+	my @now = Time::HiRes::lstat($abs);
+	return 1 if !@now || -d _ || exists $self->{skipped}{$path};
+
+	my $seen = $self->{scanned}{$path};
+	return 1 if $seen && ($seen->{t} || '') eq $TYPE_FILE
+		&& $now[$STAT_SIZE] == $seen->{s} && $now[$STAT_MTIME] == $seen->{m};
+
+	$self->_throw('client.changed_during_sync', { path => $path });
 }
 
 # _delete_local

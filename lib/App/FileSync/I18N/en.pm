@@ -257,6 +257,7 @@ our %MESSAGES = (
 		other => q{Refusing to delete %{count}d paths, such as '%{path}s', from the server: '%{dir}s' could not be read here (%{reason}s), so they only look deleted; fix its permissions and sync again},
 	},
 	'client.cannot_stat'      => 'Cannot stat %{path}s: %{error}s',
+	'client.changed_during_sync' => q{'%{path}s' changed here while the sync was running, so it was left alone; sync again to pick up the change},
 	'client.need_server_root' => 'Repo %{repo}s needs a server_root for the local transport',
 	'client.need_server'      => 'Repo %{repo}s needs a server (user@host) for the ssh transport',
 	'client.bad_transport'    => q{Unknown transport '%{transport}s' for repo %{repo}s},
