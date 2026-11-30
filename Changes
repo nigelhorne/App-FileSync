@@ -1,6 +1,6 @@
 Revision history for App-FileSync
 
-0.003.1	Mon Nov 30 11:57:42 AM EST 2026
+0.003.1	Mon Nov 30 12:15:17 PM EST 2026
 	[ Bug Fixes ]
 	- When ssh failed at once (a rejected key, a bad option), the client
 	  could die silently with exit status 141 (SIGPIPE) while sending its
