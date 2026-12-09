@@ -39,7 +39,7 @@ use App::FileSync::Protocol;
 use App::FileSync::Settings;
 use App::FileSync::Store;
 
-use version; our $VERSION = version->declare('0.003.1');
+use version; our $VERSION = version->declare('0.004.0');
 
 # Package variables for compatibility: the CLI checks $PROTO, and tests may
 # localise $CHUNK.
@@ -132,6 +132,10 @@ C<done> (see L</STATE DIAGRAM>).  The server holds the repo lock throughout, so 
 never interleave.  It updates the master index and the client's base only in
 C<done>, after every planned action has been applied; a session that dies part
 way leaves both as they were, and the next session replans from the tree.
+Each file it installs is flushed to the disk before it is renamed into place,
+and the directories the session changed are flushed in C<done> before the
+index and base are written, so after a power cut they never describe a file
+the disk does not hold.
 
 =head1 STATE DIAGRAM
 
@@ -171,9 +175,10 @@ way leaves both as they were, and the next session replans from the tree.
 	                                                  server.no_delta or server.no_signature
 	                                                  (nothing is planned yet)
 	Planned  manifest or plan               Failed    server.out_of_order
-	Planned  done, every path applied       Finished  index and base saved (not on a dry
-	                                                  run); session journalled with exit 0,
-	                                                  or 3 after conflicts
+	Planned  done, every path applied       Finished  changed directories flushed to the
+	                                                  disk, then index and base saved (not
+	                                                  on a dry run); session journalled with
+	                                                  exit 0, or 3 after conflicts
 	Planned  done, a path not applied       Failed    server.unfinished
 	any      an unknown command             Failed    server.unknown
 	any      any error, or the connection   Failed    open uploads discarded; session
@@ -347,7 +352,9 @@ sent the error).
 
 Side Effects: takes the repo lock; reads and writes the master, its index, the
 client's base, the trash and the journal; prunes the trash and removes stale
-temporaries.  A failed session is journalled (exit 2 for a lock refusal,
+temporaries.  Each installed file is flushed to the disk before its rename,
+and the directories the session changed before the index and base are
+written.  A failed session is journalled (exit 2 for a lock refusal,
 otherwise 1) unless it never got as far as opening the repo.
 
 Usage:
@@ -414,6 +421,8 @@ client, or simply to rerun the sync.
 	server.overflow         the upload is larger than its announced size
 	server.hash_mismatch    the received content does not have the announced hash
 	server.size_mismatch    the received content does not have the announced size
+	io.sync                 the disk refused to flush a file or directory (check
+	                        the server's disk; nothing is recorded as synced)
 	server.no_delta         delta data without a delta start
 	server.bad_copy         a delta copy reaches outside the base file
 	server.bad_signature    a pull signature is malformed

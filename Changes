@@ -13,7 +13,10 @@ Revision history for App-FileSync
 	  flushed before the base and index are written, and those are flushed
 	  too.  This costs one disk flush per transferred file: a first sync
 	  of 2,000 small files took 8.7 seconds instead of 2.2 on an ext4 SSD.
-	  Unchanged files cost nothing.
+	  Unchanged files cost nothing.  A disk that refuses a flush now stops
+	  the sync with "Cannot flush PATH to the disk: REASON", and nothing is
+	  recorded as synced; a file system that cannot flush at all is used
+	  as before.
 	- A repo created with --ignore replaced the whole default ignore list,
 	  including the reserved names.  After a sync was killed mid-transfer
 	  (a reboot, say), the temporary file it left behind was synced to the
@@ -28,9 +31,12 @@ Revision history for App-FileSync
 	  a sync whose plan holds every kind of action, then checks that the
 	  next syncs lose nothing, converge and leave no temporary files.  It
 	  tries one crash point per request type by default and all of them
-	  under EXTENDED_TESTING (and on CI).  A TODO test records a known
-	  weakness: a killed sync can leave a redundant conflict copy if
-	  another client edits the same file before the next run.
+	  under EXTENDED_TESTING (and on CI).  It removes each scenario's files
+	  as it goes, and skips when the temporary directory lacks 32 MB.  The
+	  POD and the how-it-works page now describe what happens after an
+	  interrupted sync.  A TODO test records a known weakness: a killed
+	  sync can leave a redundant conflict copy if another client edits the
+	  same file before the next run.
 	- A regression test traces the flushes and renames inside the server
 	  process (t/lib/SyncTrace.pm, loaded through PERL5OPT) and checks that
 	  every file and directory a sync installs is on the disk before the

@@ -35,7 +35,9 @@ use warnings;
 
 use Digest::SHA qw(sha256 sha256_hex);
 use File::Find ();
+use File::Path qw(remove_tree);
 use File::Spec;
+use File::Temp ();
 use FindBin qw($Bin);
 use List::Util qw(first);
 use lib "$Bin/lib";
@@ -68,7 +70,25 @@ Readonly my %CONFIG => (
 	padding    => 30,		# untouched files, so two deletions pass the delete guard
 	nap        => 60,		# how long a killed child waits for its signal
 	hour       => $STALE_TEMP_SECONDS + 60,	# long enough for the temp sweep
+	room       => 32 * 1024 * 1024,	# free space wanted: a scenario holds about 5 MB
+	room_chunk => 1024 * 1024,
 );
+
+plan skip_all => "less than $CONFIG{room} bytes free for temporary files" unless room_to_spare();
+
+# Whether the temporary directory has room for a few scenarios at once: some
+# smokers run with a nearly full disk, where this test would fail on space,
+# not on the code.  Nothing portable reports free space, so write and remove a
+# file of that size.
+sub room_to_spare {
+	my $probe = File::Temp->new(UNLINK => 1);
+	binmode $probe;
+	my $chunk = "\0" x $CONFIG{room_chunk};
+	for (1 .. $CONFIG{room} / $CONFIG{room_chunk}) {
+		print {$probe} $chunk or return 0;
+	}
+	return close($probe) ? 1 : 0;
+}
 
 Readonly my $TEMP_NAME => qr/\A\Q$TEMP_PREFIX\E/;
 Readonly my $CONFLICT_NAME => qr/\.conflict-/;
@@ -353,6 +373,9 @@ for my $at (@points, $CONFIG{after_done}) {
 		$left{client}++ if @{ temps_in($env->{client}) };
 		$left{master}++ if @{ temps_in(master_dir($env)) };
 		check_recovery($env, $want, $label);
+		# The env's directory would otherwise stay until the test exits,
+		# and sixty of them add up.
+		remove_tree($env->{base});
 	};
 }
 

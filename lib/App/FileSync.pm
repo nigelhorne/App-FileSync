@@ -94,7 +94,7 @@ use App::FileSync::Constants qw($MAX_ID_LENGTH $SECONDS_PER_DAY);
 use App::FileSync::I18N qw(message throw);
 use App::FileSync::IO qw(write_atomic read_text set_mtime);
 
-use version; our $VERSION = version->declare('0.003.1');
+use version; our $VERSION = version->declare('0.004.0');
 
 our @EXPORT_OK = qw(
 	json_encode json_decode
@@ -225,7 +225,7 @@ App::FileSync - cron-driven file synchronisation without a daemon
 
 =head1 VERSION
 
-0.003.1
+0.004.0
 
 =head1 SYNOPSIS
 
@@ -1228,6 +1228,43 @@ jobs; no output means they match the backup.
 
 Adjust F</usr/local/bin/filesync> to where the script was installed, because
 cron's default PATH rarely includes a per-user Perl bin directory.
+
+=head2 After a reboot or a killed sync
+
+A sync can be stopped at any point - a reboot, a power cut, the OOM killer,
+a dropped ssh connection - without losing a file, and the next run (from
+cron, as usual) completes it.  Nothing needs repairing by hand:
+
+=over 4
+
+=item * Each file is written to a temporary name, flushed to the disk and
+renamed into place, so a path holds its old or its new version, never part
+of one.
+
+=item * The server records a client's base, and the client its cache, only
+at the end of a session, after the files they describe are on the disk.  The
+next session plans from the last agreed state, and a path the interrupted run
+had already brought into agreement plans as unchanged.
+
+=item * Deletions go to the trash and a conflict's losing version to a
+conflict copy; neither is ever unlinked.
+
+=item * The repo locks are C<flock> locks, which end with the process, so no
+stale lock blocks the next run.
+
+=item * A temporary file left behind is never synced, and is removed by the
+first session more than an hour later.
+
+=back
+
+Two things can look odd afterwards.  The next run may warn that a path was
+changed on one side and deleted on the other: a conflict was cut off after
+one side had moved its version aside, and both versions are kept.  And if
+another client changed a file between the interrupted run and the next one, a
+path the interrupted run had already synced comes back as a conflict, with a
+conflict copy that duplicates an earlier version.  Even an uninterrupted
+conflict takes two runs to settle: the conflict copy is made on the losing
+side, and reaches the other side on the following run.
 
 =head1 LIMITATIONS
 

@@ -46,7 +46,7 @@ use App::FileSync::Transport::SSH;
 use App::FileSync::Trash;
 use App::FileSync::Verify;
 
-use version; our $VERSION = version->declare('0.003.1');
+use version; our $VERSION = version->declare('0.004.0');
 
 # Tunables, kept as package variables so tests can localise them.
 our $CHUNK          = 262_144;
@@ -81,7 +81,7 @@ App::FileSync::Client - sync one repo, and the client-side repo commands
 
 =head1 VERSION
 
-0.003.1
+0.004.0
 
 =head1 SYNOPSIS
 
@@ -206,7 +206,10 @@ raising: cron starting a run while the last one is finishing is normal.
 
 Side Effects: changes the local tree and the master; updates the cache;
 prunes this repo's local trash (unless C<no_prune>); appends to the run log,
-whatever the outcome.
+whatever the outcome.  Each pulled file is flushed to the disk before it is
+renamed into place, and the directories the sync changed are flushed before
+C<done>, so the server never records this side as holding a file a power cut
+could take back.
 
 Usage:
 
@@ -253,6 +256,8 @@ Usage:
 	                     could not read                             again
 	client.changed_during_sync  a local path the plan replaces or  sync again: the next plan
 	                     deletes changed after the scan             sees the change
+	io.sync              the disk refused to flush a pulled file    check the disk; the next
+	                     or directory                               sync replans from the tree
 
 =head3 FORMAL SPECIFICATION
 

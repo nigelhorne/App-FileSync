@@ -22,7 +22,7 @@ use App::FileSync::Constants qw(
 use App::FileSync::I18N qw(throw strip_location);
 use App::FileSync::IO qw(ensure_dir);
 
-use version; our $VERSION = version->declare('0.003.1');
+use version; our $VERSION = version->declare('0.004.0');
 
 # Patterns that must never enter a manifest, whatever a repo's ignore list
 # says: the root marker, the temporary files a killed transfer leaves behind,
