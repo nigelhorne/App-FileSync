@@ -10,7 +10,7 @@ use warnings;
 use autodie qw(:all);
 
 use File::Spec;
-use JSON::PP ();
+use JSON::MaybeXS ();
 use Sub::Private { mode => 'enforce' };
 
 use App::FileSync qw(json_encode json_decode read_text write_atomic validate_repo_name);
@@ -458,8 +458,8 @@ sub default_repo_config {
 		max_deletes        => $MAX_DELETES,
 		max_delete_percent => $MAX_DELETE_PERCENT,
 		conflicts          => 'inline',
-		preserve_mode      => JSON::PP::true,
-		allow_symlinks     => JSON::PP::false,
+		preserve_mode      => JSON::MaybeXS::true,
+		allow_symlinks     => JSON::MaybeXS::false,
 		clients            => {},
 		ignore             => [ @DEFAULT_IGNORE ],
 	};

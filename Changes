@@ -35,6 +35,12 @@ Revision history for App-FileSync
 	  process (t/lib/SyncTrace.pm, loaded through PERL5OPT) and checks that
 	  every file and directory a sync installs is on the disk before the
 	  base, index or client cache that records it is written.
+	- Two tests failed on FreeBSD (CPAN Testers): t/integration.t expected
+	  JSON::XS whenever Cpanel::JSON::XS was hidden, though nothing installs
+	  it, and t/unit.t's seek test used /dev/fd/N for a pipe, which exists
+	  on FreeBSD only when fdescfs is mounted.  The first now expects
+	  JSON::PP when JSON::XS is absent; the second skips.
+	  Fixes https://matrix.perl-magpie.org/results/54bd53fe-edd3-11f1-8219-8573b8539d6b
 
 0.003.1	Mon Nov 30 12:15:17 PM EST 2026
 	[ Bug Fixes ]

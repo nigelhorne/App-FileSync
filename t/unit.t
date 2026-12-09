@@ -2447,6 +2447,8 @@ subtest 'Delta::diff and apply' => sub {
 		print {$writer} 'abc';
 		close $writer;
 		my $pipe = '/dev/fd/' . fileno($reader);
+		# FreeBSD without fdescfs mounted has a /dev/fd holding only 0, 1 and 2.
+		skip_states("no $pipe", 1, 'Delta::apply/io.seek') unless -e $pipe;
 		open my $copy_in, '<', \$delta or die "in-memory handle: $!";
 		like(error_of(sub { App::FileSync::Delta::apply($pipe, $copy_in, \*STDOUT) }), qr/\ACannot seek in \Q$pipe\E: \S/, 'io.seek');
 		covered('Delta::apply/io.seek');

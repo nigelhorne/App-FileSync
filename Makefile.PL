@@ -54,7 +54,6 @@ WriteMakefile(
 		'IPC::Open3'     => 0,
 		'IPC::System::Simple' => '1.30',
 		'JSON::MaybeXS'  => '1.004',	# pulls in Cpanel::JSON::XS given a compiler
-		'JSON::PP'       => 0,
 		'List::Util'     => '1.54',
 		'Log::Abstraction' => '0.36',	# structured fields
 		'Object::Configure' => 0,
