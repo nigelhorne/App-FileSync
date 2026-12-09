@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>File Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/App/FileSync/IO.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">84.5%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">77.4%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -29,48 +29,65 @@ https://pjcj.net
 <tr><td class="h">2</td><td colspan="6"></td></tr><tr><td class="h">3</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Filesystem primitives shared by the client, the server, the trash and the</td></tr>
 <tr><td class="h">4</td><td></td><td></td><td></td><td></td><td></td><td class="s"># snapshots.&nbsp;&nbsp;Each one used to be written out two to four times; keeping them</td></tr>
 <tr><td class="h">5</td><td></td><td></td><td></td><td></td><td></td><td class="s"># here means a fix (such as O_EXCL temporaries) lands everywhere at once.</td></tr>
-<tr><td class="h">6</td><td colspan="6"></td></tr><tr><td class="h">7</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L7">542</a></div></td><td><div>58932</div><div>327</div><div>4568</div></td><td class="s">use App::FileSync::Platform;</td></tr>
-<tr><td class="h">8</td><td colspan="6"></td></tr><tr><td class="h">9</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L9">542</a></div></td><td><div>572</div><div>293</div><div>3217</div></td><td class="s">use strict;</td></tr>
-<tr><td class="h">10</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L10">542</a></div></td><td><div>528</div><div>299</div><div>7865</div></td><td class="s">use warnings;</td></tr>
-<tr><td class="h">11</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L11">542</a></div></td><td><div>1190</div><div>21772</div><div>1009</div></td><td class="s">use autodie qw(:all);</td></tr>
-<tr><td class="h">12</td><td colspan="6"></td></tr><tr><td class="h">13</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L13">542</a></div></td><td><div>949859</div><div>535706</div><div>7255</div></td><td class="s">use Digest::SHA ();</td></tr>
-<tr><td class="h">14</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L14">542</a></div></td><td><div>959</div><div>314</div><div>5765</div></td><td class="s">use Exporter qw(import);</td></tr>
-<tr><td class="h">15</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L15">542</a></div></td><td><div>617</div><div>317</div><div>8555</div></td><td class="s">use Fcntl qw(SEEK_END);</td></tr>
-<tr><td class="h">16</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L16">542</a></div></td><td><div>703</div><div>309</div><div>9987</div></td><td class="s">use File::Basename qw(dirname);</td></tr>
-<tr><td class="h">17</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L17">542</a></div></td><td><div>89410</div><div>861948</div><div>4936</div></td><td class="s">use File::Copy ();</td></tr>
-<tr><td class="h">18</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L18">542</a></div></td><td><div>1020</div><div>319</div><div>13679</div></td><td class="s">use File::Path qw(make_path);</td></tr>
-<tr><td class="h">19</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L19">542</a></div></td><td><div>634</div><div>310</div><div>2814</div></td><td class="s">use File::Spec;</td></tr>
-<tr><td class="h">20</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L20">542</a></div></td><td><div>166726</div><div>2957545</div><div>5094</div></td><td class="s">use File::Temp ();</td></tr>
-<tr><td class="h">21</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L21">542</a></div></td><td><div>1689</div><div>5320</div><div>10334</div></td><td class="s">use Readonly;</td></tr>
-<tr><td class="h">22</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L22">542</a></div></td><td><div>1488</div><div>91299</div><div>2084</div></td><td class="s">use Sub::Private { mode =&gt; &#39;enforce&#39; };</td></tr>
-<tr><td class="h">23</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L23">542</a></div></td><td><div>60368</div><div>377</div><div>4368</div></td><td class="s">use Time::HiRes ();</td></tr>
-<tr><td class="h">24</td><td colspan="6"></td></tr><tr><td class="h">25</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L25">542</a></div></td><td><div>2134</div><div>330</div><div>24775</div></td><td class="s">use App::FileSync::Constants qw($MODE_MASK $TEMP_PREFIX $STAT_MODE $STAT_MTIME $SHA_BITS);</td></tr>
-<tr><td class="h">26</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L26">542</a></div></td><td><div>1331</div><div>358</div><div>8371</div></td><td class="s">use App::FileSync::I18N qw(throw message os_error strip_location);</td></tr>
-<tr><td class="h">27</td><td colspan="6"></td></tr><tr><td class="h">28</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L28">542</a></div></td><td><div>685</div><div>345</div><div>1425</div></td><td class="s">use version; our $VERSION = version-&gt;declare(&#39;0.003.0&#39;);</td></tr>
-<tr><td class="h">29</td><td colspan="6"></td></tr><tr><td class="h">30</td><td></td><td></td><td></td><td></td><td></td><td class="s">our @EXPORT_OK = qw(</td></tr>
-<tr><td class="h">31</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read_text open_file temp_file write_atomic install_file clear_target</td></tr>
-<tr><td class="h">32</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set_mtime sha256_file list_dir copy_preserving append_line ensure_dir</td></tr>
-<tr><td class="h">33</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
-<tr><td class="h">34</td><td colspan="6"></td></tr><tr><td class="h">35</td><td></td><td></td><td></td><td></td><td></td><td class="s"># File::Temp wants at least four X&#39;s; ten keep collisions out of reach even</td></tr>
-<tr><td class="h">36</td><td></td><td></td><td></td><td></td><td></td><td class="s"># with thousands of uploads in one directory.</td></tr>
-<tr><td class="h">37</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $TEMP_TEMPLATE =&gt; $TEMP_PREFIX . (&#39;X&#39; x 10);</td></tr>
-<tr><td class="h">38</td><td colspan="6"></td></tr><tr><td class="h">39</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Catalogue key for each open mode, so the error names what was attempted.</td></tr>
-<tr><td class="h">40</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly my %OPEN_KEY =&gt; (</td></tr>
-<tr><td class="h">41</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&lt;&#39;&nbsp;&nbsp;=&gt; &#39;io.read&#39;,</td></tr>
-<tr><td class="h">42</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&gt;&#39;&nbsp;&nbsp;=&gt; &#39;io.write&#39;,</td></tr>
-<tr><td class="h">43</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&gt;&gt;&#39; =&gt; &#39;io.append&#39;,</td></tr>
-<tr><td class="h">44</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
-<tr><td class="h">45</td><td colspan="6"></td></tr><tr><td class="h">46</td><td></td><td></td><td></td><td></td><td></td><td class="s"># A mode open_file accepts: one of those, optionally followed by I/O layers</td></tr>
-<tr><td class="h">47</td><td></td><td></td><td></td><td></td><td></td><td class="s"># such as &quot;:raw&quot;.&nbsp;&nbsp;Pipes (&quot;-|&quot;, &quot;|-&quot;) and read-write (&quot;+&lt;&quot;) are refused.</td></tr>
-<tr><td class="h">48</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly my $MODE =&gt; qr/\A(&gt;&gt;|&lt;|&gt;)((?::[A-Za-z0-9_]+(?:\([A-Za-z0-9_-]*\))?)*)\z/;</td></tr>
-<tr><td class="h">49</td><td colspan="6"></td></tr><tr><td class="h">50</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The permission bits a new file would get from open() under the current</td></tr>
-<tr><td class="h">51</td><td></td><td></td><td></td><td></td><td></td><td class="s"># umask.&nbsp;&nbsp;File::Temp creates 0600 files, which would otherwise leak into the</td></tr>
-<tr><td class="h">52</td><td></td><td></td><td></td><td></td><td></td><td class="s"># master and every replica.</td></tr>
-<tr><td class="h">53</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $CREATE_MODE =&gt; oct(&#39;666&#39;);</td></tr>
-<tr><td class="h">54</td><td colspan="6"></td></tr><tr><td class="h">55</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Windows has no POSIX permission bits worth setting.</td></tr>
-<tr><td class="h">56</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $HAS_MODES =&gt; $^O ne &#39;MSWin32&#39;;</td></tr>
-<tr><td class="h">57</td><td colspan="6"></td></tr><tr><td class="h">58</td><td></td><td></td><td></td><td></td><td></td><td class="s">=encoding utf8</td></tr>
-<tr><td class="h">59</td><td colspan="6"></td></tr><tr><td class="h">60 - 130</td><td colspan="5"></td><td class="s"><pre>=head1 NAME
+<tr><td class="h">6</td><td colspan="6"></td></tr><tr><td class="h">7</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L7">846</a></div></td><td><div>43631</div><div>447</div><div>4701</div></td><td class="s">use App::FileSync::Platform;</td></tr>
+<tr><td class="h">8</td><td colspan="6"></td></tr><tr><td class="h">9</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L9">846</a></div></td><td><div>691</div><div>441</div><div>3691</div></td><td class="s">use strict;</td></tr>
+<tr><td class="h">10</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L10">846</a></div></td><td><div>677</div><div>448</div><div>9666</div></td><td class="s">use warnings;</td></tr>
+<tr><td class="h">11</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L11">846</a></div></td><td><div>1249</div><div>17000</div><div>1793</div></td><td class="s">use autodie qw(:all);</td></tr>
+<tr><td class="h">12</td><td colspan="6"></td></tr><tr><td class="h">13</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L13">846</a></div></td><td><div>1233003</div><div>726035</div><div>8277</div></td><td class="s">use Digest::SHA ();</td></tr>
+<tr><td class="h">14</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L14">846</a></div></td><td><div>1340</div><div>447</div><div>6574</div></td><td class="s">use Exporter qw(import);</td></tr>
+<tr><td class="h">15</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L15">846</a></div></td><td><div>101235</div><div>319519</div><div>4895</div></td><td class="s">use Errno ();</td></tr>
+<tr><td class="h">16</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L16">846</a></div></td><td><div>1081</div><div>435</div><div>13405</div></td><td class="s">use Fcntl qw(O_RDONLY SEEK_END);</td></tr>
+<tr><td class="h">17</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L17">846</a></div></td><td><div>954</div><div>441</div><div>13862</div></td><td class="s">use File::Basename qw(dirname);</td></tr>
+<tr><td class="h">18</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L18">846</a></div></td><td><div>111795</div><div>1136100</div><div>6129</div></td><td class="s">use File::Copy ();</td></tr>
+<tr><td class="h">19</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L19">846</a></div></td><td><div>1425</div><div>476</div><div>18248</div></td><td class="s">use File::Path qw(make_path);</td></tr>
+<tr><td class="h">20</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L20">846</a></div></td><td><div>872</div><div>446</div><div>3710</div></td><td class="s">use File::Spec;</td></tr>
+<tr><td class="h">21</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L21">846</a></div></td><td><div>229069</div><div>3413564</div><div>4918</div></td><td class="s">use File::Temp ();</td></tr>
+<tr><td class="h">22</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L22">846</a></div></td><td><div>1567</div><div>523</div><div>3264</div></td><td class="s">use IO::Handle ();</td></tr>
+<tr><td class="h">23</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L23">846</a></div></td><td><div>1480</div><div>4170</div><div>13757</div></td><td class="s">use Readonly;</td></tr>
+<tr><td class="h">24</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L24">846</a></div></td><td><div>1663</div><div>71473</div><div>3553</div></td><td class="s">use Sub::Private { mode =&gt; &#39;enforce&#39; };</td></tr>
+<tr><td class="h">25</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L25">846</a></div></td><td><div>91620</div><div>466</div><div>4557</div></td><td class="s">use Time::HiRes ();</td></tr>
+<tr><td class="h">26</td><td colspan="6"></td></tr><tr><td class="h">27</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L27">846</a></div></td><td><div>2135</div><div>513</div><div>38034</div></td><td class="s">use App::FileSync::Constants qw($MODE_MASK $TEMP_PREFIX $STAT_MODE $STAT_MTIME $SHA_BITS);</td></tr>
+<tr><td class="h">28</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L28">846</a></div></td><td><div>1328</div><div>497</div><div>11283</div></td><td class="s">use App::FileSync::I18N qw(throw message os_error strip_location);</td></tr>
+<tr><td class="h">29</td><td colspan="6"></td></tr><tr><td class="h">30</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L30">846</a></div></td><td><div>979</div><div>478</div><div>2448</div></td><td class="s">use version; our $VERSION = version-&gt;declare(&#39;0.003.1&#39;);</td></tr>
+<tr><td class="h">31</td><td colspan="6"></td></tr><tr><td class="h">32</td><td></td><td></td><td></td><td></td><td></td><td class="s">our @EXPORT_OK = qw(</td></tr>
+<tr><td class="h">33</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read_text open_file temp_file write_atomic install_file clear_target</td></tr>
+<tr><td class="h">34</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set_mtime sha256_file list_dir copy_preserving append_line ensure_dir</td></tr>
+<tr><td class="h">35</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;defer_dir_syncs</td></tr>
+<tr><td class="h">36</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
+<tr><td class="h">37</td><td colspan="6"></td></tr><tr><td class="h">38</td><td></td><td></td><td></td><td></td><td></td><td class="s"># File::Temp wants at least four X&#39;s; ten keep collisions out of reach even</td></tr>
+<tr><td class="h">39</td><td></td><td></td><td></td><td></td><td></td><td class="s"># with thousands of uploads in one directory.</td></tr>
+<tr><td class="h">40</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $TEMP_TEMPLATE =&gt; $TEMP_PREFIX . (&#39;X&#39; x 10);</td></tr>
+<tr><td class="h">41</td><td colspan="6"></td></tr><tr><td class="h">42</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Catalogue key for each open mode, so the error names what was attempted.</td></tr>
+<tr><td class="h">43</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly my %OPEN_KEY =&gt; (</td></tr>
+<tr><td class="h">44</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&lt;&#39;&nbsp;&nbsp;=&gt; &#39;io.read&#39;,</td></tr>
+<tr><td class="h">45</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&gt;&#39;&nbsp;&nbsp;=&gt; &#39;io.write&#39;,</td></tr>
+<tr><td class="h">46</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;&gt;&gt;&#39; =&gt; &#39;io.append&#39;,</td></tr>
+<tr><td class="h">47</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
+<tr><td class="h">48</td><td colspan="6"></td></tr><tr><td class="h">49</td><td></td><td></td><td></td><td></td><td></td><td class="s"># A mode open_file accepts: one of those, optionally followed by I/O layers</td></tr>
+<tr><td class="h">50</td><td></td><td></td><td></td><td></td><td></td><td class="s"># such as &quot;:raw&quot;.&nbsp;&nbsp;Pipes (&quot;-|&quot;, &quot;|-&quot;) and read-write (&quot;+&lt;&quot;) are refused.</td></tr>
+<tr><td class="h">51</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly my $MODE =&gt; qr/\A(&gt;&gt;|&lt;|&gt;)((?::[A-Za-z0-9_]+(?:\([A-Za-z0-9_-]*\))?)*)\z/;</td></tr>
+<tr><td class="h">52</td><td colspan="6"></td></tr><tr><td class="h">53</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The permission bits a new file would get from open() under the current</td></tr>
+<tr><td class="h">54</td><td></td><td></td><td></td><td></td><td></td><td class="s"># umask.&nbsp;&nbsp;File::Temp creates 0600 files, which would otherwise leak into the</td></tr>
+<tr><td class="h">55</td><td></td><td></td><td></td><td></td><td></td><td class="s"># master and every replica.</td></tr>
+<tr><td class="h">56</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $CREATE_MODE =&gt; oct(&#39;666&#39;);</td></tr>
+<tr><td class="h">57</td><td colspan="6"></td></tr><tr><td class="h">58</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Windows has no POSIX permission bits worth setting.</td></tr>
+<tr><td class="h">59</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $HAS_MODES =&gt; $^O ne &#39;MSWin32&#39;;</td></tr>
+<tr><td class="h">60</td><td colspan="6"></td></tr><tr><td class="h">61</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Windows cannot open a directory to flush it; its file system orders the</td></tr>
+<tr><td class="h">62</td><td></td><td></td><td></td><td></td><td></td><td class="s"># metadata itself.</td></tr>
+<tr><td class="h">63</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $CAN_SYNC_DIRS =&gt; $^O ne &#39;MSWin32&#39;;</td></tr>
+<tr><td class="h">64</td><td colspan="6"></td></tr><tr><td class="h">65</td><td></td><td></td><td></td><td></td><td></td><td class="s"># How install_file reopens a closed temporary file to flush it: POSIX</td></tr>
+<tr><td class="h">66</td><td></td><td></td><td></td><td></td><td></td><td class="s"># flushes through any descriptor, even a read-only one (so a 0400 umask</td></tr>
+<tr><td class="h">67</td><td></td><td></td><td></td><td></td><td></td><td class="s"># still works), while Windows needs write access.</td></tr>
+<tr><td class="h">68</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly::Scalar my $SYNC_OPEN =&gt; $^O eq &#39;MSWin32&#39; ? &#39;+&lt;&#39; : &#39;&lt;&#39;;</td></tr>
+<tr><td class="h">69</td><td colspan="6"></td></tr><tr><td class="h">70</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The directory sets of the open defer_dir_syncs batches.&nbsp;&nbsp;install_file and</td></tr>
+<tr><td class="h">71</td><td></td><td></td><td></td><td></td><td></td><td class="s"># ensure_dir add to every open one, so each batch&#39;s flush covers whatever was</td></tr>
+<tr><td class="h">72</td><td></td><td></td><td></td><td></td><td></td><td class="s"># installed while it was open, even when two overlap in one process.</td></tr>
+<tr><td class="h">73</td><td></td><td></td><td></td><td></td><td></td><td class="s">my @BATCHES;</td></tr>
+<tr><td class="h">74</td><td colspan="6"></td></tr><tr><td class="h">75</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The errors that mean &quot;this file system or OS cannot flush&quot;, not &quot;the flush</td></tr>
+<tr><td class="h">76</td><td></td><td></td><td></td><td></td><td></td><td class="s"># failed&quot;: the data is then as safe as the platform makes it.</td></tr>
+<tr><td class="h">77</td><td></td><td></td><td></td><td></td><td></td><td class="s">Readonly my @CANNOT_SYNC =&gt; qw(EINVAL ENOSYS ENOTSUP EOPNOTSUPP);</td></tr>
+<tr><td class="h">78</td><td colspan="6"></td></tr><tr><td class="h">79</td><td></td><td></td><td></td><td></td><td></td><td class="s">=encoding utf8</td></tr>
+<tr><td class="h">80</td><td colspan="6"></td></tr><tr><td class="h">81 - 151</td><td colspan="5"></td><td class="s"><pre>=head1 NAME
 
 App::FileSync::IO - filesystem primitives for App::FileSync
 
@@ -141,22 +158,22 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;post mode = &gt; &acirc;&#135;&#146; FS&#39;(path) = &acirc;&#159;&uml;&acirc;&#159;&copy;
 
 =cut</pre></td></tr>
-<tr><td class="h">131</td><td colspan="6"></td></tr><tr><td class="h">132</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub open_file {</td></tr>
-<tr><td class="h">133</td><td><div class="c3">7061</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L133">7061</a></div></td><td><div>26095</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $mode) = @_;</td></tr>
-<tr><td class="h">134</td><td><div class="c3">7061</div></td><td></td><td></td><td></td><td><div>4669</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">135</td><td colspan="6"></td></tr><tr><td class="h">136</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the documented modes: a pipe mode such as &quot;-|&quot; would run $path as</td></tr>
-<tr><td class="h">137</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# a shell command, and &quot;+&lt;&quot; would open the file for writing.</td></tr>
-<tr><td class="h">138</td><td><div class="c3">7061</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L138">100</a></div></td><td></td><td></td><td><div>16018</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($base) = defined $mode ? $mode =~ $MODE : ();</td></tr>
-<tr><td class="h">139</td><td><div class="c3">7061</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L139">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L139">100</a></div></td><td></td><td><div>33452</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; message(&#39;io.bad_mode&#39;, { mode =&gt; $mode // &#39;&#39; }) })</td></tr>
-<tr><td class="h">140</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless defined $base;</td></tr>
-<tr><td class="h">141</td><td colspan="6"></td></tr><tr><td class="h">142</td><td><div class="c3">7046</div></td><td></td><td></td><td></td><td><div>4034</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh;</td></tr>
-<tr><td class="h">143</td><td><div class="c3">7046</div><div class="c3">7046</div><div class="c3">6998</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L143">100</a></div></td><td></td><td></td><td><div>4657</div><div>10681</div><div>551366</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (eval { open $fh, $mode, $path; 1 }) {</td></tr>
-<tr><td class="h">144</td><td><div class="c3">48</div></td><td></td><td></td><td></td><td><div>18053</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw($OPEN_KEY{$base}, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
-<tr><td class="h">145</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">146</td><td><div class="c3">6998</div></td><td></td><td></td><td></td><td><div>9934</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;binmode $fh;</td></tr>
-<tr><td class="h">147</td><td colspan="6"></td></tr><tr><td class="h">148</td><td><div class="c3">6998</div></td><td></td><td></td><td></td><td><div>217222</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $fh;</td></tr>
-<tr><td class="h">149</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">150</td><td colspan="6"></td></tr><tr><td class="h">151 - 191</td><td colspan="5"></td><td class="s"><pre>=head2 read_text
+<tr><td class="h">152</td><td colspan="6"></td></tr><tr><td class="h">153</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub open_file {</td></tr>
+<tr><td class="h">154</td><td><div class="c3">20511</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L154">20511</a></div></td><td><div>34125</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $mode) = @_;</td></tr>
+<tr><td class="h">155</td><td><div class="c3">20511</div></td><td></td><td></td><td></td><td><div>12108</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">156</td><td colspan="6"></td></tr><tr><td class="h">157</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the documented modes: a pipe mode such as &quot;-|&quot; would run $path as</td></tr>
+<tr><td class="h">158</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# a shell command, and &quot;+&lt;&quot; would open the file for writing.</td></tr>
+<tr><td class="h">159</td><td><div class="c3">20511</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L159">100</a></div></td><td></td><td></td><td><div>35878</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($base) = defined $mode ? $mode =~ $MODE : ();</td></tr>
+<tr><td class="h">160</td><td><div class="c3">20511</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L160">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L160">100</a></div></td><td></td><td><div>76455</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; message(&#39;io.bad_mode&#39;, { mode =&gt; $mode // &#39;&#39; }) })</td></tr>
+<tr><td class="h">161</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless defined $base;</td></tr>
+<tr><td class="h">162</td><td colspan="6"></td></tr><tr><td class="h">163</td><td><div class="c3">20496</div></td><td></td><td></td><td></td><td><div>9940</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh;</td></tr>
+<tr><td class="h">164</td><td><div class="c3">20496</div><div class="c3">20496</div><div class="c3">20448</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L164">100</a></div></td><td></td><td></td><td><div>10415</div><div>24972</div><div>940662</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (eval { open $fh, $mode, $path; 1 }) {</td></tr>
+<tr><td class="h">165</td><td><div class="c3">48</div></td><td></td><td></td><td></td><td><div>15104</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw($OPEN_KEY{$base}, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">166</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">167</td><td><div class="c3">20448</div></td><td></td><td></td><td></td><td><div>23270</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;binmode $fh;</td></tr>
+<tr><td class="h">168</td><td colspan="6"></td></tr><tr><td class="h">169</td><td><div class="c3">20448</div></td><td></td><td></td><td></td><td><div>356349</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $fh;</td></tr>
+<tr><td class="h">170</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">171</td><td colspan="6"></td></tr><tr><td class="h">172 - 212</td><td colspan="5"></td><td class="s"><pre>=head2 read_text
 
 Purpose: read a whole file as bytes.
 
@@ -197,19 +214,20 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;post result = FS(path)
 
 =cut</pre></td></tr>
-<tr><td class="h">192</td><td colspan="6"></td></tr><tr><td class="h">193</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub read_text {</td></tr>
-<tr><td class="h">194</td><td><div class="c3">2763</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L194">2763</a></div></td><td><div>86427</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">195</td><td><div class="c3">2763</div></td><td></td><td></td><td></td><td><div>2131</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">196</td><td colspan="6"></td></tr><tr><td class="h">197</td><td><div class="c3">2763</div></td><td></td><td></td><td></td><td><div>3953</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&lt;&#39;);</td></tr>
-<tr><td class="h">198</td><td><div class="c3">2748</div><div class="c3">2748</div><div class="c3">2748</div></td><td></td><td></td><td></td><td><div>2109</div><div>4985</div><div>31786</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $text = do { local $/; &lt;$fh&gt; };</td></tr>
-<tr><td class="h">199</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# A directory opens for reading on Unix; the failure only shows when the</td></tr>
-<tr><td class="h">200</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# read is checked, which autodie does at close.</td></tr>
-<tr><td class="h">201</td><td><div class="c3">2748</div><div class="c3">2748</div><div class="c3">2743</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L201">100</a></div></td><td></td><td></td><td><div>2257</div><div>3915</div><div>151425</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { close $fh; 1 } or throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
-<tr><td class="h">202</td><td colspan="6"></td></tr><tr><td class="h">203</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Slurping gives &#39;&#39; for an empty file, and undef only after a read</td></tr>
-<tr><td class="h">204</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# error, which the close above has already raised.</td></tr>
-<tr><td class="h">205</td><td><div class="c3">2743</div></td><td></td><td></td><td></td><td><div>6891</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $text;</td></tr>
-<tr><td class="h">206</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">207</td><td colspan="6"></td></tr><tr><td class="h">208 - 254</td><td colspan="5"></td><td class="s"><pre>=head2 temp_file
+<tr><td class="h">213</td><td colspan="6"></td></tr><tr><td class="h">214</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub read_text {</td></tr>
+<tr><td class="h">215</td><td><div class="c3">5023</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L215">5023</a></div></td><td><div>81832</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">216</td><td><div class="c3">5023</div></td><td></td><td></td><td></td><td><div>3674</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">217</td><td colspan="6"></td></tr><tr><td class="h">218</td><td><div class="c3">5023</div></td><td></td><td></td><td></td><td><div>6071</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&lt;&#39;);</td></tr>
+<tr><td class="h">219</td><td><div class="c3">5008</div><div class="c3">5008</div><div class="c3">5008</div></td><td></td><td></td><td></td><td><div>3777</div><div>9159</div><div>49432</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $text = do { local $/; &lt;$fh&gt; };</td></tr>
+<tr><td class="h">220</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# A directory opens for reading on Unix, and the read fails.&nbsp;&nbsp;Slurping</td></tr>
+<tr><td class="h">221</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# gives &#39;&#39; for an empty file, so undef is that read error: check it</td></tr>
+<tr><td class="h">222</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# here, because close reports it (through autodie) only from Perl 5.38.</td></tr>
+<tr><td class="h">223</td><td><div class="c3">5008</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L223">100</a></div></td><td></td><td></td><td><div>7019</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $read_error = defined $text ? undef : os_error();</td></tr>
+<tr><td class="h">224</td><td><div class="c3">5008</div><div class="c3">5008</div><div class="c3">5002</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L224">100</a></div></td><td></td><td></td><td><div>3635</div><div>6776</div><div>188144</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { close $fh; 1 } or throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">225</td><td><div class="c3">5002</div></td><td><div class="c0" title="-/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L225">50</a></div></td><td></td><td></td><td><div>6145</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; $read_error }) if defined $read_error;</td></tr>
+<tr><td class="h">226</td><td colspan="6"></td></tr><tr><td class="h">227</td><td><div class="c3">5002</div></td><td></td><td></td><td></td><td><div>11003</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $text;</td></tr>
+<tr><td class="h">228</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">229</td><td colspan="6"></td></tr><tr><td class="h">230 - 276</td><td colspan="5"></td><td class="s"><pre>=head2 temp_file
 
 Purpose: create a temporary file beside its final location.
 
@@ -256,20 +274,20 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;t! &acirc;&#136;&#137; dom FS &acirc;&#136;&sect; dirname(t!) = dir? &acirc;&#136;&sect; FS&#39; = FS &acirc;&#136;&ordf; {t! &acirc;&#134;&brvbar; &acirc;&#159;&uml;&acirc;&#159;&copy;}
 
 =cut</pre></td></tr>
-<tr><td class="h">255</td><td colspan="6"></td></tr><tr><td class="h">256</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub temp_file {</td></tr>
-<tr><td class="h">257</td><td><div class="c3">2328</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L257">2328</a></div></td><td><div>14181</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
-<tr><td class="h">258</td><td><div class="c3">2328</div></td><td></td><td></td><td></td><td><div>1612</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">259</td><td colspan="6"></td></tr><tr><td class="h">260</td><td><div class="c3">2328</div></td><td></td><td></td><td></td><td><div>3075</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir($directory);</td></tr>
-<tr><td class="h">261</td><td colspan="6"></td></tr><tr><td class="h">262</td><td><div class="c3">2324</div></td><td></td><td></td><td></td><td><div>1616</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $path);</td></tr>
-<tr><td class="h">263</td><td><div class="c3">2324</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L263">100</a></div></td><td></td><td></td><td><div>2030</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval {</td></tr>
-<tr><td class="h">264</td><td><div class="c3">2324</div></td><td></td><td></td><td></td><td><div>5617</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;($fh, $path) = File::Temp::tempfile($TEMP_TEMPLATE, DIR =&gt; $directory, UNLINK =&gt; 0);</td></tr>
-<tr><td class="h">265</td><td><div class="c3">2312</div></td><td></td><td></td><td></td><td><div>422173</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1;</td></tr>
-<tr><td class="h">266</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} or throw(&#39;io.temp&#39;, { path =&gt; $directory, error =&gt; os_error($@) });</td></tr>
-<tr><td class="h">267</td><td colspan="6"></td></tr><tr><td class="h">268</td><td><div class="c3">2312</div></td><td></td><td></td><td></td><td><div>3713</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;binmode $fh;</td></tr>
-<tr><td class="h">269</td><td><div class="c3">2312</div></td><td><div class="c0" title="T/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L269">50</a></div></td><td></td><td></td><td><div>57102</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($CREATE_MODE &amp; ~umask, $path) if $HAS_MODES;</td></tr>
-<tr><td class="h">270</td><td colspan="6"></td></tr><tr><td class="h">271</td><td><div class="c3">2312</div></td><td></td><td></td><td></td><td><div>183083</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return [ $fh, $path ];</td></tr>
-<tr><td class="h">272</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">273</td><td colspan="6"></td></tr><tr><td class="h">274 - 322</td><td colspan="5"></td><td class="s"><pre>=head2 write_atomic
+<tr><td class="h">277</td><td colspan="6"></td></tr><tr><td class="h">278</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub temp_file {</td></tr>
+<tr><td class="h">279</td><td><div class="c3">6498</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L279">6498</a></div></td><td><div>19312</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
+<tr><td class="h">280</td><td><div class="c3">6498</div></td><td></td><td></td><td></td><td><div>3699</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">281</td><td colspan="6"></td></tr><tr><td class="h">282</td><td><div class="c3">6498</div></td><td></td><td></td><td></td><td><div>7102</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir($directory);</td></tr>
+<tr><td class="h">283</td><td colspan="6"></td></tr><tr><td class="h">284</td><td><div class="c3">6494</div></td><td></td><td></td><td></td><td><div>3771</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $path);</td></tr>
+<tr><td class="h">285</td><td><div class="c3">6494</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L285">100</a></div></td><td></td><td></td><td><div>3801</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval {</td></tr>
+<tr><td class="h">286</td><td><div class="c3">6494</div></td><td></td><td></td><td></td><td><div>14605</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;($fh, $path) = File::Temp::tempfile($TEMP_TEMPLATE, DIR =&gt; $directory, UNLINK =&gt; 0);</td></tr>
+<tr><td class="h">287</td><td><div class="c3">6482</div></td><td></td><td></td><td></td><td><div>808636</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1;</td></tr>
+<tr><td class="h">288</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} or throw(&#39;io.temp&#39;, { path =&gt; $directory, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">289</td><td colspan="6"></td></tr><tr><td class="h">290</td><td><div class="c3">6482</div></td><td></td><td></td><td></td><td><div>8459</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;binmode $fh;</td></tr>
+<tr><td class="h">291</td><td><div class="c3">6482</div></td><td><div class="c0" title="T/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L291">50</a></div></td><td></td><td></td><td><div>101023</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($CREATE_MODE &amp; ~umask, $path) if $HAS_MODES;</td></tr>
+<tr><td class="h">292</td><td colspan="6"></td></tr><tr><td class="h">293</td><td><div class="c3">6482</div></td><td></td><td></td><td></td><td><div>360427</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return [ $fh, $path ];</td></tr>
+<tr><td class="h">294</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">295</td><td colspan="6"></td></tr><tr><td class="h">296 - 347</td><td colspan="5"></td><td class="s"><pre>=head2 write_atomic
 
 Purpose: replace a file&#39;s contents so readers see the old or the new version,
 never a mixture.
@@ -279,8 +297,10 @@ Args: C&lt;$path&gt;, C&lt;$data&gt; (bytes).
 Returns: 1.
 
 Side Effects: creates missing parent directories; writes a temporary file in
-the same directory and renames it over C&lt;$path&gt;.&nbsp;&nbsp;The temporary file is
-removed if any step fails.
+the same directory, flushes it to the disk, renames it over C&lt;$path&gt; and
+flushes the directory, so after a power cut C&lt;$path&gt; holds the old or the new
+version, never an empty or torn file.&nbsp;&nbsp;The temporary file is removed if any
+step fails.
 
 Usage:
 
@@ -308,32 +328,43 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meaning&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Resolution
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.temp&nbsp;&nbsp;&nbsp;&nbsp;no temporary file can be created&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check permissions and space
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.write&nbsp;&nbsp;&nbsp;writing or closing the file failed&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check free space
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.sync&nbsp;&nbsp;&nbsp;&nbsp;the disk refused to flush the file&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check the disk
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.rename&nbsp;&nbsp;the new file cannot replace the old&nbsp;&nbsp;&nbsp;&nbsp;check permissions
 
 =head3 FORMAL SPECIFICATION
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&Icirc;&#148;FS
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path? : PATH ; data? : seq BYTE
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(path?) = data?
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(path?) = data? &acirc;&#136;&sect; Disk&#39;(path?) = data?
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&acirc;&#136;&#128; t : dom FS&#39; \ dom FS &acirc;&#128;&cent; &Acirc;&not; prefix(TEMP, basename t)
 
 =cut</pre></td></tr>
-<tr><td class="h">323</td><td colspan="6"></td></tr><tr><td class="h">324</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub write_atomic {</td></tr>
-<tr><td class="h">325</td><td><div class="c3">1825</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L325">1825</a></div></td><td><div>218700</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $data) = @_;</td></tr>
-<tr><td class="h">326</td><td><div class="c3">1825</div></td><td></td><td></td><td></td><td><div>1696</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">327</td><td colspan="6"></td></tr><tr><td class="h">328</td><td><div class="c3">1825</div><div class="c3">1825</div></td><td></td><td></td><td></td><td><div>1335</div><div>32803</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $temp) = @{ temp_file(dirname($path)) };</td></tr>
-<tr><td class="h">329</td><td colspan="6"></td></tr><tr><td class="h">330</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# print is outside autodie&#39;s reach, so its failure is checked here.</td></tr>
-<tr><td class="h">331</td><td><div class="c3">1818</div><div class="c3">1818</div></td><td></td><td></td><td></td><td><div>2093</div><div>8164</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $written = print {$fh} $data;</td></tr>
-<tr><td class="h">332</td><td><div class="c3">1818</div><div class="c3">1818</div><div class="c3">1811</div></td><td></td><td></td><td></td><td><div>1568</div><div>2608</div><div>53913</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $closed&nbsp;&nbsp;= eval { close $fh; 1 };</td></tr>
-<tr><td class="h">333</td><td><div class="c3">1818</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L333">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L333">100</a></div></td><td></td><td><div>7204</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless ($written &amp;&amp; $closed) {</td></tr>
-<tr><td class="h">334</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>19</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = os_error($@);</td></tr>
-<tr><td class="h">335</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>19</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
-<tr><td class="h">336</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>21</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.write&#39;, { path =&gt; $temp, error =&gt; $error });</td></tr>
-<tr><td class="h">337</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">338</td><td colspan="6"></td></tr><tr><td class="h">339</td><td><div class="c3">1811</div></td><td></td><td></td><td></td><td><div>3268</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_rename_or_discard($temp, $path);</td></tr>
-<tr><td class="h">340</td><td><div class="c3">1804</div></td><td></td><td></td><td></td><td><div>3695</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">341</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">342</td><td colspan="6"></td></tr><tr><td class="h">343 - 396</td><td colspan="5"></td><td class="s"><pre>=head2 install_file
+<tr><td class="h">348</td><td colspan="6"></td></tr><tr><td class="h">349</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub write_atomic {</td></tr>
+<tr><td class="h">350</td><td><div class="c3">3140</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L350">3140</a></div></td><td><div>181900</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $data) = @_;</td></tr>
+<tr><td class="h">351</td><td><div class="c3">3140</div></td><td></td><td></td><td></td><td><div>2692</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">352</td><td colspan="6"></td></tr><tr><td class="h">353</td><td><div class="c3">3140</div><div class="c3">3140</div></td><td></td><td></td><td></td><td><div>2778</div><div>54484</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $temp) = @{ temp_file(dirname($path)) };</td></tr>
+<tr><td class="h">354</td><td colspan="6"></td></tr><tr><td class="h">355</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# print and flush are outside autodie&#39;s reach, so their failure is</td></tr>
+<tr><td class="h">356</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# checked here.&nbsp;&nbsp;Perl&#39;s buffer must reach the OS before fsync can send it</td></tr>
+<tr><td class="h">357</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# on to the disk.</td></tr>
+<tr><td class="h">358</td><td><div class="c3">3133</div><div class="c3">3133</div></td><td></td><td></td><td></td><td><div>3321</div><div>14320</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $written = print {$fh} $data;</td></tr>
+<tr><td class="h">359</td><td><div class="c3">3133</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L359">100</a></div></td><td></td><td><div>50459</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$written &amp;&amp;= $fh-&gt;flush();</td></tr>
+<tr><td class="h">360</td><td><div class="c3">3133</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L360">100</a></div></td><td></td><td><div>4523</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $synced&nbsp;&nbsp;= $written &amp;&amp; eval { _sync_handle($fh, $temp); 1 };</td></tr>
+<tr><td class="h">361</td><td><div class="c3">3133</div></td><td></td><td></td><td></td><td><div>2911</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $sync_error = $@;</td></tr>
+<tr><td class="h">362</td><td><div class="c3">3133</div><div class="c3">3133</div><div class="c3">3126</div></td><td></td><td></td><td></td><td><div>2381</div><div>4463</div><div>56516</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $closed&nbsp;&nbsp;= eval { close $fh; 1 };</td></tr>
+<tr><td class="h">363</td><td><div class="c3">3133</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L363">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L363">67</a></div></td><td></td><td><div>9924</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless ($written &amp;&amp; $closed) {</td></tr>
+<tr><td class="h">364</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>13</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = os_error($@);</td></tr>
+<tr><td class="h">365</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>17</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
+<tr><td class="h">366</td><td><div class="c3">7</div></td><td></td><td></td><td></td><td><div>15</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.write&#39;, { path =&gt; $temp, error =&gt; $error });</td></tr>
+<tr><td class="h">367</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">368</td><td><div class="c3">3126</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L368">100</a></div></td><td></td><td></td><td><div>3465</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless ($synced) {</td></tr>
+<tr><td class="h">369</td><td><div class="c3">1</div></td><td></td><td></td><td></td><td><div>1</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
+<tr><td class="h">370</td><td><div class="c3">1</div></td><td></td><td></td><td></td><td><div>2</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;die $sync_error;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;## no critic (ErrorHandling::RequireCarping) -- rethrow unchanged</td></tr>
+<tr><td class="h">371</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">372</td><td colspan="6"></td></tr><tr><td class="h">373</td><td><div class="c3">3125</div></td><td></td><td></td><td></td><td><div>5893</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_rename_or_discard($temp, $path);</td></tr>
+<tr><td class="h">374</td><td><div class="c3">3118</div></td><td></td><td></td><td></td><td><div>42081</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_dir(dirname($path));</td></tr>
+<tr><td class="h">375</td><td><div class="c3">3118</div></td><td></td><td></td><td></td><td><div>4820</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">376</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">377</td><td colspan="6"></td></tr><tr><td class="h">378 - 439</td><td colspan="5"></td><td class="s"><pre>=head2 install_file
 
 Purpose: move a verified temporary file into place.
 
@@ -342,9 +373,14 @@ C&lt;$mode&gt; (permission bits).
 
 Returns: C&lt;$target&gt;.
 
-Side Effects: sets the mode (not on Windows) and mtime on C&lt;$temp&gt;, removes
-whatever is at C&lt;$target&gt; (a file, a symlink or an empty directory), then
-renames.&nbsp;&nbsp;C&lt;$temp&gt; is removed if the rename fails.
+Side Effects: flushes C&lt;$temp&gt;&#39;s data to the disk, sets its mode (not on
+Windows) and mtime, removes whatever is at C&lt;$target&gt; (a file, a symlink or an
+empty directory), renames, then flushes the directory.&nbsp;&nbsp;So once it returns,
+C&lt;$target&gt; survives a power cut, and a record written after it (a client&#39;s
+base) never describes data the disk does not hold.&nbsp;&nbsp;While a
+L&lt;/defer_dir_syncs&gt; batch is open the directory is flushed by the batch
+instead.&nbsp;&nbsp;C&lt;$temp&gt; is removed if any step before the rename fails, and the
+error is raised unchanged.
 
 Usage:
 
@@ -375,6 +411,8 @@ Usage:
 =head3 MESSAGES
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meaning&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Resolution
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.read&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the temporary file cannot be reopened&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check permissions
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.sync&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the disk refused to flush the file&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check the disk
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.remove&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the old file cannot be removed&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check permissions
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.replace_dir&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a non-empty directory is in the way&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;move it aside
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.rename&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the new file cannot be moved into place&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check permissions
@@ -384,18 +422,103 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&Icirc;&#148;FS
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;temp?, target? : PATH
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pre&nbsp;&nbsp;temp? &acirc;&#136;&#136; dom FS
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;post FS&#39;(target?) = FS(temp?) &acirc;&#136;&sect; temp? &acirc;&#136;&#137; dom FS&#39;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;post FS&#39;(target?) = FS(temp?) &acirc;&#136;&sect; temp? &acirc;&#136;&#137; dom FS&#39; &acirc;&#136;&sect; Disk&#39;(target?) = FS(temp?)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;failure &acirc;&#135;&#146; temp? &acirc;&#136;&#137; dom FS&#39;
 
 =cut</pre></td></tr>
-<tr><td class="h">397</td><td colspan="6"></td></tr><tr><td class="h">398</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub install_file {</td></tr>
-<tr><td class="h">399</td><td><div class="c3">478</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L399">478</a></div></td><td><div>10291</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($temp, $target, $mtime, $mode) = @_;</td></tr>
-<tr><td class="h">400</td><td colspan="6"></td></tr><tr><td class="h">401</td><td><div class="c3">478</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L401">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L401">67</a></div></td><td></td><td><div>1377</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($mode &amp; $MODE_MASK, $temp) if defined $mode &amp;&amp; $HAS_MODES;</td></tr>
-<tr><td class="h">402</td><td><div class="c3">478</div></td><td></td><td></td><td></td><td><div>8277</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set_mtime($temp, $mtime);</td></tr>
-<tr><td class="h">403</td><td colspan="6"></td></tr><tr><td class="h">404</td><td><div class="c3">475</div></td><td></td><td></td><td></td><td><div>606</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clear_target($target);</td></tr>
-<tr><td class="h">405</td><td><div class="c3">469</div></td><td></td><td></td><td></td><td><div>798</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_rename_or_discard($temp, $target);</td></tr>
-<tr><td class="h">406</td><td colspan="6"></td></tr><tr><td class="h">407</td><td><div class="c3">468</div></td><td></td><td></td><td></td><td><div>434</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $target;</td></tr>
-<tr><td class="h">408</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">409</td><td colspan="6"></td></tr><tr><td class="h">410 - 452</td><td colspan="5"></td><td class="s"><pre>=head2 clear_target
+<tr><td class="h">440</td><td colspan="6"></td></tr><tr><td class="h">441</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub install_file {</td></tr>
+<tr><td class="h">442</td><td><div class="c3">3313</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L442">3313</a></div></td><td><div>11925</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($temp, $target, $mtime, $mode) = @_;</td></tr>
+<tr><td class="h">443</td><td colspan="6"></td></tr><tr><td class="h">444</td><td><div class="c3">3313</div></td><td></td><td></td><td></td><td><div>1649</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its eval must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">445</td><td colspan="6"></td></tr><tr><td class="h">446</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# The caller hands the temporary file over, so a failure at any step</td></tr>
+<tr><td class="h">447</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# removes it: left behind, it would sit in the tree until the stale-temp</td></tr>
+<tr><td class="h">448</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# sweep.</td></tr>
+<tr><td class="h">449</td><td><div class="c3">3313</div></td><td></td><td></td><td></td><td><div>1689</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $ready = eval {</td></tr>
+<tr><td class="h">450</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Before the chmod, which may make it read-only.&nbsp;&nbsp;The caller wrote</td></tr>
+<tr><td class="h">451</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# and closed it; fsync reaches the data through a fresh descriptor.</td></tr>
+<tr><td class="h">452</td><td><div class="c3">3313</div></td><td></td><td></td><td></td><td><div>3562</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = _open_for_sync($temp);</td></tr>
+<tr><td class="h">453</td><td><div class="c3">3310</div></td><td></td><td></td><td></td><td><div>4186</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_handle($fh, $temp);</td></tr>
+<tr><td class="h">454</td><td><div class="c3">3309</div></td><td></td><td></td><td></td><td><div>4001</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close $fh;</td></tr>
+<tr><td class="h">455</td><td><div class="c3">3309</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L455">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L455">67</a></div></td><td></td><td><div>48286</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($mode &amp; $MODE_MASK, $temp) if defined $mode &amp;&amp; $HAS_MODES;</td></tr>
+<tr><td class="h">456</td><td><div class="c3">3309</div></td><td></td><td></td><td></td><td><div>47284</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set_mtime($temp, $mtime);</td></tr>
+<tr><td class="h">457</td><td><div class="c3">3309</div></td><td></td><td></td><td></td><td><div>3223</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clear_target($target);</td></tr>
+<tr><td class="h">458</td><td><div class="c3">3301</div></td><td></td><td></td><td></td><td><div>3601</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1;</td></tr>
+<tr><td class="h">459</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
+<tr><td class="h">460</td><td><div class="c3">3313</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L460">100</a></div></td><td></td><td></td><td><div>2967</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless ($ready) {</td></tr>
+<tr><td class="h">461</td><td><div class="c3">12</div></td><td></td><td></td><td></td><td><div>23</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = $@;</td></tr>
+<tr><td class="h">462</td><td><div class="c3">12</div></td><td></td><td></td><td></td><td><div>30</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
+<tr><td class="h">463</td><td><div class="c3">12</div></td><td></td><td></td><td></td><td><div>29</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;die $error;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;## no critic (ErrorHandling::RequireCarping) -- rethrow unchanged</td></tr>
+<tr><td class="h">464</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">465</td><td><div class="c3">3301</div></td><td></td><td></td><td></td><td><div>4388</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_rename_or_discard($temp, $target);</td></tr>
+<tr><td class="h">466</td><td><div class="c3">3300</div></td><td></td><td></td><td></td><td><div>42688</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_dir_soon(dirname($target));</td></tr>
+<tr><td class="h">467</td><td colspan="6"></td></tr><tr><td class="h">468</td><td><div class="c3">3300</div></td><td></td><td></td><td></td><td><div>3053</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $target;</td></tr>
+<tr><td class="h">469</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">470</td><td colspan="6"></td></tr><tr><td class="h">471 - 531</td><td colspan="5"></td><td class="s"><pre>=head2 defer_dir_syncs
+
+Purpose: flush directories once per session instead of once per file.
+
+Args: none.
+
+Returns: a batch object.&nbsp;&nbsp;Until its C&lt;flush&gt; method is called (or it goes out
+of scope), L&lt;/install_file&gt; and L&lt;/ensure_dir&gt; record the directories they
+change instead of flushing each at once; C&lt;flush&gt; then flushes each recorded
+directory once, and ends the batch.&nbsp;&nbsp;The files themselves are still flushed
+before each rename, so a name never points at data the disk does not hold.
+L&lt;/write_atomic&gt; always flushes at once: it writes the records that must come
+after a batch&#39;s flush.
+
+Side Effects: none until C&lt;flush&gt;, which flushes directories to the disk.&nbsp;&nbsp;A
+batch dropped without C&lt;flush&gt; (a failed session) flushes nothing: nothing
+records its files as synced, and the next session plans from the tree.
+
+Usage:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $batch = defer_dir_syncs();
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;install_file($_-&gt;{temp}, $_-&gt;{target}) for @files;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$batch-&gt;flush();&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# before writing what records them
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;write_atomic($base_path, $base);
+
+=head3 EXAMPLE
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $batch = App::FileSync::IO::defer_dir_syncs();
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for my $n (1 .. 3) {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $temp) = @{ temp_file(&#39;/tmp/demo&#39;) };
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print {$fh} &quot;file $n\n&quot;;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close $fh;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;install_file($temp, &quot;/tmp/demo/$n.txt&quot;);
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$batch-&gt;flush();&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# one flush of /tmp/demo, not three
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[]
+
+=head4 OUTPUT
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ type =&gt; &#39;object&#39;, can =&gt; [&#39;flush&#39;] }
+
+=head3 MESSAGES
+
+C&lt;flush&gt; raises:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meaning&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Resolution
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.sync&nbsp;&nbsp;&nbsp;&nbsp;the disk refused to flush a directory&nbsp;&nbsp;&nbsp;&nbsp;check the disk
+
+=head3 FORMAL SPECIFICATION
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&Icirc;&#148;Batches
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b! : BATCH
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Batches&#39; = Batches &acirc;&#136;&ordf; {b! &acirc;&#134;&brvbar; &acirc;&#136;&#133;}
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush(b) &acirc;&#135;&#146; &acirc;&#136;&#128; d : Batches(b) &acirc;&#128;&cent; kind_Disk&#39;(d) = kind(d) &acirc;&#136;&sect; Batches&#39; = Batches \ {b}
+
+=cut</pre></td></tr>
+<tr><td class="h">532</td><td colspan="6"></td></tr><tr><td class="h">533</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub defer_dir_syncs {</td></tr>
+<tr><td class="h">534</td><td><div class="c3">1208</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L534">1208</a></div></td><td><div>1662</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $dirs = {};</td></tr>
+<tr><td class="h">535</td><td><div class="c3">1208</div></td><td></td><td></td><td></td><td><div>1518</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;push @BATCHES, $dirs;</td></tr>
+<tr><td class="h">536</td><td><div class="c3">1208</div></td><td></td><td></td><td></td><td><div>7030</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return bless { dirs =&gt; $dirs }, &#39;App::FileSync::IO::DirBatch&#39;;</td></tr>
+<tr><td class="h">537</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">538</td><td colspan="6"></td></tr><tr><td class="h">539 - 581</td><td colspan="5"></td><td class="s"><pre>=head2 clear_target
 
 Purpose: make room for a file at C&lt;$path&gt;.
 
@@ -438,22 +561,22 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path? &acirc;&#136;&#137; dom FS at the removal (removed by another process) &acirc;&#135;&#146; success
 
 =cut</pre></td></tr>
-<tr><td class="h">453</td><td colspan="6"></td></tr><tr><td class="h">454</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub clear_target {</td></tr>
-<tr><td class="h">455</td><td><div class="c3">511</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L455">511</a></div></td><td><div>9127</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">456</td><td><div class="c3">511</div></td><td></td><td></td><td></td><td><div>316</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">457</td><td colspan="6"></td></tr><tr><td class="h">458</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Another process may remove the target between the test and the removal:</td></tr>
-<tr><td class="h">459</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# it is then gone, which is all this was for.</td></tr>
-<tr><td class="h">460</td><td><div class="c3">511</div><div class="c3">16</div></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L460">33</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L460">16</a></div></td><td><div>964</div><div>4900</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $gone = sub { !-e $path &amp;&amp; !-l $path };</td></tr>
-<tr><td class="h">461</td><td colspan="6"></td></tr><tr><td class="h">462</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Symlinks first: -d follows them, and a link to a directory must be</td></tr>
-<tr><td class="h">463</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# unlinked, not rmdir&#39;ed.</td></tr>
-<tr><td class="h">464</td><td><div class="c3">511</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L464">100</a></div><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L464">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L464">100</a></div></td><td></td><td><div>2256</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (-l $path || (-e _ &amp;&amp; !-d _)) {</td></tr>
-<tr><td class="h">465</td><td><div class="c3">49</div><div class="c3">49</div><div class="c3">44</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L465">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L465">67</a></div></td><td></td><td><div>53</div><div>99</div><div>4750</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { unlink $path; 1 } or $gone-&gt;() or throw(&#39;io.remove&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
-<tr><td class="h">466</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} elsif (-d _) {</td></tr>
-<tr><td class="h">467</td><td><div class="c3">21</div><div class="c3">21</div><div class="c3">10</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L467">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L467">67</a></div></td><td></td><td><div>22</div><div>44</div><div>2172</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { rmdir $path; 1 } or $gone-&gt;() or throw(&#39;io.replace_dir&#39;, { path =&gt; $path });</td></tr>
-<tr><td class="h">468</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">469</td><td colspan="6"></td></tr><tr><td class="h">470</td><td><div class="c3">495</div></td><td></td><td></td><td></td><td><div>838</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">471</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">472</td><td colspan="6"></td></tr><tr><td class="h">473 - 519</td><td colspan="5"></td><td class="s"><pre>=head2 set_mtime
+<tr><td class="h">582</td><td colspan="6"></td></tr><tr><td class="h">583</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub clear_target {</td></tr>
+<tr><td class="h">584</td><td><div class="c3">3343</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L584">3343</a></div></td><td><div>9014</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">585</td><td><div class="c3">3343</div></td><td></td><td></td><td></td><td><div>1616</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">586</td><td colspan="6"></td></tr><tr><td class="h">587</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Another process may remove the target between the test and the removal:</td></tr>
+<tr><td class="h">588</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# it is then gone, which is all this was for.</td></tr>
+<tr><td class="h">589</td><td><div class="c3">3343</div><div class="c3">16</div></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L589">33</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L589">16</a></div></td><td><div>5011</div><div>3914</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $gone = sub { !-e $path &amp;&amp; !-l $path };</td></tr>
+<tr><td class="h">590</td><td colspan="6"></td></tr><tr><td class="h">591</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Symlinks first: -d follows them, and a link to a directory must be</td></tr>
+<tr><td class="h">592</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# unlinked, not rmdir&#39;ed.</td></tr>
+<tr><td class="h">593</td><td><div class="c3">3343</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L593">100</a></div><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L593">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L593">100</a></div></td><td></td><td><div>11935</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (-l $path || (-e _ &amp;&amp; !-d _)) {</td></tr>
+<tr><td class="h">594</td><td><div class="c3">210</div><div class="c3">210</div><div class="c3">205</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L594">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L594">67</a></div></td><td></td><td><div>193</div><div>432</div><div>49140</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { unlink $path; 1 } or $gone-&gt;() or throw(&#39;io.remove&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">595</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} elsif (-d _) {</td></tr>
+<tr><td class="h">596</td><td><div class="c3">21</div><div class="c3">21</div><div class="c3">10</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L596">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L596">67</a></div></td><td></td><td><div>17</div><div>49</div><div>2078</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { rmdir $path; 1 } or $gone-&gt;() or throw(&#39;io.replace_dir&#39;, { path =&gt; $path });</td></tr>
+<tr><td class="h">597</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">598</td><td colspan="6"></td></tr><tr><td class="h">599</td><td><div class="c3">3327</div></td><td></td><td></td><td></td><td><div>5081</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">600</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">601</td><td colspan="6"></td></tr><tr><td class="h">602 - 648</td><td colspan="5"></td><td class="s"><pre>=head2 set_mtime
 
 Purpose: set a file&#39;s modification time, keeping sub-second precision where
 the platform allows.
@@ -500,25 +623,25 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;m? &acirc;&#137;&nbsp; &acirc;&#138;&yen; &acirc;&#135;&#146; |mtime&#39;(path?) &acirc;&#136;&#146; m?| &lt; 1
 
 =cut</pre></td></tr>
-<tr><td class="h">520</td><td colspan="6"></td></tr><tr><td class="h">521</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub set_mtime {</td></tr>
-<tr><td class="h">522</td><td><div class="c3">508</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L522">508</a></div></td><td><div>63014</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $mtime) = @_;</td></tr>
-<tr><td class="h">523</td><td><div class="c3">508</div></td><td></td><td></td><td></td><td><div>331</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">524</td><td colspan="6"></td></tr><tr><td class="h">525</td><td><div class="c3">508</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L525">100</a></div></td><td></td><td></td><td><div>525</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1 unless defined $mtime;</td></tr>
-<tr><td class="h">526</td><td colspan="6"></td></tr><tr><td class="h">527</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Time::HiRes::utime returns the number of files changed rather than</td></tr>
-<tr><td class="h">528</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# dying, so a missing or foreign file shows up as 0 with $! set.</td></tr>
-<tr><td class="h">529</td><td><div class="c3">482</div><div class="c3">482</div></td><td></td><td></td><td></td><td><div>352</div><div>2636</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $changed = eval { Time::HiRes::utime($mtime, $mtime, $path) };</td></tr>
-<tr><td class="h">530</td><td><div class="c3">482</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L530">100</a></div></td><td></td><td></td><td><div>576</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1 if $changed;</td></tr>
-<tr><td class="h">531</td><td><div class="c3">21</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L531">100</a></div></td><td></td><td></td><td><div>37</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; os_error() }) if defined $changed;</td></tr>
-<tr><td class="h">532</td><td colspan="6"></td></tr><tr><td class="h">533</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the &quot;unimplemented&quot; croak is expected; anything else is a real</td></tr>
-<tr><td class="h">534</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# failure, reported with the reason Time::HiRes gave.</td></tr>
-<tr><td class="h">535</td><td><div class="c3">13</div></td><td></td><td></td><td></td><td><div>6</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = $@;</td></tr>
-<tr><td class="h">536</td><td><div class="c3">13</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L536">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L536">67</a></div></td><td></td><td><div>46</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; strip_location($error) })</td></tr>
-<tr><td class="h">537</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless !ref $error &amp;&amp; $error =~ /unimplemented/i;</td></tr>
-<tr><td class="h">538</td><td colspan="6"></td></tr><tr><td class="h">539</td><td><div class="c3">8</div><div class="c3">8</div><div class="c3">5</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L539">100</a></div></td><td></td><td></td><td><div>8</div><div>17</div><div>726</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { utime(int($mtime), int($mtime), $path); 1 }</td></tr>
-<tr><td class="h">540</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;or throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
-<tr><td class="h">541</td><td><div class="c3">5</div></td><td></td><td></td><td></td><td><div>8</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">542</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">543</td><td colspan="6"></td></tr><tr><td class="h">544 - 582</td><td colspan="5"></td><td class="s"><pre>=head2 sha256_file
+<tr><td class="h">649</td><td colspan="6"></td></tr><tr><td class="h">650</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub set_mtime {</td></tr>
+<tr><td class="h">651</td><td><div class="c3">3339</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L651">3339</a></div></td><td><div>53748</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $mtime) = @_;</td></tr>
+<tr><td class="h">652</td><td><div class="c3">3339</div></td><td></td><td></td><td></td><td><div>1706</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">653</td><td colspan="6"></td></tr><tr><td class="h">654</td><td><div class="c3">3339</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L654">100</a></div></td><td></td><td></td><td><div>2604</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1 unless defined $mtime;</td></tr>
+<tr><td class="h">655</td><td colspan="6"></td></tr><tr><td class="h">656</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Time::HiRes::utime returns the number of files changed rather than</td></tr>
+<tr><td class="h">657</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# dying, so a missing or foreign file shows up as 0 with $! set.</td></tr>
+<tr><td class="h">658</td><td><div class="c3">3309</div><div class="c3">3309</div></td><td></td><td></td><td></td><td><div>1821</div><div>15919</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $changed = eval { Time::HiRes::utime($mtime, $mtime, $path) };</td></tr>
+<tr><td class="h">659</td><td><div class="c3">3309</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L659">100</a></div></td><td></td><td></td><td><div>2961</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1 if $changed;</td></tr>
+<tr><td class="h">660</td><td><div class="c3">18</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L660">100</a></div></td><td></td><td></td><td><div>27</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; os_error() }) if defined $changed;</td></tr>
+<tr><td class="h">661</td><td colspan="6"></td></tr><tr><td class="h">662</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the &quot;unimplemented&quot; croak is expected; anything else is a real</td></tr>
+<tr><td class="h">663</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# failure, reported with the reason Time::HiRes gave.</td></tr>
+<tr><td class="h">664</td><td><div class="c3">13</div></td><td></td><td></td><td></td><td><div>8</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = $@;</td></tr>
+<tr><td class="h">665</td><td><div class="c3">13</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L665">100</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L665">67</a></div></td><td></td><td><div>42</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; strip_location($error) })</td></tr>
+<tr><td class="h">666</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless !ref $error &amp;&amp; $error =~ /unimplemented/i;</td></tr>
+<tr><td class="h">667</td><td colspan="6"></td></tr><tr><td class="h">668</td><td><div class="c3">8</div><div class="c3">8</div><div class="c3">5</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L668">100</a></div></td><td></td><td></td><td><div>6</div><div>36</div><div>648</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { utime(int($mtime), int($mtime), $path); 1 }</td></tr>
+<tr><td class="h">669</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;or throw(&#39;io.utime&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">670</td><td><div class="c3">5</div></td><td></td><td></td><td></td><td><div>6</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">671</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">672</td><td colspan="6"></td></tr><tr><td class="h">673 - 711</td><td colspan="5"></td><td class="s"><pre>=head2 sha256_file
 
 Purpose: hash a file&#39;s contents.
 
@@ -557,14 +680,14 @@ None; an unreadable file yields C&lt;undef&gt;.
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sha256_file(p) = sha256(FS(p))&nbsp;&nbsp;&nbsp;if p &acirc;&#136;&#136; dom FS &acirc;&#136;&sect; kind p = file &acirc;&#136;&sect; readable p
 
 =cut</pre></td></tr>
-<tr><td class="h">583</td><td colspan="6"></td></tr><tr><td class="h">584</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub sha256_file {</td></tr>
-<tr><td class="h">585</td><td><div class="c3">52</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L585">52</a></div></td><td><div>2469</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">586</td><td><div class="c3">52</div></td><td></td><td></td><td></td><td><div>42</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">587</td><td colspan="6"></td></tr><tr><td class="h">588</td><td><div class="c3">52</div></td><td></td><td></td><td></td><td><div>142</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $sha = Digest::SHA-&gt;new($SHA_BITS);</td></tr>
-<tr><td class="h">589</td><td><div class="c3">52</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L589">100</a></div></td><td></td><td><div>495</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $ok = -f $path &amp;&amp; eval { $sha-&gt;addfile($path, &#39;b&#39;); 1 };</td></tr>
-<tr><td class="h">590</td><td colspan="6"></td></tr><tr><td class="h">591</td><td><div class="c3">52</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L591">100</a></div></td><td></td><td></td><td><div>351</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $ok ? $sha-&gt;hexdigest() : undef;</td></tr>
-<tr><td class="h">592</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">593</td><td colspan="6"></td></tr><tr><td class="h">594 - 632</td><td colspan="5"></td><td class="s"><pre>=head2 list_dir
+<tr><td class="h">712</td><td colspan="6"></td></tr><tr><td class="h">713</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub sha256_file {</td></tr>
+<tr><td class="h">714</td><td><div class="c3">53</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L714">53</a></div></td><td><div>1572</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">715</td><td><div class="c3">53</div></td><td></td><td></td><td></td><td><div>36</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">716</td><td colspan="6"></td></tr><tr><td class="h">717</td><td><div class="c3">53</div></td><td></td><td></td><td></td><td><div>158</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $sha = Digest::SHA-&gt;new($SHA_BITS);</td></tr>
+<tr><td class="h">718</td><td><div class="c3">53</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L718">100</a></div></td><td></td><td><div>446</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $ok = -f $path &amp;&amp; eval { $sha-&gt;addfile($path, &#39;b&#39;); 1 };</td></tr>
+<tr><td class="h">719</td><td colspan="6"></td></tr><tr><td class="h">720</td><td><div class="c3">53</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L720">100</a></div></td><td></td><td></td><td><div>378</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $ok ? $sha-&gt;hexdigest() : undef;</td></tr>
+<tr><td class="h">721</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">722</td><td colspan="6"></td></tr><tr><td class="h">723 - 761</td><td colspan="5"></td><td class="s"><pre>=head2 list_dir
 
 Purpose: the entries of a directory.
 
@@ -603,19 +726,19 @@ None; an unreadable directory yields C&lt;undef&gt;.
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list_dir(d) = sort(children d \ {&quot;.&quot;, &quot;..&quot;})&nbsp;&nbsp;&nbsp;if readable d
 
 =cut</pre></td></tr>
-<tr><td class="h">633</td><td colspan="6"></td></tr><tr><td class="h">634</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub list_dir {</td></tr>
-<tr><td class="h">635</td><td><div class="c3">3380</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L635">3380</a></div></td><td><div>19406</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
-<tr><td class="h">636</td><td colspan="6"></td></tr><tr><td class="h">637</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# A missing or unreadable directory is an answer here, not an exception,</td></tr>
-<tr><td class="h">638</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# so autodie is switched off for this one call and $! is left for the</td></tr>
-<tr><td class="h">639</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# caller to report.</td></tr>
-<tr><td class="h">640</td><td><div class="c3">3380</div></td><td></td><td></td><td></td><td><div>2193</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $dh;</td></tr>
-<tr><td class="h">641</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div><div class="c3">3380</div><div class="c3">3380</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L641">542</a></div></td><td><div>243027</div><div>478</div><div>1995</div><div>1927</div><div>32775</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $opened = do { no autodie qw(opendir); opendir($dh, $directory) };</td></tr>
-<tr><td class="h">642</td><td><div class="c3">3380</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L642">100</a></div></td><td></td><td></td><td><div>3809</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return undef unless $opened;&nbsp;&nbsp;&nbsp;&nbsp;## no critic (Subroutines::ProhibitExplicitReturnUndef)</td></tr>
-<tr><td class="h">643</td><td colspan="6"></td></tr><tr><td class="h">644</td><td><div class="c3">3340</div><div class="c3">13653</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L644">100</a></div></td><td></td><td></td><td><div>31414</div><div>16076</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my @names = sort grep { $_ ne &#39;.&#39; &amp;&amp; $_ ne &#39;..&#39; } readdir($dh);</td></tr>
-<tr><td class="h">645</td><td><div class="c3">3340</div></td><td></td><td></td><td></td><td><div>5981</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;closedir $dh;</td></tr>
-<tr><td class="h">646</td><td colspan="6"></td></tr><tr><td class="h">647</td><td><div class="c3">3340</div></td><td></td><td></td><td></td><td><div>146198</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return \@names;</td></tr>
-<tr><td class="h">648</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">649</td><td colspan="6"></td></tr><tr><td class="h">650 - 695</td><td colspan="5"></td><td class="s"><pre>=head2 copy_preserving
+<tr><td class="h">762</td><td colspan="6"></td></tr><tr><td class="h">763</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub list_dir {</td></tr>
+<tr><td class="h">764</td><td><div class="c3">9745</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L764">9745</a></div></td><td><div>26072</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
+<tr><td class="h">765</td><td colspan="6"></td></tr><tr><td class="h">766</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# A missing or unreadable directory is an answer here, not an exception,</td></tr>
+<tr><td class="h">767</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# so autodie is switched off for this one call and $! is left for the</td></tr>
+<tr><td class="h">768</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# caller to report.</td></tr>
+<tr><td class="h">769</td><td><div class="c3">9745</div></td><td></td><td></td><td></td><td><div>4711</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $dh;</td></tr>
+<tr><td class="h">770</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div><div class="c3">9745</div><div class="c3">9745</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L770">846</a></div></td><td><div>371477</div><div>585</div><div>2646</div><div>4367</div><div>64877</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $opened = do { no autodie qw(opendir); opendir($dh, $directory) };</td></tr>
+<tr><td class="h">771</td><td><div class="c3">9745</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L771">100</a></div></td><td></td><td></td><td><div>8088</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return undef unless $opened;&nbsp;&nbsp;&nbsp;&nbsp;## no critic (Subroutines::ProhibitExplicitReturnUndef)</td></tr>
+<tr><td class="h">772</td><td colspan="6"></td></tr><tr><td class="h">773</td><td><div class="c3">9705</div><div class="c3">66170</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L773">100</a></div></td><td></td><td></td><td><div>76380</div><div>54717</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my @names = sort grep { $_ ne &#39;.&#39; &amp;&amp; $_ ne &#39;..&#39; } readdir($dh);</td></tr>
+<tr><td class="h">774</td><td><div class="c3">9705</div></td><td></td><td></td><td></td><td><div>13136</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;closedir $dh;</td></tr>
+<tr><td class="h">775</td><td colspan="6"></td></tr><tr><td class="h">776</td><td><div class="c3">9705</div></td><td></td><td></td><td></td><td><div>250869</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return \@names;</td></tr>
+<tr><td class="h">777</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">778</td><td colspan="6"></td></tr><tr><td class="h">779 - 824</td><td colspan="5"></td><td class="s"><pre>=head2 copy_preserving
 
 Purpose: copy one regular file, keeping its mode and mtime.
 
@@ -661,17 +784,17 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(dst?) = FS(src?) &acirc;&#136;&sect; mtime&#39;(dst?) = mtime(src?) &acirc;&#136;&sect; mode&#39;(dst?) = mode(src?)
 
 =cut</pre></td></tr>
-<tr><td class="h">696</td><td colspan="6"></td></tr><tr><td class="h">697</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub copy_preserving {</td></tr>
-<tr><td class="h">698</td><td><div class="c3">107</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L698">107</a></div></td><td><div>1899</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($source, $destination, $stat) = @_;</td></tr>
-<tr><td class="h">699</td><td colspan="6"></td></tr><tr><td class="h">700</td><td><div class="c3">107</div><div class="c3">100</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L700">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L700">100</a></div></td><td></td><td><div>646</div><div>168</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$stat = [ Time::HiRes::stat($source) ] unless ref($stat) eq &#39;ARRAY&#39; &amp;&amp; @{$stat};</td></tr>
-<tr><td class="h">701</td><td><div class="c3">107</div></td><td></td><td></td><td></td><td><div>1385</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(dirname($destination));</td></tr>
-<tr><td class="h">702</td><td colspan="6"></td></tr><tr><td class="h">703</td><td><div class="c3">107</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L703">100</a></div></td><td></td><td></td><td><div>232</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;File::Copy::copy($source, $destination)</td></tr>
-<tr><td class="h">704</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;or throw(&#39;io.copy&#39;, { from =&gt; $source, to =&gt; $destination, error =&gt; &quot;$!&quot; });</td></tr>
-<tr><td class="h">705</td><td colspan="6"></td></tr><tr><td class="h">706</td><td><div class="c3">101</div></td><td><div class="c0" title="T/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L706">50</a></div></td><td></td><td></td><td><div>10955</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($stat-&gt;[$STAT_MODE] &amp; $MODE_MASK, $destination) if $HAS_MODES;</td></tr>
-<tr><td class="h">707</td><td><div class="c3">101</div></td><td></td><td></td><td></td><td><div>3077</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;utime($stat-&gt;[$STAT_MTIME], $stat-&gt;[$STAT_MTIME], $destination);</td></tr>
-<tr><td class="h">708</td><td colspan="6"></td></tr><tr><td class="h">709</td><td><div class="c3">101</div></td><td></td><td></td><td></td><td><div>2780</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">710</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">711</td><td colspan="6"></td></tr><tr><td class="h">712 - 758</td><td colspan="5"></td><td class="s"><pre>=head2 append_line
+<tr><td class="h">825</td><td colspan="6"></td></tr><tr><td class="h">826</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub copy_preserving {</td></tr>
+<tr><td class="h">827</td><td><div class="c3">108</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L827">108</a></div></td><td><div>1493</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($source, $destination, $stat) = @_;</td></tr>
+<tr><td class="h">828</td><td colspan="6"></td></tr><tr><td class="h">829</td><td><div class="c3">108</div><div class="c3">101</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L829">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L829">100</a></div></td><td></td><td><div>213</div><div>146</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$stat = [ Time::HiRes::stat($source) ] unless ref($stat) eq &#39;ARRAY&#39; &amp;&amp; @{$stat};</td></tr>
+<tr><td class="h">830</td><td><div class="c3">108</div></td><td></td><td></td><td></td><td><div>1121</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(dirname($destination));</td></tr>
+<tr><td class="h">831</td><td colspan="6"></td></tr><tr><td class="h">832</td><td><div class="c3">108</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L832">100</a></div></td><td></td><td></td><td><div>205</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;File::Copy::copy($source, $destination)</td></tr>
+<tr><td class="h">833</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;or throw(&#39;io.copy&#39;, { from =&gt; $source, to =&gt; $destination, error =&gt; &quot;$!&quot; });</td></tr>
+<tr><td class="h">834</td><td colspan="6"></td></tr><tr><td class="h">835</td><td><div class="c3">102</div></td><td><div class="c0" title="T/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L835">50</a></div></td><td></td><td></td><td><div>10368</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;chmod($stat-&gt;[$STAT_MODE] &amp; $MODE_MASK, $destination) if $HAS_MODES;</td></tr>
+<tr><td class="h">836</td><td><div class="c3">102</div></td><td></td><td></td><td></td><td><div>2402</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;utime($stat-&gt;[$STAT_MTIME], $stat-&gt;[$STAT_MTIME], $destination);</td></tr>
+<tr><td class="h">837</td><td colspan="6"></td></tr><tr><td class="h">838</td><td><div class="c3">102</div></td><td></td><td></td><td></td><td><div>2603</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">839</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">840</td><td colspan="6"></td></tr><tr><td class="h">841 - 887</td><td colspan="5"></td><td class="s"><pre>=head2 append_line
 
 Purpose: append one line to a log or journal.
 
@@ -718,18 +841,18 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(path?) = old &acirc;&#129;&#128; sep &acirc;&#129;&#128; line? &acirc;&#129;&#128; &quot;\n&quot;
 
 =cut</pre></td></tr>
-<tr><td class="h">759</td><td colspan="6"></td></tr><tr><td class="h">760</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub append_line {</td></tr>
-<tr><td class="h">761</td><td><div class="c3">1402</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L761">1402</a></div></td><td><div>10804</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $line) = @_;</td></tr>
-<tr><td class="h">762</td><td><div class="c3">1402</div></td><td></td><td></td><td></td><td><div>1609</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">763</td><td colspan="6"></td></tr><tr><td class="h">764</td><td><div class="c3">1402</div></td><td></td><td></td><td></td><td><div>34847</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(dirname($path));</td></tr>
-<tr><td class="h">765</td><td><div class="c3">1402</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L765">100</a></div></td><td></td><td></td><td><div>3722</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $prefix = _ends_mid_line($path) ? &quot;\n&quot; : &#39;&#39;;</td></tr>
-<tr><td class="h">766</td><td colspan="6"></td></tr><tr><td class="h">767</td><td><div class="c3">1402</div></td><td></td><td></td><td></td><td><div>1973</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&gt;&gt;&#39;);</td></tr>
-<tr><td class="h">768</td><td><div class="c3">1399</div><div class="c3">1399</div></td><td></td><td></td><td></td><td><div>1423</div><div>5256</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $written = print {$fh} $prefix, $line, &quot;\n&quot;;</td></tr>
-<tr><td class="h">769</td><td><div class="c3">1399</div><div class="c3">1399</div><div class="c3">1395</div></td><td></td><td></td><td></td><td><div>2621</div><div>1878</div><div>31356</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $closed&nbsp;&nbsp;= eval { close $fh; 1 };</td></tr>
-<tr><td class="h">770</td><td><div class="c3">1399</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L770">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L770">100</a></div></td><td></td><td><div>5023</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.append&#39;, { path =&gt; $path, error =&gt; os_error($@) }) unless $written &amp;&amp; $closed;</td></tr>
-<tr><td class="h">771</td><td colspan="6"></td></tr><tr><td class="h">772</td><td><div class="c3">1395</div></td><td></td><td></td><td></td><td><div>2396</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">773</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">774</td><td colspan="6"></td></tr><tr><td class="h">775 - 814</td><td colspan="5"></td><td class="s"><pre>=head2 ensure_dir
+<tr><td class="h">888</td><td colspan="6"></td></tr><tr><td class="h">889</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub append_line {</td></tr>
+<tr><td class="h">890</td><td><div class="c3">5090</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L890">5090</a></div></td><td><div>13408</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path, $line) = @_;</td></tr>
+<tr><td class="h">891</td><td><div class="c3">5090</div></td><td></td><td></td><td></td><td><div>4180</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">892</td><td colspan="6"></td></tr><tr><td class="h">893</td><td><div class="c3">5090</div></td><td></td><td></td><td></td><td><div>77301</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(dirname($path));</td></tr>
+<tr><td class="h">894</td><td><div class="c3">5090</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L894">100</a></div></td><td></td><td></td><td><div>8875</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $prefix = _ends_mid_line($path) ? &quot;\n&quot; : &#39;&#39;;</td></tr>
+<tr><td class="h">895</td><td colspan="6"></td></tr><tr><td class="h">896</td><td><div class="c3">5090</div></td><td></td><td></td><td></td><td><div>5007</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&gt;&gt;&#39;);</td></tr>
+<tr><td class="h">897</td><td><div class="c3">5087</div><div class="c3">5087</div></td><td></td><td></td><td></td><td><div>3339</div><div>10254</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $written = print {$fh} $prefix, $line, &quot;\n&quot;;</td></tr>
+<tr><td class="h">898</td><td><div class="c3">5087</div><div class="c3">5087</div><div class="c3">5083</div></td><td></td><td></td><td></td><td><div>4035</div><div>5498</div><div>77074</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $closed&nbsp;&nbsp;= eval { close $fh; 1 };</td></tr>
+<tr><td class="h">899</td><td><div class="c3">5087</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L899">100</a></div></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L899">100</a></div></td><td></td><td><div>10107</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.append&#39;, { path =&gt; $path, error =&gt; os_error($@) }) unless $written &amp;&amp; $closed;</td></tr>
+<tr><td class="h">900</td><td colspan="6"></td></tr><tr><td class="h">901</td><td><div class="c3">5083</div></td><td></td><td></td><td></td><td><div>5948</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">902</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">903</td><td colspan="6"></td></tr><tr><td class="h">904 - 947</td><td colspan="5"></td><td class="s"><pre>=head2 ensure_dir
 
 Purpose: make sure a directory exists.
 
@@ -737,7 +860,10 @@ Args: C&lt;$directory&gt;.
 
 Returns: C&lt;$directory&gt;.
 
-Side Effects: creates it and any missing parents.
+Side Effects: creates it and any missing parents, and flushes the directory
+that holds each new one (or leaves that to an open L&lt;/defer_dir_syncs&gt;
+batch), so a file later flushed inside it cannot lose its directory in a
+power cut.
 
 Usage:
 
@@ -761,77 +887,189 @@ Usage:
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Key&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Meaning&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Resolution
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.mkdir&nbsp;&nbsp;&nbsp;the directory cannot be created&nbsp;&nbsp;check permissions
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;io.sync&nbsp;&nbsp;&nbsp;&nbsp;the disk refused to flush it&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check the disk
 
 =head3 FORMAL SPECIFICATION
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&Icirc;&#148;FS
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;d? : PATH
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;kind&#39;(d?) = dir &acirc;&#136;&sect; &acirc;&#136;&#128; a : ancestors d? &acirc;&#128;&cent; kind&#39;(a) = dir
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;kind&#39;(d?) = dir &acirc;&#136;&sect; kind_Disk&#39;(d?) = dir &acirc;&#136;&sect; &acirc;&#136;&#128; a : ancestors d? &acirc;&#128;&cent; kind&#39;(a) = dir
 
 =cut</pre></td></tr>
-<tr><td class="h">815</td><td colspan="6"></td></tr><tr><td class="h">816</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub ensure_dir {</td></tr>
-<tr><td class="h">817</td><td><div class="c3">7148</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L817">7148</a></div></td><td><div>21572</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
-<tr><td class="h">818</td><td colspan="6"></td></tr><tr><td class="h">819</td><td><div class="c3">7148</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L819">100</a></div></td><td></td><td></td><td><div>31715</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (-d $directory) {</td></tr>
-<tr><td class="h">820</td><td><div class="c3">1927</div></td><td></td><td></td><td></td><td><div>146900</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;make_path($directory, { error =&gt; \my $errors });</td></tr>
-<tr><td class="h">821</td><td><div class="c3">1927</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L821">100</a></div></td><td></td><td></td><td><div>6706</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.mkdir&#39;, { path =&gt; $directory, error =&gt; _path_error($errors) })</td></tr>
-<tr><td class="h">822</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless -d $directory;</td></tr>
-<tr><td class="h">823</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">824</td><td colspan="6"></td></tr><tr><td class="h">825</td><td><div class="c3">7124</div></td><td></td><td></td><td></td><td><div>5553</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $directory;</td></tr>
-<tr><td class="h">826</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">827</td><td colspan="6"></td></tr><tr><td class="h">828</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _rename_or_discard</td></tr>
-<tr><td class="h">829</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rename a temporary file over its target.</td></tr>
-<tr><td class="h">830</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$temp exists; $target&#39;s directory exists.</td></tr>
-<tr><td class="h">831</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1, or raises io.rename after removing $temp.</td></tr>
-<tr><td class="h">832</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: $temp disappears either way.</td></tr>
-<tr><td class="h">833</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _rename_or_discard :Private {</td></tr>
-<tr><td class="h">834</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L834">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($temp, $target) = @_;</td></tr>
-<tr><td class="h">835</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">836</td><td colspan="6"></td></tr><tr><td class="h">837</td><td><div class="c0">0</div><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L837">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (eval { rename $temp, $target; 1 }) {</td></tr>
-<tr><td class="h">838</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = os_error($@);</td></tr>
-<tr><td class="h">839</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
-<tr><td class="h">840</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.rename&#39;, { from =&gt; $temp, to =&gt; $target, error =&gt; $error });</td></tr>
-<tr><td class="h">841</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">842</td><td colspan="6"></td></tr><tr><td class="h">843</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">844</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L844">542</a></div></td><td><div>154786</div><div>447</div><div>8923</div></td><td class="s">}</td></tr>
-<tr><td class="h">845</td><td colspan="6"></td></tr><tr><td class="h">846</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _discard</td></tr>
-<tr><td class="h">847</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;best-effort removal of a temporary file after a failure.</td></tr>
-<tr><td class="h">848</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path may or may not exist.</td></tr>
-<tr><td class="h">849</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1.</td></tr>
-<tr><td class="h">850</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: removes $path when it can; never raises, so the original</td></tr>
-<tr><td class="h">851</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;error is the one the caller reports.</td></tr>
-<tr><td class="h">852</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _discard :Private {</td></tr>
-<tr><td class="h">853</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L853">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">854</td><td colspan="6"></td></tr><tr><td class="h">855</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div><div class="c0">0</div><div class="c0">0</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L855">542</a></div></td><td><div>127680</div><div>400</div><div>854</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ no autodie qw(unlink); unlink $path }</td></tr>
-<tr><td class="h">856</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">857</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L857">542</a></div></td><td><div>41486</div><div>371</div><div>3372</div></td><td class="s">}</td></tr>
-<tr><td class="h">858</td><td colspan="6"></td></tr><tr><td class="h">859</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _ends_mid_line</td></tr>
-<tr><td class="h">860</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;detect a log or journal whose last line was torn by a kill.</td></tr>
-<tr><td class="h">861</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path may or may not exist.</td></tr>
-<tr><td class="h">862</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1 when the file is non-empty and its last byte is not</td></tr>
-<tr><td class="h">863</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a newline, otherwise 0.</td></tr>
-<tr><td class="h">864</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
-<tr><td class="h">865</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _ends_mid_line :Private {</td></tr>
-<tr><td class="h">866</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L866">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">867</td><td colspan="6"></td></tr><tr><td class="h">868</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L868">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 0 unless -s $path;</td></tr>
-<tr><td class="h">869</td><td colspan="6"></td></tr><tr><td class="h">870</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&lt;&#39;);</td></tr>
-<tr><td class="h">871</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the final byte matters.</td></tr>
-<tr><td class="h">872</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;seek($fh, -1, SEEK_END);</td></tr>
-<tr><td class="h">873</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read($fh, my $last, 1);</td></tr>
-<tr><td class="h">874</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close $fh;</td></tr>
-<tr><td class="h">875</td><td colspan="6"></td></tr><tr><td class="h">876</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L876">0</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L876">0</a></div></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $last &amp;&amp; $last ne &quot;\n&quot;) ? 1 : 0;</td></tr>
-<tr><td class="h">877</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L877">542</a></div></td><td><div>123322</div><div>409</div><div>2877</div></td><td class="s">}</td></tr>
-<tr><td class="h">878</td><td colspan="6"></td></tr><tr><td class="h">879</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _path_error</td></tr>
-<tr><td class="h">880</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the first reason File::Path recorded, for an io.mkdir message.</td></tr>
-<tr><td class="h">881</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$errors is File::Path&#39;s error arrayref (may be undef or empty).</td></tr>
-<tr><td class="h">882</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the reason text, or the current $! when there is none.</td></tr>
-<tr><td class="h">883</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
-<tr><td class="h">884</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _path_error :Private {</td></tr>
-<tr><td class="h">885</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L885">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($errors) = @_;</td></tr>
-<tr><td class="h">886</td><td colspan="6"></td></tr><tr><td class="h">887</td><td><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L887">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($first) = @{ $errors || [] };</td></tr>
-<tr><td class="h">888</td><td><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L888">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($reason) = $first ? values %{$first} : ();</td></tr>
-<tr><td class="h">889</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L889">0</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L889">0</a></div></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return defined $reason &amp;&amp; length $reason ? $reason : &quot;$!&quot;;</td></tr>
-<tr><td class="h">890</td><td><div class="c3">542</div><div class="c3">542</div><div class="c3">542</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L890">542</a></div></td><td><div>115264</div><div>414</div><div>2529</div></td><td class="s">}</td></tr>
-<tr><td class="h">891</td><td colspan="6"></td></tr><tr><td class="h">892</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
-<tr><td class="h">893</td><td colspan="6"></td></tr></table>
+<tr><td class="h">948</td><td colspan="6"></td></tr><tr><td class="h">949</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub ensure_dir {</td></tr>
+<tr><td class="h">950</td><td><div class="c3">19247</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L950">19247</a></div></td><td><div>27445</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($directory) = @_;</td></tr>
+<tr><td class="h">951</td><td colspan="6"></td></tr><tr><td class="h">952</td><td><div class="c3">19247</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L952">100</a></div></td><td></td><td></td><td><div>68544</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (-d $directory) {</td></tr>
+<tr><td class="h">953</td><td><div class="c3">2997</div></td><td></td><td></td><td></td><td><div>249602</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my @made = make_path($directory, { error =&gt; \my $errors });</td></tr>
+<tr><td class="h">954</td><td><div class="c3">2997</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L954">100</a></div></td><td></td><td></td><td><div>8965</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.mkdir&#39;, { path =&gt; $directory, error =&gt; _path_error($errors) })</td></tr>
+<tr><td class="h">955</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless -d $directory;</td></tr>
+<tr><td class="h">956</td><td><div class="c3">2973</div><div class="c3">4695</div></td><td></td><td></td><td></td><td><div>2671</div><div>26108</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my %parents = map { dirname($_) =&gt; 1 } @made;</td></tr>
+<tr><td class="h">957</td><td><div class="c3">2973</div></td><td></td><td></td><td></td><td><div>6859</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_dir_soon($_) for sort keys %parents;</td></tr>
+<tr><td class="h">958</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">959</td><td colspan="6"></td></tr><tr><td class="h">960</td><td><div class="c3">19223</div></td><td></td><td></td><td></td><td><div>12167</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $directory;</td></tr>
+<tr><td class="h">961</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">962</td><td colspan="6"></td></tr><tr><td class="h">963</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _open_for_sync</td></tr>
+<tr><td class="h">964</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reopen a written, closed file so it can be flushed.</td></tr>
+<tr><td class="h">965</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path exists.</td></tr>
+<tr><td class="h">966</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the handle.</td></tr>
+<tr><td class="h">967</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: raises io.read when it cannot be opened.&nbsp;&nbsp;Not exported: open_file</td></tr>
+<tr><td class="h">968</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;refuses &quot;+&lt;&quot;, which Windows needs here.</td></tr>
+<tr><td class="h">969</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _open_for_sync :Private {</td></tr>
+<tr><td class="h">970</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L970">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">971</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its eval must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">972</td><td colspan="6"></td></tr><tr><td class="h">973</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh;</td></tr>
+<tr><td class="h">974</td><td><div class="c0">0</div><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L974">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;eval { open $fh, $SYNC_OPEN, $path; 1 } or throw(&#39;io.read&#39;, { path =&gt; $path, error =&gt; os_error($@) });</td></tr>
+<tr><td class="h">975</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $fh;</td></tr>
+<tr><td class="h">976</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L976">846</a></div></td><td><div>206774</div><div>696</div><div>15787</div></td><td class="s">}</td></tr>
+<tr><td class="h">977</td><td colspan="6"></td></tr><tr><td class="h">978</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _sync_handle</td></tr>
+<tr><td class="h">979</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush a file&#39;s data from the OS cache to the disk.</td></tr>
+<tr><td class="h">980</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$fh is open on it (a directory&#39;s included), and anything written</td></tr>
+<tr><td class="h">981</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;through it has been flushed; $path names it for the message.</td></tr>
+<tr><td class="h">982</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1 when flushed, 0 when the OS or file system cannot</td></tr>
+<tr><td class="h">983</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush (a Perl without fsync, or a file system that refuses it).</td></tr>
+<tr><td class="h">984</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: raises io.sync for any other failure: the data may not be on</td></tr>
+<tr><td class="h">985</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the disk, so nothing may be recorded as if it were.</td></tr>
+<tr><td class="h">986</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _sync_handle :Private {</td></tr>
+<tr><td class="h">987</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L987">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($fh, $path) = @_;</td></tr>
+<tr><td class="h">988</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its eval must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">989</td><td colspan="6"></td></tr><tr><td class="h">990</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# IO::Handle::sync croaks where Perl was built without fsync.&nbsp;&nbsp;It works on</td></tr>
+<tr><td class="h">991</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# any handle, a read-only one or a directory&#39;s included.</td></tr>
+<tr><td class="h">992</td><td><div class="c0">0</div><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $synced = eval { $fh-&gt;sync() };</td></tr>
+<tr><td class="h">993</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L993">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1 if $synced;</td></tr>
+<tr><td class="h">994</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L994">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = $@ ? strip_location($@) : os_error();</td></tr>
+<tr><td class="h">995</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L995">0</a></div><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L995">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 0 if $@ ? $@ =~ /not implemented/ : _cannot_sync();</td></tr>
+<tr><td class="h">996</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.sync&#39;, { path =&gt; $path, error =&gt; $error });</td></tr>
+<tr><td class="h">997</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L997">846</a></div></td><td><div>211794</div><div>579</div><div>4308</div></td><td class="s">}</td></tr>
+<tr><td class="h">998</td><td colspan="6"></td></tr><tr><td class="h">999</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _sync_dir</td></tr>
+<tr><td class="h">1000</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush a directory&#39;s entries to the disk, so a rename or a new</td></tr>
+<tr><td class="h">1001</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name in it survives a power cut.</td></tr>
+<tr><td class="h">1002</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$dir is a directory.</td></tr>
+<tr><td class="h">1003</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1 when flushed, 0 when the platform cannot (Windows, or</td></tr>
+<tr><td class="h">1004</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a directory that cannot be opened for reading).</td></tr>
+<tr><td class="h">1005</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: raises io.sync when the flush itself fails.</td></tr>
+<tr><td class="h">1006</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _sync_dir :Private {</td></tr>
+<tr><td class="h">1007</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1007">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($dir) = @_;</td></tr>
+<tr><td class="h">1008</td><td colspan="6"></td></tr><tr><td class="h">1009</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1009">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 0 unless $CAN_SYNC_DIRS;</td></tr>
+<tr><td class="h">1010</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $dh;</td></tr>
+<tr><td class="h">1011</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</td></tr>
+<tr><td class="h">1012</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div><div class="c0">0</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1012">846</a></div></td><td><div>139129</div><div>549</div><div>1587</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;no autodie qw(sysopen);</td></tr>
+<tr><td class="h">1013</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1013">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sysopen($dh, $dir, O_RDONLY) or return 0;</td></tr>
+<tr><td class="h">1014</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">1015</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $synced = _sync_handle($dh, $dir);</td></tr>
+<tr><td class="h">1016</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close $dh;</td></tr>
+<tr><td class="h">1017</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $synced;</td></tr>
+<tr><td class="h">1018</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1018">846</a></div></td><td><div>67761</div><div>557</div><div>3760</div></td><td class="s">}</td></tr>
+<tr><td class="h">1019</td><td colspan="6"></td></tr><tr><td class="h">1020</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _cannot_sync</td></tr>
+<tr><td class="h">1021</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;whether $! says the platform cannot flush, rather than that a</td></tr>
+<tr><td class="h">1022</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush failed.</td></tr>
+<tr><td class="h">1023</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$! is set by the failed fsync.</td></tr>
+<tr><td class="h">1024</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1 or 0.</td></tr>
+<tr><td class="h">1025</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">1026</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _cannot_sync :Private {</td></tr>
+<tr><td class="h">1027</td><td><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1027">0</a></div></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1027">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (grep { $!{$_} } @CANNOT_SYNC) ? 1 : 0;</td></tr>
+<tr><td class="h">1028</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1028">846</a></div></td><td><div>134608</div><div>762</div><div>2702</div></td><td class="s">}</td></tr>
+<tr><td class="h">1029</td><td colspan="6"></td></tr><tr><td class="h">1030</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _sync_dir_soon</td></tr>
+<tr><td class="h">1031</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush a directory now, or record it in every open batch.</td></tr>
+<tr><td class="h">1032</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$dir is a directory.</td></tr>
+<tr><td class="h">1033</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1.</td></tr>
+<tr><td class="h">1034</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: as _sync_dir when no batch is open.</td></tr>
+<tr><td class="h">1035</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _sync_dir_soon :Private {</td></tr>
+<tr><td class="h">1036</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1036">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($dir) = @_;</td></tr>
+<tr><td class="h">1037</td><td colspan="6"></td></tr><tr><td class="h">1038</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1038">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (@BATCHES) {</td></tr>
+<tr><td class="h">1039</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$_-&gt;{$dir} = 1 for @BATCHES;</td></tr>
+<tr><td class="h">1040</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {</td></tr>
+<tr><td class="h">1041</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_dir($dir);</td></tr>
+<tr><td class="h">1042</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">1043</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">1044</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1044">846</a></div></td><td><div>134624</div><div>596</div><div>2481</div></td><td class="s">}</td></tr>
+<tr><td class="h">1045</td><td colspan="6"></td></tr><tr><td class="h">1046</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _end_batch</td></tr>
+<tr><td class="h">1047</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;take a batch&#39;s directory set out of the open ones.</td></tr>
+<tr><td class="h">1048</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$dirs is the set defer_dir_syncs made.</td></tr>
+<tr><td class="h">1049</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1.</td></tr>
+<tr><td class="h">1050</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: changes @BATCHES.</td></tr>
+<tr><td class="h">1051</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _end_batch :Private {</td></tr>
+<tr><td class="h">1052</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1052">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($dirs) = @_;</td></tr>
+<tr><td class="h">1053</td><td colspan="6"></td></tr><tr><td class="h">1054</td><td><div class="c0">0</div><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@BATCHES = grep { $_ != $dirs } @BATCHES;</td></tr>
+<tr><td class="h">1055</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">1056</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1056">846</a></div></td><td><div>125325</div><div>515</div><div>2286</div></td><td class="s">}</td></tr>
+<tr><td class="h">1057</td><td colspan="6"></td></tr><tr><td class="h">1058</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _rename_or_discard</td></tr>
+<tr><td class="h">1059</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rename a temporary file over its target.</td></tr>
+<tr><td class="h">1060</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$temp exists; $target&#39;s directory exists.</td></tr>
+<tr><td class="h">1061</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1, or raises io.rename after removing $temp.</td></tr>
+<tr><td class="h">1062</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: $temp disappears either way.</td></tr>
+<tr><td class="h">1063</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _rename_or_discard :Private {</td></tr>
+<tr><td class="h">1064</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1064">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($temp, $target) = @_;</td></tr>
+<tr><td class="h">1065</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">1066</td><td colspan="6"></td></tr><tr><td class="h">1067</td><td><div class="c0">0</div><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1067">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (eval { rename $temp, $target; 1 }) {</td></tr>
+<tr><td class="h">1068</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $error = os_error($@);</td></tr>
+<tr><td class="h">1069</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_discard($temp);</td></tr>
+<tr><td class="h">1070</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;io.rename&#39;, { from =&gt; $temp, to =&gt; $target, error =&gt; $error });</td></tr>
+<tr><td class="h">1071</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">1072</td><td colspan="6"></td></tr><tr><td class="h">1073</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">1074</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1074">846</a></div></td><td><div>134285</div><div>542</div><div>2293</div></td><td class="s">}</td></tr>
+<tr><td class="h">1075</td><td colspan="6"></td></tr><tr><td class="h">1076</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _discard</td></tr>
+<tr><td class="h">1077</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;best-effort removal of a temporary file after a failure.</td></tr>
+<tr><td class="h">1078</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path may or may not exist.</td></tr>
+<tr><td class="h">1079</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1.</td></tr>
+<tr><td class="h">1080</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: removes $path when it can; never raises, so the original</td></tr>
+<tr><td class="h">1081</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;error is the one the caller reports.</td></tr>
+<tr><td class="h">1082</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _discard :Private {</td></tr>
+<tr><td class="h">1083</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1083">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">1084</td><td colspan="6"></td></tr><tr><td class="h">1085</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div><div class="c0">0</div><div class="c0">0</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1085">846</a></div></td><td><div>122339</div><div>542</div><div>1273</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ no autodie qw(unlink); unlink $path }</td></tr>
+<tr><td class="h">1086</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">1087</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1087">846</a></div></td><td><div>50727</div><div>675</div><div>2805</div></td><td class="s">}</td></tr>
+<tr><td class="h">1088</td><td colspan="6"></td></tr><tr><td class="h">1089</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _ends_mid_line</td></tr>
+<tr><td class="h">1090</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;detect a log or journal whose last line was torn by a kill.</td></tr>
+<tr><td class="h">1091</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path may or may not exist.</td></tr>
+<tr><td class="h">1092</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1 when the file is non-empty and its last byte is not</td></tr>
+<tr><td class="h">1093</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a newline, otherwise 0.</td></tr>
+<tr><td class="h">1094</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">1095</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _ends_mid_line :Private {</td></tr>
+<tr><td class="h">1096</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1096">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">1097</td><td colspan="6"></td></tr><tr><td class="h">1098</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1098">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 0 unless -s $path;</td></tr>
+<tr><td class="h">1099</td><td colspan="6"></td></tr><tr><td class="h">1100</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $fh = open_file($path, &#39;&lt;&#39;);</td></tr>
+<tr><td class="h">1101</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Only the final byte matters.</td></tr>
+<tr><td class="h">1102</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;seek($fh, -1, SEEK_END);</td></tr>
+<tr><td class="h">1103</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read($fh, my $last, 1);</td></tr>
+<tr><td class="h">1104</td><td><div class="c0">0</div></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;close $fh;</td></tr>
+<tr><td class="h">1105</td><td colspan="6"></td></tr><tr><td class="h">1106</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1106">0</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L1106">0</a></div></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $last &amp;&amp; $last ne &quot;\n&quot;) ? 1 : 0;</td></tr>
+<tr><td class="h">1107</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1107">846</a></div></td><td><div>138550</div><div>547</div><div>2600</div></td><td class="s">}</td></tr>
+<tr><td class="h">1108</td><td colspan="6"></td></tr><tr><td class="h">1109</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _path_error</td></tr>
+<tr><td class="h">1110</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the first reason File::Path recorded, for an io.mkdir message.</td></tr>
+<tr><td class="h">1111</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$errors is File::Path&#39;s error arrayref (may be undef or empty).</td></tr>
+<tr><td class="h">1112</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the reason text, or the current $! when there is none.</td></tr>
+<tr><td class="h">1113</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">1114</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _path_error :Private {</td></tr>
+<tr><td class="h">1115</td><td><div class="c0">0</div></td><td></td><td></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1115">0</a></div></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($errors) = @_;</td></tr>
+<tr><td class="h">1116</td><td colspan="6"></td></tr><tr><td class="h">1117</td><td><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1117">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($first) = @{ $errors || [] };</td></tr>
+<tr><td class="h">1118</td><td><div class="c0">0</div><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1118">0</a></div></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($reason) = $first ? values %{$first} : ();</td></tr>
+<tr><td class="h">1119</td><td><div class="c0">0</div></td><td><div class="c0" title="-/-"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1119">0</a></div></td><td><div class="c0"><a href="blib-lib-App-FileSync-IO-pm--condition.html#L1119">0</a></div></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return defined $reason &amp;&amp; length $reason ? $reason : &quot;$!&quot;;</td></tr>
+<tr><td class="h">1120</td><td><div class="c3">846</div><div class="c3">846</div><div class="c3">846</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1120">846</a></div></td><td><div>134050</div><div>598</div><div>7827</div></td><td class="s">}</td></tr>
+<tr><td class="h">1121</td><td colspan="6"></td></tr><tr><td class="h">1122</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The object defer_dir_syncs returns.&nbsp;&nbsp;Its methods are compiled in this</td></tr>
+<tr><td class="h">1123</td><td></td><td></td><td></td><td></td><td></td><td class="s"># package, so they may call its private subs, and nothing else touches</td></tr>
+<tr><td class="h">1124</td><td></td><td></td><td></td><td></td><td></td><td class="s"># @BATCHES.</td></tr>
+<tr><td class="h">1125</td><td colspan="6"></td></tr><tr><td class="h">1126</td><td></td><td></td><td></td><td></td><td></td><td class="s"># flush</td></tr>
+<tr><td class="h">1127</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flush each directory recorded since the batch opened, and end it.</td></tr>
+<tr><td class="h">1128</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;none.</td></tr>
+<tr><td class="h">1129</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the number of directories flushed (0 if already ended).</td></tr>
+<tr><td class="h">1130</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: flushes directories; raises io.sync when one fails.</td></tr>
+<tr><td class="h">1131</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub App::FileSync::IO::DirBatch::flush {</td></tr>
+<tr><td class="h">1132</td><td><div class="c3">1044</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1132">1044</a></div></td><td><div>2236</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self) = @_;</td></tr>
+<tr><td class="h">1133</td><td colspan="6"></td></tr><tr><td class="h">1134</td><td><div class="c3">1044</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1134">100</a></div></td><td></td><td></td><td><div>2995</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $dirs = delete $self-&gt;{dirs} or return 0;</td></tr>
+<tr><td class="h">1135</td><td><div class="c3">1043</div></td><td></td><td></td><td></td><td><div>3583</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_end_batch($dirs);</td></tr>
+<tr><td class="h">1136</td><td><div class="c3">1043</div><div class="c3">1043</div></td><td></td><td></td><td></td><td><div>989</div><div>2889</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_sync_dir($_) for sort keys %{$dirs};</td></tr>
+<tr><td class="h">1137</td><td><div class="c3">1043</div><div class="c3">1043</div></td><td></td><td></td><td></td><td><div>920</div><div>1386</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return scalar keys %{$dirs};</td></tr>
+<tr><td class="h">1138</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">1139</td><td colspan="6"></td></tr><tr><td class="h">1140</td><td></td><td></td><td></td><td></td><td></td><td class="s"># DESTROY</td></tr>
+<tr><td class="h">1141</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end a batch that was dropped without flush.</td></tr>
+<tr><td class="h">1142</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;none.</td></tr>
+<tr><td class="h">1143</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;none.</td></tr>
+<tr><td class="h">1144</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: changes @BATCHES; flushes nothing.</td></tr>
+<tr><td class="h">1145</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub App::FileSync::IO::DirBatch::DESTROY {</td></tr>
+<tr><td class="h">1146</td><td><div class="c3">1208</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-IO-pm--subroutine.html#L1146">1208</a></div></td><td><div>4772</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self) = @_;</td></tr>
+<tr><td class="h">1147</td><td colspan="6"></td></tr><tr><td class="h">1148</td><td><div class="c3">1208</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-IO-pm--branch.html#L1148">100</a></div></td><td></td><td></td><td><div>2849</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_end_batch($self-&gt;{dirs}) if $self-&gt;{dirs};</td></tr>
+<tr><td class="h">1149</td><td><div class="c3">1208</div></td><td></td><td></td><td></td><td><div>27629</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td></tr>
+<tr><td class="h">1150</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">1151</td><td colspan="6"></td></tr><tr><td class="h">1152</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
+<tr><td class="h">1153</td><td colspan="6"></td></tr></table>
 </body>
 </html>

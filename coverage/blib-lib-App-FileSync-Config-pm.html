@@ -28,43 +28,48 @@ https://pjcj.net
 <tr><td class="h">1</td><td></td><td></td><td></td><td></td><td></td><td class="s">package App::FileSync::Config;</td></tr>
 <tr><td class="h">2</td><td colspan="6"></td></tr><tr><td class="h">3</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Where configuration lives and what it holds: the client&#39;s repo list in</td></tr>
 <tr><td class="h">4</td><td></td><td></td><td></td><td></td><td></td><td class="s"># ~/.filesync/config.json, and each repo&#39;s policy under the server root.</td></tr>
-<tr><td class="h">5</td><td colspan="6"></td></tr><tr><td class="h">6</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L6">523</a></div></td><td><div>1349</div><div>330</div><div>4379</div></td><td class="s">use App::FileSync::Platform;</td></tr>
-<tr><td class="h">7</td><td colspan="6"></td></tr><tr><td class="h">8</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L8">523</a></div></td><td><div>601</div><div>326</div><div>3078</div></td><td class="s">use strict;</td></tr>
-<tr><td class="h">9</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L9">523</a></div></td><td><div>516</div><div>324</div><div>8185</div></td><td class="s">use warnings;</td></tr>
-<tr><td class="h">10</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L10">523</a></div></td><td><div>542</div><div>312</div><div>921</div></td><td class="s">use autodie qw(:all);</td></tr>
-<tr><td class="h">11</td><td colspan="6"></td></tr><tr><td class="h">12</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L12">523</a></div></td><td><div>809952</div><div>379</div><div>4795</div></td><td class="s">use File::Spec;</td></tr>
-<tr><td class="h">13</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L13">523</a></div></td><td><div>153079</div><div>2346821</div><div>4988</div></td><td class="s">use JSON::PP ();</td></tr>
-<tr><td class="h">14</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L14">523</a></div></td><td><div>1145</div><div>376</div><div>1905</div></td><td class="s">use Sub::Private { mode =&gt; &#39;enforce&#39; };</td></tr>
-<tr><td class="h">15</td><td colspan="6"></td></tr><tr><td class="h">16</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L16">523</a></div></td><td><div>52325</div><div>372</div><div>12412</div></td><td class="s">use App::FileSync qw(json_encode json_decode read_text write_atomic validate_repo_name);</td></tr>
-<tr><td class="h">17</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L17">523</a></div></td><td><div>740</div><div>359</div><div>7334</div></td><td class="s">use App::FileSync::Args qw(positional);</td></tr>
-<tr><td class="h">18</td><td><div class="c3">523</div></td><td></td><td></td><td></td><td><div>29738</div></td><td class="s">use App::FileSync::Constants qw(</td></tr>
+<tr><td class="h">5</td><td colspan="6"></td></tr><tr><td class="h">6</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L6">827</a></div></td><td><div>1399</div><div>496</div><div>4603</div></td><td class="s">use App::FileSync::Platform;</td></tr>
+<tr><td class="h">7</td><td colspan="6"></td></tr><tr><td class="h">8</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L8">827</a></div></td><td><div>766</div><div>497</div><div>3828</div></td><td class="s">use strict;</td></tr>
+<tr><td class="h">9</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L9">827</a></div></td><td><div>758</div><div>466</div><div>11689</div></td><td class="s">use warnings;</td></tr>
+<tr><td class="h">10</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L10">827</a></div></td><td><div>834</div><div>475</div><div>1519</div></td><td class="s">use autodie qw(:all);</td></tr>
+<tr><td class="h">11</td><td colspan="6"></td></tr><tr><td class="h">12</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L12">827</a></div></td><td><div>1057524</div><div>574</div><div>6793</div></td><td class="s">use File::Spec;</td></tr>
+<tr><td class="h">13</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L13">827</a></div></td><td><div>976</div><div>533</div><div>4957</div></td><td class="s">use JSON::MaybeXS ();</td></tr>
+<tr><td class="h">14</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L14">827</a></div></td><td><div>889</div><div>520</div><div>2410</div></td><td class="s">use Sub::Private { mode =&gt; &#39;enforce&#39; };</td></tr>
+<tr><td class="h">15</td><td colspan="6"></td></tr><tr><td class="h">16</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L16">827</a></div></td><td><div>71235</div><div>500</div><div>13541</div></td><td class="s">use App::FileSync qw(json_encode json_decode read_text write_atomic validate_repo_name);</td></tr>
+<tr><td class="h">17</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L17">827</a></div></td><td><div>884</div><div>518</div><div>8465</div></td><td class="s">use App::FileSync::Args qw(positional);</td></tr>
+<tr><td class="h">18</td><td><div class="c3">827</div></td><td></td><td></td><td></td><td><div>40285</div></td><td class="s">use App::FileSync::Constants qw(</td></tr>
 <tr><td class="h">19</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$ROOT_MARKER $TEMP_PREFIX $SNAPSHOT_DIR</td></tr>
 <tr><td class="h">20</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$TRASH_DAYS $MAX_DELETES $MAX_DELETE_PERCENT</td></tr>
-<tr><td class="h">21</td><td><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L21">523</a></div></td><td><div>686</div><div>376</div></td><td class="s">);</td></tr>
-<tr><td class="h">22</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L22">523</a></div></td><td><div>683</div><div>349</div><div>7882</div></td><td class="s">use App::FileSync::I18N qw(throw strip_location);</td></tr>
-<tr><td class="h">23</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L23">523</a></div></td><td><div>959</div><div>378</div><div>6829</div></td><td class="s">use App::FileSync::IO qw(ensure_dir);</td></tr>
-<tr><td class="h">24</td><td colspan="6"></td></tr><tr><td class="h">25</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L25">523</a></div></td><td><div>677</div><div>549</div><div>1440</div></td><td class="s">use version; our $VERSION = version-&gt;declare(&#39;0.003.0&#39;);</td></tr>
-<tr><td class="h">26</td><td colspan="6"></td></tr><tr><td class="h">27</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Patterns that must never enter a manifest; they are excluded on both sides.</td></tr>
-<tr><td class="h">28</td><td></td><td></td><td></td><td></td><td></td><td class="s">our @DEFAULT_IGNORE = (</td></tr>
-<tr><td class="h">29</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$ROOT_MARKER,</td></tr>
-<tr><td class="h">30</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&quot;$TEMP_PREFIX*&quot;,</td></tr>
-<tr><td class="h">31</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$SNAPSHOT_DIR,</td></tr>
-<tr><td class="h">32</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.swp&#39;,</td></tr>
-<tr><td class="h">33</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*~&#39;,</td></tr>
-<tr><td class="h">34</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;.#*&#39;,</td></tr>
-<tr><td class="h">35</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;#*#&#39;,</td></tr>
-<tr><td class="h">36</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;.DS_Store&#39;,</td></tr>
-<tr><td class="h">37</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;._*&#39;,</td></tr>
-<tr><td class="h">38</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;Thumbs.db&#39;,</td></tr>
-<tr><td class="h">39</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;desktop.ini&#39;,</td></tr>
-<tr><td class="h">40</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.crdownload&#39;,</td></tr>
-<tr><td class="h">41</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.part&#39;,</td></tr>
-<tr><td class="h">42</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
-<tr><td class="h">43</td><td colspan="6"></td></tr><tr><td class="h">44</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Schemas for the positional entry points.</td></tr>
-<tr><td class="h">45</td><td></td><td></td><td></td><td></td><td></td><td class="s">my %PATH_RULE = (type =&gt; &#39;string&#39;, min =&gt; 1);</td></tr>
-<tr><td class="h">46</td><td></td><td></td><td></td><td></td><td></td><td class="s">my %ROOT_REPO = (root =&gt; {%PATH_RULE}, repo =&gt; {%PATH_RULE});</td></tr>
-<tr><td class="h">47</td><td colspan="6"></td></tr><tr><td class="h">48</td><td></td><td></td><td></td><td></td><td></td><td class="s">=encoding utf8</td></tr>
-<tr><td class="h">49</td><td colspan="6"></td></tr><tr><td class="h">50 - 112</td><td colspan="5"></td><td class="s"><pre>=head1 NAME
+<tr><td class="h">21</td><td><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L21">827</a></div></td><td><div>912</div><div>547</div></td><td class="s">);</td></tr>
+<tr><td class="h">22</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L22">827</a></div></td><td><div>879</div><div>506</div><div>9002</div></td><td class="s">use App::FileSync::I18N qw(throw strip_location);</td></tr>
+<tr><td class="h">23</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L23">827</a></div></td><td><div>885</div><div>604</div><div>7504</div></td><td class="s">use App::FileSync::IO qw(ensure_dir);</td></tr>
+<tr><td class="h">24</td><td colspan="6"></td></tr><tr><td class="h">25</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L25">827</a></div></td><td><div>857</div><div>619</div><div>1802</div></td><td class="s">use version; our $VERSION = version-&gt;declare(&#39;0.003.1&#39;);</td></tr>
+<tr><td class="h">26</td><td colspan="6"></td></tr><tr><td class="h">27</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Patterns that must never enter a manifest, whatever a repo&#39;s ignore list</td></tr>
+<tr><td class="h">28</td><td></td><td></td><td></td><td></td><td></td><td class="s"># says: the root marker, the temporary files a killed transfer leaves behind,</td></tr>
+<tr><td class="h">29</td><td></td><td></td><td></td><td></td><td></td><td class="s"># and a replica&#39;s snapshots.&nbsp;&nbsp;A repo created with its own list replaces</td></tr>
+<tr><td class="h">30</td><td></td><td></td><td></td><td></td><td></td><td class="s"># @DEFAULT_IGNORE, so with_reserved_ignore() adds these back.</td></tr>
+<tr><td class="h">31</td><td></td><td></td><td></td><td></td><td></td><td class="s">our @RESERVED_IGNORE = ($ROOT_MARKER, &quot;$TEMP_PREFIX*&quot;, $SNAPSHOT_DIR);</td></tr>
+<tr><td class="h">32</td><td colspan="6"></td></tr><tr><td class="h">33</td><td></td><td></td><td></td><td></td><td></td><td class="s"># The ignore list of a new repo.</td></tr>
+<tr><td class="h">34</td><td></td><td></td><td></td><td></td><td></td><td class="s">our @DEFAULT_IGNORE = (</td></tr>
+<tr><td class="h">35</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$ROOT_MARKER,</td></tr>
+<tr><td class="h">36</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&quot;$TEMP_PREFIX*&quot;,</td></tr>
+<tr><td class="h">37</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$SNAPSHOT_DIR,</td></tr>
+<tr><td class="h">38</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.swp&#39;,</td></tr>
+<tr><td class="h">39</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*~&#39;,</td></tr>
+<tr><td class="h">40</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;.#*&#39;,</td></tr>
+<tr><td class="h">41</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;#*#&#39;,</td></tr>
+<tr><td class="h">42</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;.DS_Store&#39;,</td></tr>
+<tr><td class="h">43</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;._*&#39;,</td></tr>
+<tr><td class="h">44</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;Thumbs.db&#39;,</td></tr>
+<tr><td class="h">45</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;desktop.ini&#39;,</td></tr>
+<tr><td class="h">46</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.crdownload&#39;,</td></tr>
+<tr><td class="h">47</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;*.part&#39;,</td></tr>
+<tr><td class="h">48</td><td></td><td></td><td></td><td></td><td></td><td class="s">);</td></tr>
+<tr><td class="h">49</td><td colspan="6"></td></tr><tr><td class="h">50</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Schemas for the positional entry points.</td></tr>
+<tr><td class="h">51</td><td></td><td></td><td></td><td></td><td></td><td class="s">my %PATH_RULE = (type =&gt; &#39;string&#39;, min =&gt; 1);</td></tr>
+<tr><td class="h">52</td><td></td><td></td><td></td><td></td><td></td><td class="s">my %ROOT_REPO = (root =&gt; {%PATH_RULE}, repo =&gt; {%PATH_RULE});</td></tr>
+<tr><td class="h">53</td><td colspan="6"></td></tr><tr><td class="h">54</td><td></td><td></td><td></td><td></td><td></td><td class="s">=encoding utf8</td></tr>
+<tr><td class="h">55</td><td colspan="6"></td></tr><tr><td class="h">56 - 118</td><td colspan="5"></td><td class="s"><pre>=head1 NAME
 
 App::FileSync::Config - client and repo configuration files
 
@@ -127,18 +132,18 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&acirc;&#134;&#145; config.no_home&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise
 
 =cut</pre></td></tr>
-<tr><td class="h">113</td><td colspan="6"></td></tr><tr><td class="h">114</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub home_dir {</td></tr>
-<tr><td class="h">115</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# FILESYNC_HOME names the directory itself; otherwise it sits in the</td></tr>
-<tr><td class="h">116</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# user&#39;s home (USERPROFILE on Windows, where HOME is often unset).</td></tr>
-<tr><td class="h">117</td><td><div class="c3">1856</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L117">1856</a></div></td><td><div>6508</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $directory = _env(&#39;FILESYNC_HOME&#39;);</td></tr>
-<tr><td class="h">118</td><td><div class="c3">1856</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L118">100</a></div></td><td></td><td></td><td><div>2528</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (defined $directory) {</td></tr>
-<tr><td class="h">119</td><td><div class="c3">12</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--condition.html#L119">100</a></div></td><td></td><td><div>13</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $home = _env(&#39;HOME&#39;) // _env(&#39;USERPROFILE&#39;);</td></tr>
-<tr><td class="h">120</td><td><div class="c3">12</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L120">100</a></div></td><td></td><td></td><td><div>20</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.no_home&#39;) unless defined $home;</td></tr>
-<tr><td class="h">121</td><td><div class="c3">6</div></td><td></td><td></td><td></td><td><div>22</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$directory = File::Spec-&gt;catdir($home, &#39;.filesync&#39;);</td></tr>
-<tr><td class="h">122</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
-<tr><td class="h">123</td><td colspan="6"></td></tr><tr><td class="h">124</td><td><div class="c3">1850</div></td><td></td><td></td><td></td><td><div>15501</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $directory;</td></tr>
-<tr><td class="h">125</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">126</td><td colspan="6"></td></tr><tr><td class="h">127 - 166</td><td colspan="5"></td><td class="s"><pre>=head2 client_config_path
+<tr><td class="h">119</td><td colspan="6"></td></tr><tr><td class="h">120</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub home_dir {</td></tr>
+<tr><td class="h">121</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# FILESYNC_HOME names the directory itself; otherwise it sits in the</td></tr>
+<tr><td class="h">122</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# user&#39;s home (USERPROFILE on Windows, where HOME is often unset).</td></tr>
+<tr><td class="h">123</td><td><div class="c3">3606</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L123">3606</a></div></td><td><div>9410</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $directory = _env(&#39;FILESYNC_HOME&#39;);</td></tr>
+<tr><td class="h">124</td><td><div class="c3">3606</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L124">100</a></div></td><td></td><td></td><td><div>4711</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;unless (defined $directory) {</td></tr>
+<tr><td class="h">125</td><td><div class="c3">12</div></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--condition.html#L125">100</a></div></td><td></td><td><div>12</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $home = _env(&#39;HOME&#39;) // _env(&#39;USERPROFILE&#39;);</td></tr>
+<tr><td class="h">126</td><td><div class="c3">12</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L126">100</a></div></td><td></td><td></td><td><div>24</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.no_home&#39;) unless defined $home;</td></tr>
+<tr><td class="h">127</td><td><div class="c3">6</div></td><td></td><td></td><td></td><td><div>19</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$directory = File::Spec-&gt;catdir($home, &#39;.filesync&#39;);</td></tr>
+<tr><td class="h">128</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+<tr><td class="h">129</td><td colspan="6"></td></tr><tr><td class="h">130</td><td><div class="c3">3600</div></td><td></td><td></td><td></td><td><div>32225</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $directory;</td></tr>
+<tr><td class="h">131</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">132</td><td colspan="6"></td></tr><tr><td class="h">133 - 172</td><td colspan="5"></td><td class="s"><pre>=head2 client_config_path
 
 Purpose: where the client&#39;s repo list is stored.
 
@@ -178,11 +183,11 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;client_config_path = ENV(FILESYNC_CONFIG) if non-empty, else home_dir / &quot;config.json&quot;
 
 =cut</pre></td></tr>
-<tr><td class="h">167</td><td colspan="6"></td></tr><tr><td class="h">168</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub client_config_path {</td></tr>
-<tr><td class="h">169</td><td><div class="c3">145</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L169">145</a></div></td><td><div>326</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $explicit = _env(&#39;FILESYNC_CONFIG&#39;);</td></tr>
-<tr><td class="h">170</td><td colspan="6"></td></tr><tr><td class="h">171</td><td><div class="c3">145</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L171">100</a></div></td><td></td><td></td><td><div>350</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return defined $explicit ? $explicit : File::Spec-&gt;catfile(home_dir(), &#39;config.json&#39;);</td></tr>
-<tr><td class="h">172</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">173</td><td colspan="6"></td></tr><tr><td class="h">174 - 218</td><td colspan="5"></td><td class="s"><pre>=head2 default_client_config
+<tr><td class="h">173</td><td colspan="6"></td></tr><tr><td class="h">174</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub client_config_path {</td></tr>
+<tr><td class="h">175</td><td><div class="c3">145</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L175">145</a></div></td><td><div>266</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $explicit = _env(&#39;FILESYNC_CONFIG&#39;);</td></tr>
+<tr><td class="h">176</td><td colspan="6"></td></tr><tr><td class="h">177</td><td><div class="c3">145</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L177">100</a></div></td><td></td><td></td><td><div>292</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return defined $explicit ? $explicit : File::Spec-&gt;catfile(home_dir(), &#39;config.json&#39;);</td></tr>
+<tr><td class="h">178</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">179</td><td colspan="6"></td></tr><tr><td class="h">180 - 224</td><td colspan="5"></td><td class="s"><pre>=head2 default_client_config
 
 Purpose: the configuration of a client that has no repos yet.
 
@@ -227,14 +232,14 @@ None.
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_client_config = &acirc;&#159;&uml;version &acirc;&#134;&brvbar; 1, ssh &acirc;&#134;&brvbar; default_ssh, repos &acirc;&#134;&brvbar; &acirc;&#136;&#133;&acirc;&#159;&copy;
 
 =cut</pre></td></tr>
-<tr><td class="h">219</td><td colspan="6"></td></tr><tr><td class="h">220</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub default_client_config {</td></tr>
-<tr><td class="h">221</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
-<tr><td class="h">222</td><td><div class="c3">195</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L222">195</a></div></td><td><div>13067</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version =&gt; 1,</td></tr>
-<tr><td class="h">223</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ssh&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; _default_ssh(),</td></tr>
-<tr><td class="h">224</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;repos&nbsp;&nbsp;&nbsp;=&gt; {},</td></tr>
-<tr><td class="h">225</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
-<tr><td class="h">226</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">227</td><td colspan="6"></td></tr><tr><td class="h">228 - 270</td><td colspan="5"></td><td class="s"><pre>=head2 load_client
+<tr><td class="h">225</td><td colspan="6"></td></tr><tr><td class="h">226</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub default_client_config {</td></tr>
+<tr><td class="h">227</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
+<tr><td class="h">228</td><td><div class="c3">283</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L228">283</a></div></td><td><div>15520</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version =&gt; 1,</td></tr>
+<tr><td class="h">229</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ssh&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; _default_ssh(),</td></tr>
+<tr><td class="h">230</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;repos&nbsp;&nbsp;&nbsp;=&gt; {},</td></tr>
+<tr><td class="h">231</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
+<tr><td class="h">232</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">233</td><td colspan="6"></td></tr><tr><td class="h">234 - 276</td><td colspan="5"></td><td class="s"><pre>=head2 load_client
 
 Purpose: read the client&#39;s repo list.
 
@@ -277,16 +282,16 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= default_client_config&nbsp;&nbsp;&nbsp;&nbsp;otherwise
 
 =cut</pre></td></tr>
-<tr><td class="h">271</td><td colspan="6"></td></tr><tr><td class="h">272</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub load_client {</td></tr>
-<tr><td class="h">273</td><td><div class="c3">479</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L273">479</a></div></td><td><div>7755798</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [&#39;path&#39;], { path =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 } }, &#39;load_client&#39;);</td></tr>
-<tr><td class="h">274</td><td><div class="c3">478</div></td><td></td><td></td><td></td><td><div>1665</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);</td></tr>
-<tr><td class="h">275</td><td colspan="6"></td></tr><tr><td class="h">276</td><td><div class="c3">478</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L276">100</a></div></td><td></td><td></td><td><div>3508</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $config = -e $path ? _load_object($path) : default_client_config();</td></tr>
-<tr><td class="h">277</td><td colspan="6"></td></tr><tr><td class="h">278</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Older or hand-edited files may lack either section.</td></tr>
-<tr><td class="h">279</td><td><div class="c3">461</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L279">100</a></div></td><td></td><td></td><td><div>1099</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{repos} = {} unless ref($config-&gt;{repos}) eq &#39;HASH&#39;;</td></tr>
-<tr><td class="h">280</td><td><div class="c3">461</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L280">100</a></div></td><td></td><td></td><td><div>906</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{ssh} = _default_ssh() unless ref($config-&gt;{ssh}) eq &#39;HASH&#39;;</td></tr>
-<tr><td class="h">281</td><td colspan="6"></td></tr><tr><td class="h">282</td><td><div class="c3">461</div></td><td></td><td></td><td></td><td><div>930</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $config;</td></tr>
-<tr><td class="h">283</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">284</td><td colspan="6"></td></tr><tr><td class="h">285 - 328</td><td colspan="5"></td><td class="s"><pre>=head2 save_client
+<tr><td class="h">277</td><td colspan="6"></td></tr><tr><td class="h">278</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub load_client {</td></tr>
+<tr><td class="h">279</td><td><div class="c3">790</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L279">790</a></div></td><td><div>50357456</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [&#39;path&#39;], { path =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 } }, &#39;load_client&#39;);</td></tr>
+<tr><td class="h">280</td><td><div class="c3">789</div></td><td></td><td></td><td></td><td><div>2794</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);</td></tr>
+<tr><td class="h">281</td><td colspan="6"></td></tr><tr><td class="h">282</td><td><div class="c3">789</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L282">100</a></div></td><td></td><td></td><td><div>5770</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $config = -e $path ? _load_object($path) : default_client_config();</td></tr>
+<tr><td class="h">283</td><td colspan="6"></td></tr><tr><td class="h">284</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Older or hand-edited files may lack either section.</td></tr>
+<tr><td class="h">285</td><td><div class="c3">772</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L285">100</a></div></td><td></td><td></td><td><div>1689</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{repos} = {} unless ref($config-&gt;{repos}) eq &#39;HASH&#39;;</td></tr>
+<tr><td class="h">286</td><td><div class="c3">772</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L286">100</a></div></td><td></td><td></td><td><div>2030</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{ssh} = _default_ssh() unless ref($config-&gt;{ssh}) eq &#39;HASH&#39;;</td></tr>
+<tr><td class="h">287</td><td colspan="6"></td></tr><tr><td class="h">288</td><td><div class="c3">772</div></td><td></td><td></td><td></td><td><div>1336</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $config;</td></tr>
+<tr><td class="h">289</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">290</td><td colspan="6"></td></tr><tr><td class="h">291 - 334</td><td colspan="5"></td><td class="s"><pre>=head2 save_client
 
 Purpose: write the client&#39;s repo list.
 
@@ -330,16 +335,16 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(path) = json(config) &acirc;&#129;&#128; &quot;\n&quot;
 
 =cut</pre></td></tr>
-<tr><td class="h">329</td><td colspan="6"></td></tr><tr><td class="h">330</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub save_client {</td></tr>
-<tr><td class="h">331</td><td><div class="c3">189</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L331">189</a></div></td><td><div>6967</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(config path)], {</td></tr>
-<tr><td class="h">332</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;config =&gt; { type =&gt; &#39;hashref&#39; },</td></tr>
-<tr><td class="h">333</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },</td></tr>
-<tr><td class="h">334</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}, &#39;save_client&#39;);</td></tr>
-<tr><td class="h">335</td><td colspan="6"></td></tr><tr><td class="h">336</td><td><div class="c3">188</div></td><td></td><td></td><td></td><td><div>679</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);</td></tr>
-<tr><td class="h">337</td><td><div class="c3">188</div></td><td></td><td></td><td></td><td><div>369</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);</td></tr>
-<tr><td class="h">338</td><td colspan="6"></td></tr><tr><td class="h">339</td><td><div class="c3">187</div></td><td></td><td></td><td></td><td><div>465</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $path;</td></tr>
-<tr><td class="h">340</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">341</td><td colspan="6"></td></tr><tr><td class="h">342 - 386</td><td colspan="5"></td><td class="s"><pre>=head2 repo_meta_dir
+<tr><td class="h">335</td><td colspan="6"></td></tr><tr><td class="h">336</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub save_client {</td></tr>
+<tr><td class="h">337</td><td><div class="c3">276</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L337">276</a></div></td><td><div>8266</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(config path)], {</td></tr>
+<tr><td class="h">338</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;config =&gt; { type =&gt; &#39;hashref&#39; },</td></tr>
+<tr><td class="h">339</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },</td></tr>
+<tr><td class="h">340</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}, &#39;save_client&#39;);</td></tr>
+<tr><td class="h">341</td><td colspan="6"></td></tr><tr><td class="h">342</td><td><div class="c3">275</div></td><td></td><td></td><td></td><td><div>1000</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);</td></tr>
+<tr><td class="h">343</td><td><div class="c3">275</div></td><td></td><td></td><td></td><td><div>509</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);</td></tr>
+<tr><td class="h">344</td><td colspan="6"></td></tr><tr><td class="h">345</td><td><div class="c3">274</div></td><td></td><td></td><td></td><td><div>784</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $path;</td></tr>
+<tr><td class="h">346</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">347</td><td colspan="6"></td></tr><tr><td class="h">348 - 392</td><td colspan="5"></td><td class="s"><pre>=head2 repo_meta_dir
 
 Documented with L&lt;/repo_config_path&gt; below.
 
@@ -384,15 +389,15 @@ None.
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;repo_config_path(r, n) = repo_meta_dir(r, n) / &quot;config.json&quot;
 
 =cut</pre></td></tr>
-<tr><td class="h">387</td><td colspan="6"></td></tr><tr><td class="h">388</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub repo_meta_dir {</td></tr>
-<tr><td class="h">389</td><td><div class="c3">6063</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L389">6063</a></div></td><td><div>8879</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @_;</td></tr>
-<tr><td class="h">390</td><td colspan="6"></td></tr><tr><td class="h">391</td><td><div class="c3">6063</div></td><td></td><td></td><td></td><td><div>52592</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return File::Spec-&gt;catdir($root, &#39;.filesync&#39;, &#39;repos&#39;, $repo);</td></tr>
-<tr><td class="h">392</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">393</td><td colspan="6"></td></tr><tr><td class="h">394</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub repo_config_path {</td></tr>
-<tr><td class="h">395</td><td><div class="c3">1683</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L395">1683</a></div></td><td><div>4329</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @_;</td></tr>
-<tr><td class="h">396</td><td colspan="6"></td></tr><tr><td class="h">397</td><td><div class="c3">1683</div></td><td></td><td></td><td></td><td><div>2513</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return File::Spec-&gt;catfile(repo_meta_dir($root, $repo), &#39;config.json&#39;);</td></tr>
+<tr><td class="h">393</td><td colspan="6"></td></tr><tr><td class="h">394</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub repo_meta_dir {</td></tr>
+<tr><td class="h">395</td><td><div class="c3">13236</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L395">13236</a></div></td><td><div>13807</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @_;</td></tr>
+<tr><td class="h">396</td><td colspan="6"></td></tr><tr><td class="h">397</td><td><div class="c3">13236</div></td><td></td><td></td><td></td><td><div>127527</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return File::Spec-&gt;catdir($root, &#39;.filesync&#39;, &#39;repos&#39;, $repo);</td></tr>
 <tr><td class="h">398</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">399</td><td colspan="6"></td></tr><tr><td class="h">400 - 442</td><td colspan="5"></td><td class="s"><pre>=head2 default_repo_config
+<tr><td class="h">399</td><td colspan="6"></td></tr><tr><td class="h">400</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub repo_config_path {</td></tr>
+<tr><td class="h">401</td><td><div class="c3">2782</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L401">2782</a></div></td><td><div>5007</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @_;</td></tr>
+<tr><td class="h">402</td><td colspan="6"></td></tr><tr><td class="h">403</td><td><div class="c3">2782</div></td><td></td><td></td><td></td><td><div>4059</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return File::Spec-&gt;catfile(repo_meta_dir($root, $repo), &#39;config.json&#39;);</td></tr>
+<tr><td class="h">404</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">405</td><td colspan="6"></td></tr><tr><td class="h">406 - 448</td><td colspan="5"></td><td class="s"><pre>=head2 default_repo_config
 
 Purpose: the policy of a newly created repo.
 
@@ -435,30 +440,31 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_delete_percent &acirc;&#134;&brvbar; 10, clients &acirc;&#134;&brvbar; &acirc;&#136;&#133;, ignore &acirc;&#134;&brvbar; DEFAULT_IGNORE, ...&acirc;&#159;&copy;
 
 =cut</pre></td></tr>
-<tr><td class="h">443</td><td colspan="6"></td></tr><tr><td class="h">444</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub default_repo_config {</td></tr>
-<tr><td class="h">445</td><td><div class="c3">275</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L445">275</a></div></td><td><div>23476</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [&#39;name&#39;], { name =&gt; {%PATH_RULE} }, &#39;default_repo_config&#39;);</td></tr>
-<tr><td class="h">446</td><td colspan="6"></td></tr><tr><td class="h">447</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
-<tr><td class="h">448</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; 1,</td></tr>
-<tr><td class="h">449</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $args-&gt;{name},</td></tr>
-<tr><td class="h">450</td><td><div class="c3">272</div></td><td></td><td></td><td></td><td><div>2668</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;created&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; scalar(gmtime()) . &#39; UTC&#39;,</td></tr>
-<tr><td class="h">451</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;trash_days&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $TRASH_DAYS,</td></tr>
-<tr><td class="h">452</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_deletes&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $MAX_DELETES,</td></tr>
-<tr><td class="h">453</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_delete_percent =&gt; $MAX_DELETE_PERCENT,</td></tr>
-<tr><td class="h">454</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;conflicts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; &#39;inline&#39;,</td></tr>
-<tr><td class="h">455</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;preserve_mode&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; JSON::PP::true,</td></tr>
-<tr><td class="h">456</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow_symlinks&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; JSON::PP::false,</td></tr>
-<tr><td class="h">457</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clients&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; {},</td></tr>
-<tr><td class="h">458</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ignore&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; [ @DEFAULT_IGNORE ],</td></tr>
-<tr><td class="h">459</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
-<tr><td class="h">460</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">461</td><td colspan="6"></td></tr><tr><td class="h">462 - 509</td><td colspan="5"></td><td class="s"><pre>=head2 load_repo
+<tr><td class="h">449</td><td colspan="6"></td></tr><tr><td class="h">450</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub default_repo_config {</td></tr>
+<tr><td class="h">451</td><td><div class="c3">391</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L451">391</a></div></td><td><div>22005</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [&#39;name&#39;], { name =&gt; {%PATH_RULE} }, &#39;default_repo_config&#39;);</td></tr>
+<tr><td class="h">452</td><td colspan="6"></td></tr><tr><td class="h">453</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
+<tr><td class="h">454</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;version&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; 1,</td></tr>
+<tr><td class="h">455</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $args-&gt;{name},</td></tr>
+<tr><td class="h">456</td><td><div class="c3">388</div></td><td></td><td></td><td></td><td><div>6031</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;created&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; scalar(gmtime()) . &#39; UTC&#39;,</td></tr>
+<tr><td class="h">457</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;trash_days&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $TRASH_DAYS,</td></tr>
+<tr><td class="h">458</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_deletes&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $MAX_DELETES,</td></tr>
+<tr><td class="h">459</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_delete_percent =&gt; $MAX_DELETE_PERCENT,</td></tr>
+<tr><td class="h">460</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;conflicts&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; &#39;inline&#39;,</td></tr>
+<tr><td class="h">461</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;preserve_mode&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; JSON::MaybeXS::true,</td></tr>
+<tr><td class="h">462</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow_symlinks&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; JSON::MaybeXS::false,</td></tr>
+<tr><td class="h">463</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clients&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; {},</td></tr>
+<tr><td class="h">464</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ignore&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; [ @DEFAULT_IGNORE ],</td></tr>
+<tr><td class="h">465</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
+<tr><td class="h">466</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">467</td><td colspan="6"></td></tr><tr><td class="h">468 - 516</td><td colspan="5"></td><td class="s"><pre>=head2 load_repo
 
 Purpose: read a repo&#39;s policy from the server root.
 
 Args: C&lt;$root&gt;, C&lt;$repo&gt;.
 
 Returns: the configuration hashref; C&lt;ignore&gt; is always an array and
-C&lt;clients&gt; always a hash.
+C&lt;clients&gt; always a hash.&nbsp;&nbsp;The ignore list is the stored one: callers that
+match paths pass it through L&lt;/with_reserved_ignore&gt;.
 
 Side Effects: none.
 
@@ -499,18 +505,68 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pre repo_config_path(r, n) &acirc;&#136;&#136; dom FS
 
 =cut</pre></td></tr>
-<tr><td class="h">510</td><td colspan="6"></td></tr><tr><td class="h">511</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub load_repo {</td></tr>
-<tr><td class="h">512</td><td><div class="c3">968</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L512">968</a></div></td><td><div>1381591</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(root repo)], {%ROOT_REPO}, &#39;load_repo&#39;);</td></tr>
-<tr><td class="h">513</td><td><div class="c3">967</div><div class="c3">967</div></td><td></td><td></td><td></td><td><div>1503</div><div>1449</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @{$args}{qw(root repo)};</td></tr>
-<tr><td class="h">514</td><td><div class="c3">967</div></td><td></td><td></td><td></td><td><div>2059</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_check_repo($repo);</td></tr>
-<tr><td class="h">515</td><td colspan="6"></td></tr><tr><td class="h">516</td><td><div class="c3">955</div></td><td></td><td></td><td></td><td><div>1589</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = repo_config_path($root, $repo);</td></tr>
-<tr><td class="h">517</td><td><div class="c3">955</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L517">100</a></div></td><td></td><td></td><td><div>6506</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.no_repo&#39;, { repo =&gt; $repo, root =&gt; $root }) unless -e $path;</td></tr>
-<tr><td class="h">518</td><td colspan="6"></td></tr><tr><td class="h">519</td><td><div class="c3">936</div></td><td></td><td></td><td></td><td><div>1998</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $config = _load_object($path);</td></tr>
-<tr><td class="h">520</td><td><div class="c3">933</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L520">100</a></div></td><td></td><td></td><td><div>1932</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{ignore} = [ @DEFAULT_IGNORE ] unless ref($config-&gt;{ignore}) eq &#39;ARRAY&#39;;</td></tr>
-<tr><td class="h">521</td><td><div class="c3">933</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L521">100</a></div></td><td></td><td></td><td><div>1681</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{clients} = {} unless ref($config-&gt;{clients}) eq &#39;HASH&#39;;</td></tr>
-<tr><td class="h">522</td><td colspan="6"></td></tr><tr><td class="h">523</td><td><div class="c3">933</div></td><td></td><td></td><td></td><td><div>2167</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $config;</td></tr>
-<tr><td class="h">524</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">525</td><td colspan="6"></td></tr><tr><td class="h">526 - 576</td><td colspan="5"></td><td class="s"><pre>=head2 save_repo
+<tr><td class="h">517</td><td colspan="6"></td></tr><tr><td class="h">518</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub load_repo {</td></tr>
+<tr><td class="h">519</td><td><div class="c3">1713</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L519">1713</a></div></td><td><div>1252638</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(root repo)], {%ROOT_REPO}, &#39;load_repo&#39;);</td></tr>
+<tr><td class="h">520</td><td><div class="c3">1712</div><div class="c3">1712</div></td><td></td><td></td><td></td><td><div>2604</div><div>2225</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @{$args}{qw(root repo)};</td></tr>
+<tr><td class="h">521</td><td><div class="c3">1712</div></td><td></td><td></td><td></td><td><div>3252</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_check_repo($repo);</td></tr>
+<tr><td class="h">522</td><td colspan="6"></td></tr><tr><td class="h">523</td><td><div class="c3">1700</div></td><td></td><td></td><td></td><td><div>2595</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = repo_config_path($root, $repo);</td></tr>
+<tr><td class="h">524</td><td><div class="c3">1700</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L524">100</a></div></td><td></td><td></td><td><div>10204</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.no_repo&#39;, { repo =&gt; $repo, root =&gt; $root }) unless -e $path;</td></tr>
+<tr><td class="h">525</td><td colspan="6"></td></tr><tr><td class="h">526</td><td><div class="c3">1681</div></td><td></td><td></td><td></td><td><div>3212</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $config = _load_object($path);</td></tr>
+<tr><td class="h">527</td><td><div class="c3">1678</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L527">100</a></div></td><td></td><td></td><td><div>3002</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{ignore} = [ @DEFAULT_IGNORE ] unless ref($config-&gt;{ignore}) eq &#39;ARRAY&#39;;</td></tr>
+<tr><td class="h">528</td><td><div class="c3">1678</div></td><td><div class="c3" title="T/F"><a href="blib-lib-App-FileSync-Config-pm--branch.html#L528">100</a></div></td><td></td><td></td><td><div>3105</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$config-&gt;{clients} = {} unless ref($config-&gt;{clients}) eq &#39;HASH&#39;;</td></tr>
+<tr><td class="h">529</td><td colspan="6"></td></tr><tr><td class="h">530</td><td><div class="c3">1678</div></td><td></td><td></td><td></td><td><div>3844</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $config;</td></tr>
+<tr><td class="h">531</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">532</td><td colspan="6"></td></tr><tr><td class="h">533 - 577</td><td colspan="5"></td><td class="s"><pre>=head2 with_reserved_ignore
+
+Purpose: an ignore list that also covers the names filesync keeps for itself.
+
+Args: C&lt;\@patterns&gt; (not changed).
+
+Returns: a new arrayref: C&lt;@patterns&gt;, then each of C&lt;@RESERVED_IGNORE&gt; (the
+root marker C&lt;.filesync-root&gt;, temporary files C&lt;.filesync-tmp-*&gt; and the
+snapshot directory C&lt;.filesync-snapshots&gt;) that the list does not already
+hold.&nbsp;&nbsp;Appended last, they win over an earlier negation.
+
+Side Effects: none.
+
+Usage:
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $ignore = App::FileSync::Ignore-&gt;new(
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;patterns =&gt; App::FileSync::Config::with_reserved_ignore($config-&gt;{ignore}),
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);
+
+=head3 EXAMPLE
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# A repo created with --ignore &#39;*.bak&#39; still never syncs the temporary
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# file a killed transfer left behind.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $patterns = App::FileSync::Config::with_reserved_ignore([&#39;*.bak&#39;]);
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# [ &#39;*.bak&#39;, &#39;.filesync-root&#39;, &#39;.filesync-tmp-*&#39;, &#39;.filesync-snapshots&#39; ]
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ { name =&gt; &#39;patterns&#39;, type =&gt; &#39;arrayref&#39; } ]
+
+=head4 OUTPUT
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ type =&gt; &#39;arrayref&#39; }
+
+=head3 MESSAGES
+
+None: it raises nothing.
+
+=head3 FORMAL SPECIFICATION
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;with_reserved_ignore(ps) = ps &acirc;&#129;&#128; &acirc;&#159;&uml; r : RESERVED | r &acirc;&#136;&#137; ran ps &acirc;&#159;&copy;
+
+=cut</pre></td></tr>
+<tr><td class="h">578</td><td colspan="6"></td></tr><tr><td class="h">579</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub with_reserved_ignore {</td></tr>
+<tr><td class="h">580</td><td><div class="c3">2972</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L580">2972</a></div></td><td><div>3791</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($patterns) = @_;</td></tr>
+<tr><td class="h">581</td><td colspan="6"></td></tr><tr><td class="h">582</td><td><div class="c3">2972</div><div class="c3">38370</div><div class="c3">38370</div><div class="c3">2972</div></td><td></td><td></td><td></td><td><div>3033</div><div>33727</div><div>15609</div><div>3500</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my %have = map { $_ =&gt; 1 } grep { defined } @{$patterns};</td></tr>
+<tr><td class="h">583</td><td><div class="c3">2972</div><div class="c3">2972</div><div class="c3">8916</div></td><td></td><td></td><td></td><td><div>3863</div><div>5348</div><div>20749</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return [ @{$patterns}, grep { !$have{$_} } @RESERVED_IGNORE ];</td></tr>
+<tr><td class="h">584</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">585</td><td colspan="6"></td></tr><tr><td class="h">586 - 636</td><td colspan="5"></td><td class="s"><pre>=head2 save_repo
 
 Purpose: write a repo&#39;s policy.
 
@@ -561,72 +617,72 @@ Usage:
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FS&#39;(repo_config_path(r, n)) = json(config) &acirc;&#129;&#128; &quot;\n&quot;
 
 =cut</pre></td></tr>
-<tr><td class="h">577</td><td colspan="6"></td></tr><tr><td class="h">578</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub save_repo {</td></tr>
-<tr><td class="h">579</td><td><div class="c3">473</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L579">473</a></div></td><td><div>5816</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(root repo config)], {</td></tr>
-<tr><td class="h">580</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;%ROOT_REPO,</td></tr>
-<tr><td class="h">581</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;config =&gt; { type =&gt; &#39;hashref&#39; },</td></tr>
-<tr><td class="h">582</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}, &#39;save_repo&#39;);</td></tr>
-<tr><td class="h">583</td><td><div class="c3">472</div><div class="c3">472</div></td><td></td><td></td><td></td><td><div>771</div><div>609</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @{$args}{qw(root repo)};</td></tr>
-<tr><td class="h">584</td><td><div class="c3">472</div></td><td></td><td></td><td></td><td><div>960</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_check_repo($repo);</td></tr>
-<tr><td class="h">585</td><td colspan="6"></td></tr><tr><td class="h">586</td><td><div class="c3">460</div></td><td></td><td></td><td></td><td><div>483</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(repo_meta_dir($root, $repo));</td></tr>
-<tr><td class="h">587</td><td><div class="c3">459</div></td><td></td><td></td><td></td><td><div>549</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = repo_config_path($root, $repo);</td></tr>
-<tr><td class="h">588</td><td><div class="c3">459</div></td><td></td><td></td><td></td><td><div>913</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);</td></tr>
-<tr><td class="h">589</td><td colspan="6"></td></tr><tr><td class="h">590</td><td><div class="c3">459</div></td><td></td><td></td><td></td><td><div>886</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $path;</td></tr>
-<tr><td class="h">591</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">592</td><td colspan="6"></td></tr><tr><td class="h">593</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _check_repo</td></tr>
-<tr><td class="h">594</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;refuse a repo name that is not a plain id.</td></tr>
-<tr><td class="h">595</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$repo is the caller&#39;s name.</td></tr>
-<tr><td class="h">596</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1, or raises config.bad_repo: the name becomes a</td></tr>
-<tr><td class="h">597</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;directory under the server root, so &quot;../x&quot; would leave it.</td></tr>
-<tr><td class="h">598</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
-<tr><td class="h">599</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _check_repo :Private {</td></tr>
-<tr><td class="h">600</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($repo) = @_;</td></tr>
-<tr><td class="h">601</td><td colspan="6"></td></tr><tr><td class="h">602</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($ok, $reason) = validate_repo_name($repo);</td></tr>
-<tr><td class="h">603</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.bad_repo&#39;, { reason =&gt; $reason }) unless $ok;</td></tr>
-<tr><td class="h">604</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
-<tr><td class="h">605</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L605">523</a></div></td><td><div>192878</div><div>474</div><div>7653</div></td><td class="s">}</td></tr>
-<tr><td class="h">606</td><td colspan="6"></td></tr><tr><td class="h">607</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _load_object</td></tr>
-<tr><td class="h">608</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read a JSON file that must hold an object.</td></tr>
-<tr><td class="h">609</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path exists.</td></tr>
-<tr><td class="h">610</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the decoded hashref.</td></tr>
-<tr><td class="h">611</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: raises config.parse or config.not_object.</td></tr>
-<tr><td class="h">612</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _load_object :Private {</td></tr>
-<tr><td class="h">613</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
-<tr><td class="h">614</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
-<tr><td class="h">615</td><td colspan="6"></td></tr><tr><td class="h">616</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $text = read_text($path);</td></tr>
-<tr><td class="h">617</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $data = eval { json_decode($text) };</td></tr>
-<tr><td class="h">618</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.parse&#39;, { path =&gt; $path, error =&gt; strip_location($@) }) if $@;</td></tr>
-<tr><td class="h">619</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.not_object&#39;, { path =&gt; $path }) unless ref($data) eq &#39;HASH&#39;;</td></tr>
-<tr><td class="h">620</td><td colspan="6"></td></tr><tr><td class="h">621</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $data;</td></tr>
-<tr><td class="h">622</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L622">523</a></div></td><td><div>130779</div><div>424</div><div>3045</div></td><td class="s">}</td></tr>
-<tr><td class="h">623</td><td colspan="6"></td></tr><tr><td class="h">624</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _default_ssh</td></tr>
-<tr><td class="h">625</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the ssh section of a client config that has none.</td></tr>
-<tr><td class="h">626</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;none.</td></tr>
-<tr><td class="h">627</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns a new hashref.</td></tr>
-<tr><td class="h">628</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
-<tr><td class="h">629</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _default_ssh :Private {</td></tr>
-<tr><td class="h">630</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return { command =&gt; &#39;ssh&#39;, extra_args =&gt; [] };</td></tr>
-<tr><td class="h">631</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L631">523</a></div></td><td><div>97898</div><div>417</div><div>2438</div></td><td class="s">}</td></tr>
-<tr><td class="h">632</td><td colspan="6"></td></tr><tr><td class="h">633</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _env</td></tr>
-<tr><td class="h">634</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;an environment variable, treating empty as unset.</td></tr>
-<tr><td class="h">635</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$name is the variable&#39;s name.</td></tr>
-<tr><td class="h">636</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the value, or undef when unset or empty.</td></tr>
-<tr><td class="h">637</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
-<tr><td class="h">638</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _env :Private {</td></tr>
-<tr><td class="h">639</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($name) = @_;</td></tr>
-<tr><td class="h">640</td><td colspan="6"></td></tr><tr><td class="h">641</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $value = $ENV{$name};</td></tr>
-<tr><td class="h">642</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $value &amp;&amp; length $value) ? $value : undef;</td></tr>
-<tr><td class="h">643</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L643">523</a></div></td><td><div>96794</div><div>401</div><div>2335</div></td><td class="s">}</td></tr>
-<tr><td class="h">644</td><td colspan="6"></td></tr><tr><td class="h">645</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _or_default</td></tr>
-<tr><td class="h">646</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use a given path, or compute the default one.</td></tr>
-<tr><td class="h">647</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$given may be undef or empty; $default is a coderef.</td></tr>
-<tr><td class="h">648</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the path to use.</td></tr>
-<tr><td class="h">649</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: whatever $default does (reads %ENV).</td></tr>
-<tr><td class="h">650</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _or_default :Private {</td></tr>
-<tr><td class="h">651</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($given, $default) = @_;</td></tr>
-<tr><td class="h">652</td><td colspan="6"></td></tr><tr><td class="h">653</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $given &amp;&amp; length $given) ? $given : $default-&gt;();</td></tr>
-<tr><td class="h">654</td><td><div class="c3">523</div><div class="c3">523</div><div class="c3">523</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L654">523</a></div></td><td><div>99081</div><div>384</div><div>2224</div></td><td class="s">}</td></tr>
-<tr><td class="h">655</td><td colspan="6"></td></tr><tr><td class="h">656</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
-<tr><td class="h">657</td><td colspan="6"></td></tr></table>
+<tr><td class="h">637</td><td colspan="6"></td></tr><tr><td class="h">638</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub save_repo {</td></tr>
+<tr><td class="h">639</td><td><div class="c3">710</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L639">710</a></div></td><td><div>6291</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $args = positional(\@_, [qw(root repo config)], {</td></tr>
+<tr><td class="h">640</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;%ROOT_REPO,</td></tr>
+<tr><td class="h">641</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;config =&gt; { type =&gt; &#39;hashref&#39; },</td></tr>
+<tr><td class="h">642</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}, &#39;save_repo&#39;);</td></tr>
+<tr><td class="h">643</td><td><div class="c3">709</div><div class="c3">709</div></td><td></td><td></td><td></td><td><div>1285</div><div>934</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($root, $repo) = @{$args}{qw(root repo)};</td></tr>
+<tr><td class="h">644</td><td><div class="c3">709</div></td><td></td><td></td><td></td><td><div>1374</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_check_repo($repo);</td></tr>
+<tr><td class="h">645</td><td colspan="6"></td></tr><tr><td class="h">646</td><td><div class="c3">697</div></td><td></td><td></td><td></td><td><div>868</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ensure_dir(repo_meta_dir($root, $repo));</td></tr>
+<tr><td class="h">647</td><td><div class="c3">696</div></td><td></td><td></td><td></td><td><div>930</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $path = repo_config_path($root, $repo);</td></tr>
+<tr><td class="h">648</td><td><div class="c3">696</div></td><td></td><td></td><td></td><td><div>1348</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);</td></tr>
+<tr><td class="h">649</td><td colspan="6"></td></tr><tr><td class="h">650</td><td><div class="c3">696</div></td><td></td><td></td><td></td><td><div>1344</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $path;</td></tr>
+<tr><td class="h">651</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">652</td><td colspan="6"></td></tr><tr><td class="h">653</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _check_repo</td></tr>
+<tr><td class="h">654</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;refuse a repo name that is not a plain id.</td></tr>
+<tr><td class="h">655</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$repo is the caller&#39;s name.</td></tr>
+<tr><td class="h">656</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns 1, or raises config.bad_repo: the name becomes a</td></tr>
+<tr><td class="h">657</td><td></td><td></td><td></td><td></td><td></td><td class="s">#&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;directory under the server root, so &quot;../x&quot; would leave it.</td></tr>
+<tr><td class="h">658</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">659</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _check_repo :Private {</td></tr>
+<tr><td class="h">660</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($repo) = @_;</td></tr>
+<tr><td class="h">661</td><td colspan="6"></td></tr><tr><td class="h">662</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($ok, $reason) = validate_repo_name($repo);</td></tr>
+<tr><td class="h">663</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.bad_repo&#39;, { reason =&gt; $reason }) unless $ok;</td></tr>
+<tr><td class="h">664</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 1;</td></tr>
+<tr><td class="h">665</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L665">827</a></div></td><td><div>285606</div><div>562</div><div>8291</div></td><td class="s">}</td></tr>
+<tr><td class="h">666</td><td colspan="6"></td></tr><tr><td class="h">667</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _load_object</td></tr>
+<tr><td class="h">668</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;read a JSON file that must hold an object.</td></tr>
+<tr><td class="h">669</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$path exists.</td></tr>
+<tr><td class="h">670</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the decoded hashref.</td></tr>
+<tr><td class="h">671</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: raises config.parse or config.not_object.</td></tr>
+<tr><td class="h">672</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _load_object :Private {</td></tr>
+<tr><td class="h">673</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($path) = @_;</td></tr>
+<tr><td class="h">674</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;local $@;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# its evals must not clear the caller&#39;s $@</td></tr>
+<tr><td class="h">675</td><td colspan="6"></td></tr><tr><td class="h">676</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $text = read_text($path);</td></tr>
+<tr><td class="h">677</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $data = eval { json_decode($text) };</td></tr>
+<tr><td class="h">678</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.parse&#39;, { path =&gt; $path, error =&gt; strip_location($@) }) if $@;</td></tr>
+<tr><td class="h">679</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw(&#39;config.not_object&#39;, { path =&gt; $path }) unless ref($data) eq &#39;HASH&#39;;</td></tr>
+<tr><td class="h">680</td><td colspan="6"></td></tr><tr><td class="h">681</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $data;</td></tr>
+<tr><td class="h">682</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L682">827</a></div></td><td><div>156825</div><div>531</div><div>3256</div></td><td class="s">}</td></tr>
+<tr><td class="h">683</td><td colspan="6"></td></tr><tr><td class="h">684</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _default_ssh</td></tr>
+<tr><td class="h">685</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;the ssh section of a client config that has none.</td></tr>
+<tr><td class="h">686</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;none.</td></tr>
+<tr><td class="h">687</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns a new hashref.</td></tr>
+<tr><td class="h">688</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">689</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _default_ssh :Private {</td></tr>
+<tr><td class="h">690</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return { command =&gt; &#39;ssh&#39;, extra_args =&gt; [] };</td></tr>
+<tr><td class="h">691</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L691">827</a></div></td><td><div>117491</div><div>565</div><div>2465</div></td><td class="s">}</td></tr>
+<tr><td class="h">692</td><td colspan="6"></td></tr><tr><td class="h">693</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _env</td></tr>
+<tr><td class="h">694</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;an environment variable, treating empty as unset.</td></tr>
+<tr><td class="h">695</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$name is the variable&#39;s name.</td></tr>
+<tr><td class="h">696</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the value, or undef when unset or empty.</td></tr>
+<tr><td class="h">697</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: none.</td></tr>
+<tr><td class="h">698</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _env :Private {</td></tr>
+<tr><td class="h">699</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($name) = @_;</td></tr>
+<tr><td class="h">700</td><td colspan="6"></td></tr><tr><td class="h">701</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $value = $ENV{$name};</td></tr>
+<tr><td class="h">702</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $value &amp;&amp; length $value) ? $value : undef;</td></tr>
+<tr><td class="h">703</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L703">827</a></div></td><td><div>119731</div><div>518</div><div>2300</div></td><td class="s">}</td></tr>
+<tr><td class="h">704</td><td colspan="6"></td></tr><tr><td class="h">705</td><td></td><td></td><td></td><td></td><td></td><td class="s"># _or_default</td></tr>
+<tr><td class="h">706</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Purpose:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use a given path, or compute the default one.</td></tr>
+<tr><td class="h">707</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Entry:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$given may be undef or empty; $default is a coderef.</td></tr>
+<tr><td class="h">708</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Exit:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;returns the path to use.</td></tr>
+<tr><td class="h">709</td><td></td><td></td><td></td><td></td><td></td><td class="s"># Side effects: whatever $default does (reads %ENV).</td></tr>
+<tr><td class="h">710</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub _or_default :Private {</td></tr>
+<tr><td class="h">711</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($given, $default) = @_;</td></tr>
+<tr><td class="h">712</td><td colspan="6"></td></tr><tr><td class="h">713</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (defined $given &amp;&amp; length $given) ? $given : $default-&gt;();</td></tr>
+<tr><td class="h">714</td><td><div class="c3">827</div><div class="c3">827</div><div class="c3">827</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-App-FileSync-Config-pm--subroutine.html#L714">827</a></div></td><td><div>116372</div><div>525</div><div>2173</div></td><td class="s">}</td></tr>
+<tr><td class="h">715</td><td colspan="6"></td></tr><tr><td class="h">716</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
+<tr><td class="h">717</td><td colspan="6"></td></tr></table>
 </body>
 </html>

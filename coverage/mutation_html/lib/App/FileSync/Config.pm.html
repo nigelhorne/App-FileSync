@@ -1,0 +1,1116 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>File: lib/App/FileSync/Config.pm</title>
+<style>
+
+/* --------------------------------------------------
+   CSS Variables (Light Mode Default)
+-------------------------------------------------- */
+
+:root {
+    --bg: #ffffff;
+    --text: #000000;
+    --table-header: #333;
+    --table-header-text: #ffffff;
+
+    --survived-1: #f8d7da;
+    --survived-2: #f5b7b1;
+    --survived-3: #ec7063;
+
+    --killed: #d4edda;
+    --border: #cccccc;
+}
+
+/* --------------------------------------------------
+   Dark Mode Overrides
+-------------------------------------------------- */
+
+html[data-theme='dark'] {
+    --bg: #1e1e1e;
+    --text: #dddddd;
+    --table-header: #222;
+    --table-header-text: #ffffff;
+
+    --survived-1: #5c2b2e;
+    --survived-2: #7b2c2f;
+    --survived-3: #a93226;
+
+    --killed: #1e4620;
+    --border: #555;
+}
+
+/* --------------------------------------------------
+   Global Styles
+-------------------------------------------------- */
+
+body {
+	font-family: sans-serif;
+	background: var(--bg);
+	color: var(--text);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--table-header-text);
+}
+
+.survived-1 { background-color: var(--survived-1); }
+.survived-2 { background-color: var(--survived-2); }
+.survived-3 { background-color: var(--survived-3); }
+
+.killed { background-color: var(--killed); }
+
+.legend {
+    border: 1px solid #ccc;
+    background: #fafafa;
+    padding: 10px;
+    margin: 15px 0;
+    font-size: 0.9em;
+}
+
+.legend pre {
+    background: #f4f4f4;
+    padding: 5px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 20px;
+    vertical-align: middle;
+    border: 1px solid var(--border);
+}
+
+/* White box for non-mutated lines */
+.legend-box.none {
+	background-color: var(--bg);
+}
+
+/* --------------------------------------------------
+   Suggested Test Box Styling
+   Theme-aware and readable in light & dark modes
+-------------------------------------------------- */
+
+.suggested-test {
+    margin-top: 6px;
+    margin-bottom: 12px;
+
+    /* Use theme variables instead of hardcoded colors */
+    background: var(--bg);
+    color: var(--text);
+
+    padding: 8px;
+    border-radius: 4px;
+
+    /* Subtle border for visual separation */
+    border: 1px solid var(--border);
+}
+
+/* Label styling */
+.suggest-label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* Ensure the test code block inherits readable colors */
+.suggested-test pre {
+    background: transparent;   /* Prevent nested dark blocks */
+    color: inherit;            /* Match theme text color */
+    margin: 0;
+    font-family: monospace;
+}
+
+pre { line-height: 1.4; }
+
+pre > details {
+    margin: 0.2em 0;
+}
+
+pre > details:first-child {
+    margin-top: 0;
+}
+
+pre > details:last-child {
+    margin-bottom: 0;
+}
+
+pre details,
+pre summary,
+pre ul,
+pre li {
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.nav { margin-bottom: 1em; }
+
+.toggle {
+    float: right;
+    cursor: pointer;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* Tooltip container */
+.tooltip {
+	position: relative;
+	cursor: help;
+}
+
+/* Tooltip bubble */
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background: var(--table-header);
+    color: var(--table-header-text);
+    padding: 6px 10px;
+    white-space: normal;
+    max-width: 300px;
+    min-width: 30ch;
+    font-size: 12px;
+    border-radius: 6px;
+    z-index: 1000;
+    margin-left: 10ch;   /* move tooltip ~10 characters to the right */
+}
+
+.mutant-details {
+	margin-left: 2em;
+	font-size: 0.9em;
+}
+
+/* Indent the list of mutations that displays when expanding by 8 characters */
+pre details.mutant-details ul {
+	padding-left: 8ch;
+	margin: 0.2em 0;
+}
+
+.mutant-details summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.lcsaj-dot {
+    color: #5555ff;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-dot-uncovered {
+    color: #cc4444;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-tip {
+	position: relative;
+	display: inline-block;
+}
+
+.lcsaj-tip .lcsaj-tip-text {
+	visibility: hidden;
+	background-color: #333;
+	color: #fff;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	white-space: nowrap;
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+}
+
+.lcsaj-tip:hover .lcsaj-tip-text {
+	visibility: visible;
+}
+
+.cpd-dot {
+    color: #cc8800;
+    font-size: 10px;
+    margin-right: 3px;
+    cursor: help;
+    text-decoration: none;
+}
+a.cpd-dot { cursor: pointer; }
+a.cpd-dot:hover { color: #ff8800; }
+
+.cpd-tip {
+    position: relative;
+    display: inline-block;
+}
+
+.cpd-tip .cpd-tip-text {
+    visibility: hidden;
+    background-color: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.cpd-tip:hover .cpd-tip-text {
+    visibility: visible;
+}
+
+/* CPD drill-down page styles */
+.dup-line { background-color: #fff3cd; display: block; }
+.dup-line:hover { background-color: #ffe082; }
+.intra-dot { color: #9944cc; margin-right: 4px; cursor: help; text-decoration: none; }
+a.intra-dot { cursor: pointer; }
+a.intra-dot:hover { color: #7700bb; }
+.cpd-legend {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    display: inline-block;
+    padding: 6px 10px;
+    margin-bottom: 1em;
+    font-size: 0.9em;
+}
+
+</style>
+</head>
+<body>
+<button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+<h1>lib/App/FileSync/Config.pm</h1>
+<div class="nav"><a href="Platform.pm.html">⬅ Previous</a> <a href="../../../../index.html">Index</a>
+ <a href="I18N.pm.html">Next ➡</a></div><div class='summary'>
+<strong>Structural Coverage (Approximate)</strong><p>
+TER1 (Statement): 100.00%<br>
+TER2 (Branch): 100.00%<br>
+TER3 (LCSAJ): 100.0% (1/1)<br>
+Approximate LCSAJ segments: 19<br>
+</div>
+
+    <div class="legend">
+        <h3>LCSAJ Legend</h3>
+
+        <p>
+        <span class="lcsaj-dot">●</span>
+        <b>Covered</b> — this LCSAJ path was executed during testing.
+        </p>
+
+        <p>
+        <span class="lcsaj-dot-uncovered">●</span>
+        <b>Not covered</b> — this LCSAJ path was never executed. These are the paths to focus on.
+        </p>
+
+        <p>
+        Multiple dots on a line indicate that multiple control-flow paths begin at that line.
+        Hovering over any dot shows:
+        </p>
+
+        <pre>
+        start → end → jump
+        </pre>
+
+        <ul>
+        <li><b>start</b> – first line of the linear sequence</li>
+        <li><b>end</b> – last line before control flow changes</li>
+        <li><b>jump</b> – line execution jumps to next</li>
+        </ul>
+
+        <p>
+        Uncovered paths show <b>[NOT COVERED]</b> in the tooltip.
+	</p>
+    </div>
+
+		<div class="legend">
+			<h3>Mutant Testing Legend</h3>
+			<span class="legend-box survived-1"></span> Survived (tests missed this)
+			<span class="legend-box killed"></span> Killed (tests detected this)
+			<span class="legend-box none"></span> No mutation
+		</div>
+	<pre>
+<span class="">    1: package App::FileSync::Config;
+</span><span class="">    2: 
+</span><span class="">    3: # Where configuration lives and what it holds: the client&#39;s repo list in
+</span><span class="">    4: # ~/.filesync/config.json, and each repo&#39;s policy under the server root.
+</span><span class="">    5: 
+</span><span class="">    6: use App::FileSync::Platform;
+</span><span class="">    7: 
+</span><span class="">    8: use strict;
+</span><span class="">    9: use warnings;
+</span><span class="">   10: use autodie qw(:all);
+</span><span class="">   11: 
+</span><span class="">   12: use File::Spec;
+</span><span class="">   13: use JSON::MaybeXS ();
+</span><span class="">   14: use Sub::Private { mode =&gt; &#39;enforce&#39; };
+</span><span class="">   15: 
+</span><span class="">   16: use App::FileSync qw(json_encode json_decode read_text write_atomic validate_repo_name);
+</span><span class="">   17: use App::FileSync::Args qw(positional);
+</span><span class="">   18: use App::FileSync::Constants qw(
+</span><span class="">   19: 	$ROOT_MARKER $TEMP_PREFIX $SNAPSHOT_DIR
+</span><span class="">   20: 	$TRASH_DAYS $MAX_DELETES $MAX_DELETE_PERCENT
+</span><span class="">   21: );
+</span><span class="">   22: use App::FileSync::I18N qw(throw strip_location);
+</span><span class="">   23: use App::FileSync::IO qw(ensure_dir);
+</span><span class="">   24: 
+</span><span class="">   25: use version; our $VERSION = version-&gt;declare(&#39;0.003.1&#39;);
+</span><span class="">   26: 
+</span><span class="">   27: # Patterns that must never enter a manifest, whatever a repo&#39;s ignore list
+</span><span class="">   28: # says: the root marker, the temporary files a killed transfer leaves behind,
+</span><span class="">   29: # and a replica&#39;s snapshots.  A repo created with its own list replaces
+</span><span class="">   30: # @DEFAULT_IGNORE, so with_reserved_ignore() adds these back.
+</span><span class="">   31: our @RESERVED_IGNORE = ($ROOT_MARKER, &quot;$TEMP_PREFIX*&quot;, $SNAPSHOT_DIR);
+</span><span class="">   32: 
+</span><span class="">   33: # The ignore list of a new repo.
+</span><span class="">   34: our @DEFAULT_IGNORE = (
+</span><span class="">   35: 	$ROOT_MARKER,
+</span><span class="">   36: 	&quot;$TEMP_PREFIX*&quot;,
+</span><span class="">   37: 	$SNAPSHOT_DIR,
+</span><span class="">   38: 	&#39;*.swp&#39;,
+</span><span class="">   39: 	&#39;*~&#39;,
+</span><span class="">   40: 	&#39;.#*&#39;,
+</span><span class="">   41: 	&#39;#*#&#39;,
+</span><span class="">   42: 	&#39;.DS_Store&#39;,
+</span><span class="">   43: 	&#39;._*&#39;,
+</span><span class="">   44: 	&#39;Thumbs.db&#39;,
+</span><span class="">   45: 	&#39;desktop.ini&#39;,
+</span><span class="">   46: 	&#39;*.crdownload&#39;,
+</span><span class="">   47: 	&#39;*.part&#39;,
+</span><span class="">   48: );
+</span><span class="">   49: 
+</span><span class="">   50: # Schemas for the positional entry points.
+</span><span class="">   51: my %PATH_RULE = (type =&gt; &#39;string&#39;, min =&gt; 1);
+</span><span class="">   52: my %ROOT_REPO = (root =&gt; {%PATH_RULE}, repo =&gt; {%PATH_RULE});
+</span><span class="">   53: 
+</span><span class="">   54: =encoding utf8
+</span><span class="">   55: 
+</span><span class="">   56: =head1 NAME
+</span><span class="">   57: 
+</span><span class="">   58: App::FileSync::Config - client and repo configuration files
+</span><span class="">   59: 
+</span><span class="">   60: =head1 SYNOPSIS
+</span><span class="">   61: 
+</span><span class="">   62: 	my $client = App::FileSync::Config::load_client();
+</span><span class="">   63: 	$client-&gt;{repos}{docs}{root} = &#39;/home/foo/Documents&#39;;
+</span><span class="">   64: 	App::FileSync::Config::save_client($client);
+</span><span class="">   65: 
+</span><span class="">   66: 	my $repo = App::FileSync::Config::load_repo(&#39;/srv/filesync&#39;, &#39;docs&#39;);
+</span><span class="">   67: 
+</span><span class="">   68: =head1 DESCRIPTION
+</span><span class="">   69: 
+</span><span class="">   70: The client keeps one JSON file, F&lt;~/.filesync/config.json&gt; (or
+</span><span class="">   71: C&lt;FILESYNC_CONFIG&gt;), listing its repos.  The server keeps one JSON file per
+</span><span class="">   72: repo, F&lt;ROOT/.filesync/repos/NAME/config.json&gt;, holding its policy (trash
+</span><span class="">   73: retention, deletion limits, ignore patterns) and the allowed clients.  Both are
+</span><span class="">   74: written atomically.
+</span><span class="">   75: 
+</span><span class="">   76: =head1 FUNCTIONS
+</span><span class="">   77: 
+</span><span class="">   78: =head2 home_dir
+</span><span class="">   79: 
+</span><span class="">   80: Purpose: the client&#39;s state directory.
+</span><span class="">   81: 
+</span><span class="">   82: Args: none.
+</span><span class="">   83: 
+</span><span class="">   84: Returns: C&lt;FILESYNC_HOME&gt;, else F&lt;~/.filesync&gt; (using C&lt;HOME&gt;, then
+</span><span class="">   85: C&lt;USERPROFILE&gt;).  An empty variable counts as unset.
+</span><span class="">   86: 
+</span><span class="">   87: Side Effects: none.
+</span><span class="">   88: 
+</span><span class="">   89: Usage:
+</span><span class="">   90: 
+</span><span class="">   91: 	my $home = App::FileSync::Config::home_dir();
+</span><span class="">   92: 
+</span><span class="">   93: =head3 EXAMPLE
+</span><span class="">   94: 
+</span><span class="">   95: 	print App::FileSync::Config::home_dir(), &quot;\n&quot;;	# /home/foo/.filesync
+</span><span class="">   96: 
+</span><span class="">   97: =head3 API SPECIFICATION
+</span><span class="">   98: 
+</span><span class="">   99: =head4 INPUT
+</span><span class="">  100: 
+</span><span class="">  101: 	[]
+</span><span class="">  102: 
+</span><span class="">  103: =head4 OUTPUT
+</span><span class="">  104: 
+</span><span class="">  105: 	{ type =&gt; &#39;string&#39;, min =&gt; 1 }
+</span><span class="">  106: 
+</span><span class="">  107: =head3 MESSAGES
+</span><span class="">  108: 
+</span><span class="">  109: 	Key                Meaning                       Resolution
+</span><span class="">  110: 	config.no_home     no home directory is known    set FILESYNC_HOME
+</span><span class="">  111: 
+</span><span class="">  112: =head3 FORMAL SPECIFICATION
+</span><span class="">  113: 
+</span><span class="">  114: 	home_dir = ENV(FILESYNC_HOME)                   if non-empty
+</span><span class="">  115: 	         = (ENV(HOME) or ENV(USERPROFILE)) / &quot;.filesync&quot;   if one is non-empty
+</span><span class="">  116: 	         &acirc;&#134;&#145; config.no_home                        otherwise
+</span><span class="">  117: 
+</span><span class="">  118: =cut
+</span><span class="">  119: 
+</span><span class="">  120: sub home_dir {
+</span><span class="">  121: 	# FILESYNC_HOME names the directory itself; otherwise it sits in the
+</span><span class="">  122: 	# user&#39;s home (USERPROFILE on Windows, where HOME is often unset).
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">123 → 124 → 130</span></span>  123: 	my $directory = _env(&#39;FILESYNC_HOME&#39;);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  124: 	unless (defined $directory) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  125: 		my $home = _env(&#39;HOME&#39;) // _env(&#39;USERPROFILE&#39;);
+</span><span class="">  126: 		throw(&#39;config.no_home&#39;) unless defined $home;
+</span><span class="">  127: 		$directory = File::Spec-&gt;catdir($home, &#39;.filesync&#39;);
+</span><span class="">  128: 	}
+</span><span class="">  129: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  130: 	return $directory;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  131: }
+</span><span class="">  132: 
+</span><span class="">  133: =head2 client_config_path
+</span><span class="">  134: 
+</span><span class="">  135: Purpose: where the client&#39;s repo list is stored.
+</span><span class="">  136: 
+</span><span class="">  137: Args: none.
+</span><span class="">  138: 
+</span><span class="">  139: Returns: C&lt;FILESYNC_CONFIG&gt;, else F&lt;HOME_DIR/config.json&gt;.  An empty
+</span><span class="">  140: C&lt;FILESYNC_CONFIG&gt; counts as unset.
+</span><span class="">  141: 
+</span><span class="">  142: Side Effects: none.
+</span><span class="">  143: 
+</span><span class="">  144: Usage:
+</span><span class="">  145: 
+</span><span class="">  146: 	my $path = App::FileSync::Config::client_config_path();
+</span><span class="">  147: 
+</span><span class="">  148: =head3 EXAMPLE
+</span><span class="">  149: 
+</span><span class="">  150: 	local $ENV{FILESYNC_CONFIG} = &#39;/tmp/test.json&#39;;
+</span><span class="">  151: 	print App::FileSync::Config::client_config_path(), &quot;\n&quot;;	# /tmp/test.json
+</span><span class="">  152: 
+</span><span class="">  153: =head3 API SPECIFICATION
+</span><span class="">  154: 
+</span><span class="">  155: =head4 INPUT
+</span><span class="">  156: 
+</span><span class="">  157: 	[]
+</span><span class="">  158: 
+</span><span class="">  159: =head4 OUTPUT
+</span><span class="">  160: 
+</span><span class="">  161: 	{ type =&gt; &#39;string&#39;, min =&gt; 1 }
+</span><span class="">  162: 
+</span><span class="">  163: =head3 MESSAGES
+</span><span class="">  164: 
+</span><span class="">  165: 	Key                Meaning                       Resolution
+</span><span class="">  166: 	config.no_home     no home directory is known    set FILESYNC_HOME
+</span><span class="">  167: 
+</span><span class="">  168: =head3 FORMAL SPECIFICATION
+</span><span class="">  169: 
+</span><span class="">  170: 	client_config_path = ENV(FILESYNC_CONFIG) if non-empty, else home_dir / &quot;config.json&quot;
+</span><span class="">  171: 
+</span><span class="">  172: =cut
+</span><span class="">  173: 
+</span><span class="">  174: sub client_config_path {
+</span><span class="">  175: 	my $explicit = _env(&#39;FILESYNC_CONFIG&#39;);
+</span><span class="">  176: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  177: 	return defined $explicit ? $explicit : File::Spec-&gt;catfile(home_dir(), &#39;config.json&#39;);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  178: }
+</span><span class="">  179: 
+</span><span class="">  180: =head2 default_client_config
+</span><span class="">  181: 
+</span><span class="">  182: Purpose: the configuration of a client that has no repos yet.
+</span><span class="">  183: 
+</span><span class="">  184: Args: none.
+</span><span class="">  185: 
+</span><span class="">  186: Returns: a new hashref C&lt;{ version, ssh =E&lt;gt&gt; { command, extra_args }, repos =E&lt;gt&gt; {} }&gt;.
+</span><span class="">  187: 
+</span><span class="">  188: Side Effects: none.
+</span><span class="">  189: 
+</span><span class="">  190: Usage:
+</span><span class="">  191: 
+</span><span class="">  192: 	my $config = App::FileSync::Config::default_client_config();
+</span><span class="">  193: 
+</span><span class="">  194: =head3 EXAMPLE
+</span><span class="">  195: 
+</span><span class="">  196: 	my $config = App::FileSync::Config::default_client_config();
+</span><span class="">  197: 	$config-&gt;{client_id} = &#39;laptop-1&#39;;
+</span><span class="">  198: 
+</span><span class="">  199: =head3 API SPECIFICATION
+</span><span class="">  200: 
+</span><span class="">  201: =head4 INPUT
+</span><span class="">  202: 
+</span><span class="">  203: 	[]
+</span><span class="">  204: 
+</span><span class="">  205: =head4 OUTPUT
+</span><span class="">  206: 
+</span><span class="">  207: 	{
+</span><span class="">  208: 		type =&gt; &#39;hashref&#39;,
+</span><span class="">  209: 		schema =&gt; {
+</span><span class="">  210: 			version =&gt; { type =&gt; &#39;integer&#39; },
+</span><span class="">  211: 			ssh     =&gt; { type =&gt; &#39;hashref&#39; },
+</span><span class="">  212: 			repos   =&gt; { type =&gt; &#39;hashref&#39; },
+</span><span class="">  213: 		},
+</span><span class="">  214: 	}
+</span><span class="">  215: 
+</span><span class="">  216: =head3 MESSAGES
+</span><span class="">  217: 
+</span><span class="">  218: None.
+</span><span class="">  219: 
+</span><span class="">  220: =head3 FORMAL SPECIFICATION
+</span><span class="">  221: 
+</span><span class="">  222: 	default_client_config = &acirc;&#159;&uml;version &acirc;&#134;&brvbar; 1, ssh &acirc;&#134;&brvbar; default_ssh, repos &acirc;&#134;&brvbar; &acirc;&#136;&#133;&acirc;&#159;&copy;
+</span><span class="">  223: 
+</span><span class="">  224: =cut
+</span><span class="">  225: 
+</span><span class="">  226: sub default_client_config {
+</span><span class="">  227: 	return {
+</span><span class="">  228: 		version =&gt; 1,
+</span><span class="">  229: 		ssh     =&gt; _default_ssh(),
+</span><span class="">  230: 		repos   =&gt; {},
+</span><span class="">  231: 	};
+</span><span class="">  232: }
+</span><span class="">  233: 
+</span><span class="">  234: =head2 load_client
+</span><span class="">  235: 
+</span><span class="">  236: Purpose: read the client&#39;s repo list.
+</span><span class="">  237: 
+</span><span class="">  238: Args: optional C&lt;$path&gt; (default L&lt;/client_config_path&gt;).
+</span><span class="">  239: 
+</span><span class="">  240: Returns: the configuration hashref; a missing file gives
+</span><span class="">  241: L&lt;/default_client_config&gt;.  C&lt;repos&gt; and C&lt;ssh&gt; are always hashes.
+</span><span class="">  242: 
+</span><span class="">  243: Side Effects: none.
+</span><span class="">  244: 
+</span><span class="">  245: Usage:
+</span><span class="">  246: 
+</span><span class="">  247: 	my $config = App::FileSync::Config::load_client($opts{config});
+</span><span class="">  248: 
+</span><span class="">  249: =head3 EXAMPLE
+</span><span class="">  250: 
+</span><span class="">  251: 	my $config = App::FileSync::Config::load_client();
+</span><span class="">  252: 	print join(&#39;, &#39;, sort keys %{ $config-&gt;{repos} }), &quot;\n&quot;;
+</span><span class="">  253: 
+</span><span class="">  254: =head3 API SPECIFICATION
+</span><span class="">  255: 
+</span><span class="">  256: =head4 INPUT
+</span><span class="">  257: 
+</span><span class="">  258: 	[ { name =&gt; &#39;path&#39;, type =&gt; &#39;string&#39;, optional =&gt; 1 } ]
+</span><span class="">  259: 
+</span><span class="">  260: =head4 OUTPUT
+</span><span class="">  261: 
+</span><span class="">  262: 	{ type =&gt; &#39;hashref&#39; }
+</span><span class="">  263: 
+</span><span class="">  264: =head3 MESSAGES
+</span><span class="">  265: 
+</span><span class="">  266: 	Key                  Meaning                       Resolution
+</span><span class="">  267: 	config.parse         the file is not valid JSON    fix or remove it
+</span><span class="">  268: 	config.not_object    the JSON is not an object     fix or remove it
+</span><span class="">  269: 	io.read              the file cannot be read       check permissions
+</span><span class="">  270: 
+</span><span class="">  271: =head3 FORMAL SPECIFICATION
+</span><span class="">  272: 
+</span><span class="">  273: 	load_client(p) = normalise(json(FS(p)))   if p &acirc;&#136;&#136; dom FS
+</span><span class="">  274: 	               = default_client_config    otherwise
+</span><span class="">  275: 
+</span><span class="">  276: =cut
+</span><span class="">  277: 
+</span><span class="">  278: sub load_client {
+</span><span class="">  279: 	my $args = positional(\@_, [&#39;path&#39;], { path =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 } }, &#39;load_client&#39;);
+</span><span class="">  280: 	my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);
+</span><span class="">  281: 
+</span><span class="">  282: 	my $config = -e $path ? _load_object($path) : default_client_config();
+</span><span class="">  283: 
+</span><span class="">  284: 	# Older or hand-edited files may lack either section.
+</span><span class="">  285: 	$config-&gt;{repos} = {} unless ref($config-&gt;{repos}) eq &#39;HASH&#39;;
+</span><span class="">  286: 	$config-&gt;{ssh} = _default_ssh() unless ref($config-&gt;{ssh}) eq &#39;HASH&#39;;
+</span><span class="">  287: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  288: 	return $config;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  289: }
+</span><span class="">  290: 
+</span><span class="">  291: =head2 save_client
+</span><span class="">  292: 
+</span><span class="">  293: Purpose: write the client&#39;s repo list.
+</span><span class="">  294: 
+</span><span class="">  295: Args: C&lt;\%config&gt;, optional C&lt;$path&gt;.
+</span><span class="">  296: 
+</span><span class="">  297: Returns: the path written.
+</span><span class="">  298: 
+</span><span class="">  299: Side Effects: replaces the file atomically, creating its directory.
+</span><span class="">  300: 
+</span><span class="">  301: Usage:
+</span><span class="">  302: 
+</span><span class="">  303: 	App::FileSync::Config::save_client($config, $path);
+</span><span class="">  304: 
+</span><span class="">  305: =head3 EXAMPLE
+</span><span class="">  306: 
+</span><span class="">  307: 	my $written = App::FileSync::Config::save_client(App::FileSync::Config::default_client_config());
+</span><span class="">  308: 
+</span><span class="">  309: =head3 API SPECIFICATION
+</span><span class="">  310: 
+</span><span class="">  311: =head4 INPUT
+</span><span class="">  312: 
+</span><span class="">  313: 	[
+</span><span class="">  314: 		{ name =&gt; &#39;config&#39;, type =&gt; &#39;hashref&#39; },
+</span><span class="">  315: 		{ name =&gt; &#39;path&#39;,   type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  316: 	]
+</span><span class="">  317: 
+</span><span class="">  318: =head4 OUTPUT
+</span><span class="">  319: 
+</span><span class="">  320: 	{ type =&gt; &#39;string&#39;, min =&gt; 1 }
+</span><span class="">  321: 
+</span><span class="">  322: =head3 MESSAGES
+</span><span class="">  323: 
+</span><span class="">  324: 	Key         Meaning                             Resolution
+</span><span class="">  325: 	io.temp     no temporary file can be made       check permissions and space
+</span><span class="">  326: 	io.write    the file cannot be written          check permissions and space
+</span><span class="">  327: 	io.rename   the new file cannot replace the old check permissions
+</span><span class="">  328: 
+</span><span class="">  329: =head3 FORMAL SPECIFICATION
+</span><span class="">  330: 
+</span><span class="">  331: 	&Icirc;&#148;FS
+</span><span class="">  332: 	FS&#39;(path) = json(config) &acirc;&#129;&#128; &quot;\n&quot;
+</span><span class="">  333: 
+</span><span class="">  334: =cut
+</span><span class="">  335: 
+</span><span class="">  336: sub save_client {
+</span><span class="">  337: 	my $args = positional(\@_, [qw(config path)], {
+</span><span class="">  338: 		config =&gt; { type =&gt; &#39;hashref&#39; },
+</span><span class="">  339: 		path   =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  340: 	}, &#39;save_client&#39;);
+</span><span class="">  341: 
+</span><span class="">  342: 	my $path = _or_default($args-&gt;{path}, \&amp;client_config_path);
+</span><span class="">  343: 	write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);
+</span><span class="">  344: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  345: 	return $path;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  346: }
+</span><span class="">  347: 
+</span><span class="">  348: =head2 repo_meta_dir
+</span><span class="">  349: 
+</span><span class="">  350: Documented with L&lt;/repo_config_path&gt; below.
+</span><span class="">  351: 
+</span><span class="">  352: =head2 repo_config_path
+</span><span class="">  353: 
+</span><span class="">  354: Purpose: where a repo&#39;s metadata (and its config file) lives on the server.
+</span><span class="">  355: 
+</span><span class="">  356: Args: C&lt;$root&gt;, C&lt;$repo&gt;.
+</span><span class="">  357: 
+</span><span class="">  358: Returns: F&lt;ROOT/.filesync/repos/REPO&gt; and F&lt;.../config.json&gt;.
+</span><span class="">  359: 
+</span><span class="">  360: Side Effects: none.
+</span><span class="">  361: 
+</span><span class="">  362: Usage:
+</span><span class="">  363: 
+</span><span class="">  364: 	my $meta = App::FileSync::Config::repo_meta_dir($root, $repo);
+</span><span class="">  365: 
+</span><span class="">  366: =head3 EXAMPLE
+</span><span class="">  367: 
+</span><span class="">  368: 	print App::FileSync::Config::repo_config_path(&#39;/srv/filesync&#39;, &#39;docs&#39;), &quot;\n&quot;;
+</span><span class="">  369: 
+</span><span class="">  370: =head3 API SPECIFICATION
+</span><span class="">  371: 
+</span><span class="">  372: =head4 INPUT
+</span><span class="">  373: 
+</span><span class="">  374: 	[
+</span><span class="">  375: 		{ name =&gt; &#39;root&#39;, type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  376: 		{ name =&gt; &#39;repo&#39;, type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  377: 	]
+</span><span class="">  378: 
+</span><span class="">  379: =head4 OUTPUT
+</span><span class="">  380: 
+</span><span class="">  381: 	{ type =&gt; &#39;string&#39;, min =&gt; 1 }
+</span><span class="">  382: 
+</span><span class="">  383: =head3 MESSAGES
+</span><span class="">  384: 
+</span><span class="">  385: None.
+</span><span class="">  386: 
+</span><span class="">  387: =head3 FORMAL SPECIFICATION
+</span><span class="">  388: 
+</span><span class="">  389: 	repo_meta_dir(r, n) = r / &quot;.filesync&quot; / &quot;repos&quot; / n
+</span><span class="">  390: 	repo_config_path(r, n) = repo_meta_dir(r, n) / &quot;config.json&quot;
+</span><span class="">  391: 
+</span><span class="">  392: =cut
+</span><span class="">  393: 
+</span><span class="">  394: sub repo_meta_dir {
+</span><span class="">  395: 	my ($root, $repo) = @_;
+</span><span class="">  396: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  397: 	return File::Spec-&gt;catdir($root, &#39;.filesync&#39;, &#39;repos&#39;, $repo);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  398: }
+</span><span class="">  399: 
+</span><span class="">  400: sub repo_config_path {
+</span><span class="">  401: 	my ($root, $repo) = @_;
+</span><span class="">  402: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  403: 	return File::Spec-&gt;catfile(repo_meta_dir($root, $repo), &#39;config.json&#39;);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  404: }
+</span><span class="">  405: 
+</span><span class="">  406: =head2 default_repo_config
+</span><span class="">  407: 
+</span><span class="">  408: Purpose: the policy of a newly created repo.
+</span><span class="">  409: 
+</span><span class="">  410: Args: C&lt;$name&gt;.
+</span><span class="">  411: 
+</span><span class="">  412: Returns: a new hashref: 30 days of trash, at most 200 or 10% of known files
+</span><span class="">  413: deleted per session, inline conflict copies, modes preserved, symlinks not
+</span><span class="">  414: followed, no clients, the default ignore list.
+</span><span class="">  415: 
+</span><span class="">  416: Side Effects: none.
+</span><span class="">  417: 
+</span><span class="">  418: Usage:
+</span><span class="">  419: 
+</span><span class="">  420: 	my $config = App::FileSync::Config::default_repo_config(&#39;docs&#39;);
+</span><span class="">  421: 
+</span><span class="">  422: =head3 EXAMPLE
+</span><span class="">  423: 
+</span><span class="">  424: 	my $config = App::FileSync::Config::default_repo_config(&#39;photos&#39;);
+</span><span class="">  425: 	$config-&gt;{trash_days} = 90;
+</span><span class="">  426: 
+</span><span class="">  427: =head3 API SPECIFICATION
+</span><span class="">  428: 
+</span><span class="">  429: =head4 INPUT
+</span><span class="">  430: 
+</span><span class="">  431: 	[ { name =&gt; &#39;name&#39;, type =&gt; &#39;string&#39;, min =&gt; 1 } ]
+</span><span class="">  432: 
+</span><span class="">  433: =head4 OUTPUT
+</span><span class="">  434: 
+</span><span class="">  435: 	{ type =&gt; &#39;hashref&#39; }
+</span><span class="">  436: 
+</span><span class="">  437: =head3 MESSAGES
+</span><span class="">  438: 
+</span><span class="">  439: 	Key            Meaning                 Resolution
+</span><span class="">  440: 	args.missing   no name was given       pass the repo name
+</span><span class="">  441: 	args.too_short the name is empty       pass the repo name
+</span><span class="">  442: 
+</span><span class="">  443: =head3 FORMAL SPECIFICATION
+</span><span class="">  444: 
+</span><span class="">  445: 	default_repo_config(n) = &acirc;&#159;&uml;name &acirc;&#134;&brvbar; n, trash_days &acirc;&#134;&brvbar; 30, max_deletes &acirc;&#134;&brvbar; 200,
+</span><span class="">  446: 	                          max_delete_percent &acirc;&#134;&brvbar; 10, clients &acirc;&#134;&brvbar; &acirc;&#136;&#133;, ignore &acirc;&#134;&brvbar; DEFAULT_IGNORE, ...&acirc;&#159;&copy;
+</span><span class="">  447: 
+</span><span class="">  448: =cut
+</span><span class="">  449: 
+</span><span class="">  450: sub default_repo_config {
+</span><span class="">  451: 	my $args = positional(\@_, [&#39;name&#39;], { name =&gt; {%PATH_RULE} }, &#39;default_repo_config&#39;);
+</span><span class="">  452: 
+</span><span class="">  453: 	return {
+</span><span class="">  454: 		version            =&gt; 1,
+</span><span class="">  455: 		name               =&gt; $args-&gt;{name},
+</span><span class="">  456: 		created            =&gt; scalar(gmtime()) . &#39; UTC&#39;,
+</span><span class="">  457: 		trash_days         =&gt; $TRASH_DAYS,
+</span><span class="">  458: 		max_deletes        =&gt; $MAX_DELETES,
+</span><span class="">  459: 		max_delete_percent =&gt; $MAX_DELETE_PERCENT,
+</span><span class="">  460: 		conflicts          =&gt; &#39;inline&#39;,
+</span><span class="">  461: 		preserve_mode      =&gt; JSON::MaybeXS::true,
+</span><span class="">  462: 		allow_symlinks     =&gt; JSON::MaybeXS::false,
+</span><span class="">  463: 		clients            =&gt; {},
+</span><span class="">  464: 		ignore             =&gt; [ @DEFAULT_IGNORE ],
+</span><span class="">  465: 	};
+</span><span class="">  466: }
+</span><span class="">  467: 
+</span><span class="">  468: =head2 load_repo
+</span><span class="">  469: 
+</span><span class="">  470: Purpose: read a repo&#39;s policy from the server root.
+</span><span class="">  471: 
+</span><span class="">  472: Args: C&lt;$root&gt;, C&lt;$repo&gt;.
+</span><span class="">  473: 
+</span><span class="">  474: Returns: the configuration hashref; C&lt;ignore&gt; is always an array and
+</span><span class="">  475: C&lt;clients&gt; always a hash.  The ignore list is the stored one: callers that
+</span><span class="">  476: match paths pass it through L&lt;/with_reserved_ignore&gt;.
+</span><span class="">  477: 
+</span><span class="">  478: Side Effects: none.
+</span><span class="">  479: 
+</span><span class="">  480: Usage:
+</span><span class="">  481: 
+</span><span class="">  482: 	my $config = App::FileSync::Config::load_repo($root, &#39;docs&#39;);
+</span><span class="">  483: 
+</span><span class="">  484: =head3 EXAMPLE
+</span><span class="">  485: 
+</span><span class="">  486: 	my $config = App::FileSync::Config::load_repo(&#39;/srv/filesync&#39;, &#39;docs&#39;);
+</span><span class="">  487: 	print &quot;$config-&gt;{trash_days} days of trash\n&quot;;
+</span><span class="">  488: 
+</span><span class="">  489: =head3 API SPECIFICATION
+</span><span class="">  490: 
+</span><span class="">  491: =head4 INPUT
+</span><span class="">  492: 
+</span><span class="">  493: 	[
+</span><span class="">  494: 		{ name =&gt; &#39;root&#39;, type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  495: 		{ name =&gt; &#39;repo&#39;, type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  496: 	]
+</span><span class="">  497: 
+</span><span class="">  498: =head4 OUTPUT
+</span><span class="">  499: 
+</span><span class="">  500: 	{ type =&gt; &#39;hashref&#39; }
+</span><span class="">  501: 
+</span><span class="">  502: =head3 MESSAGES
+</span><span class="">  503: 
+</span><span class="">  504: 	Key                 Meaning                        Resolution
+</span><span class="">  505: 	config.bad_repo     the name is not a valid id     use letters, digits, . _ -
+</span><span class="">  506: 	config.no_repo      no such repo under the root    filesync-admin repo create
+</span><span class="">  507: 	config.parse        the file is not valid JSON     fix it by hand
+</span><span class="">  508: 	config.not_object   the JSON is not an object      fix it by hand
+</span><span class="">  509: 	io.read             the file cannot be read        check permissions
+</span><span class="">  510: 
+</span><span class="">  511: =head3 FORMAL SPECIFICATION
+</span><span class="">  512: 
+</span><span class="">  513: 	load_repo(r, n) = normalise(json(FS(repo_config_path(r, n))))
+</span><span class="">  514: 	pre repo_config_path(r, n) &acirc;&#136;&#136; dom FS
+</span><span class="">  515: 
+</span><span class="">  516: =cut
+</span><span class="">  517: 
+</span><span class="">  518: sub load_repo {
+</span><span class="">  519: 	my $args = positional(\@_, [qw(root repo)], {%ROOT_REPO}, &#39;load_repo&#39;);
+</span><span class="">  520: 	my ($root, $repo) = @{$args}{qw(root repo)};
+</span><span class="">  521: 	_check_repo($repo);
+</span><span class="">  522: 
+</span><span class="">  523: 	my $path = repo_config_path($root, $repo);
+</span><span class="">  524: 	throw(&#39;config.no_repo&#39;, { repo =&gt; $repo, root =&gt; $root }) unless -e $path;
+</span><span class="">  525: 
+</span><span class="">  526: 	my $config = _load_object($path);
+</span><span class="">  527: 	$config-&gt;{ignore} = [ @DEFAULT_IGNORE ] unless ref($config-&gt;{ignore}) eq &#39;ARRAY&#39;;
+</span><span class="">  528: 	$config-&gt;{clients} = {} unless ref($config-&gt;{clients}) eq &#39;HASH&#39;;
+</span><span class="">  529: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  530: 	return $config;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  531: }
+</span><span class="">  532: 
+</span><span class="">  533: =head2 with_reserved_ignore
+</span><span class="">  534: 
+</span><span class="">  535: Purpose: an ignore list that also covers the names filesync keeps for itself.
+</span><span class="">  536: 
+</span><span class="">  537: Args: C&lt;\@patterns&gt; (not changed).
+</span><span class="">  538: 
+</span><span class="">  539: Returns: a new arrayref: C&lt;@patterns&gt;, then each of C&lt;@RESERVED_IGNORE&gt; (the
+</span><span class="">  540: root marker C&lt;.filesync-root&gt;, temporary files C&lt;.filesync-tmp-*&gt; and the
+</span><span class="">  541: snapshot directory C&lt;.filesync-snapshots&gt;) that the list does not already
+</span><span class="">  542: hold.  Appended last, they win over an earlier negation.
+</span><span class="">  543: 
+</span><span class="">  544: Side Effects: none.
+</span><span class="">  545: 
+</span><span class="">  546: Usage:
+</span><span class="">  547: 
+</span><span class="">  548: 	my $ignore = App::FileSync::Ignore-&gt;new(
+</span><span class="">  549: 		patterns =&gt; App::FileSync::Config::with_reserved_ignore($config-&gt;{ignore}),
+</span><span class="">  550: 	);
+</span><span class="">  551: 
+</span><span class="">  552: =head3 EXAMPLE
+</span><span class="">  553: 
+</span><span class="">  554: 	# A repo created with --ignore &#39;*.bak&#39; still never syncs the temporary
+</span><span class="">  555: 	# file a killed transfer left behind.
+</span><span class="">  556: 	my $patterns = App::FileSync::Config::with_reserved_ignore([&#39;*.bak&#39;]);
+</span><span class="">  557: 	# [ &#39;*.bak&#39;, &#39;.filesync-root&#39;, &#39;.filesync-tmp-*&#39;, &#39;.filesync-snapshots&#39; ]
+</span><span class="">  558: 
+</span><span class="">  559: =head3 API SPECIFICATION
+</span><span class="">  560: 
+</span><span class="">  561: =head4 INPUT
+</span><span class="">  562: 
+</span><span class="">  563: 	[ { name =&gt; &#39;patterns&#39;, type =&gt; &#39;arrayref&#39; } ]
+</span><span class="">  564: 
+</span><span class="">  565: =head4 OUTPUT
+</span><span class="">  566: 
+</span><span class="">  567: 	{ type =&gt; &#39;arrayref&#39; }
+</span><span class="">  568: 
+</span><span class="">  569: =head3 MESSAGES
+</span><span class="">  570: 
+</span><span class="">  571: None: it raises nothing.
+</span><span class="">  572: 
+</span><span class="">  573: =head3 FORMAL SPECIFICATION
+</span><span class="">  574: 
+</span><span class="">  575: 	with_reserved_ignore(ps) = ps &acirc;&#129;&#128; &acirc;&#159;&uml; r : RESERVED | r &acirc;&#136;&#137; ran ps &acirc;&#159;&copy;
+</span><span class="">  576: 
+</span><span class="">  577: =cut
+</span><span class="">  578: 
+</span><span class="">  579: sub with_reserved_ignore {
+</span><span class="">  580: 	my ($patterns) = @_;
+</span><span class="">  581: 
+</span><span class="">  582: 	my %have = map { $_ =&gt; 1 } grep { defined } @{$patterns};
+</span><span class="">  583: 	return [ @{$patterns}, grep { !$have{$_} } @RESERVED_IGNORE ];
+</span><span class="">  584: }
+</span><span class="">  585: 
+</span><span class="">  586: =head2 save_repo
+</span><span class="">  587: 
+</span><span class="">  588: Purpose: write a repo&#39;s policy.
+</span><span class="">  589: 
+</span><span class="">  590: Args: C&lt;$root&gt;, C&lt;$repo&gt;, C&lt;\%config&gt;.
+</span><span class="">  591: 
+</span><span class="">  592: Returns: the path written.
+</span><span class="">  593: 
+</span><span class="">  594: Side Effects: creates the repo&#39;s metadata directory; replaces the file
+</span><span class="">  595: atomically.
+</span><span class="">  596: 
+</span><span class="">  597: Usage:
+</span><span class="">  598: 
+</span><span class="">  599: 	App::FileSync::Config::save_repo($root, &#39;docs&#39;, $config);
+</span><span class="">  600: 
+</span><span class="">  601: =head3 EXAMPLE
+</span><span class="">  602: 
+</span><span class="">  603: 	my $config = App::FileSync::Config::load_repo($root, &#39;docs&#39;);
+</span><span class="">  604: 	$config-&gt;{trash_days} = 60;
+</span><span class="">  605: 	App::FileSync::Config::save_repo($root, &#39;docs&#39;, $config);
+</span><span class="">  606: 
+</span><span class="">  607: =head3 API SPECIFICATION
+</span><span class="">  608: 
+</span><span class="">  609: =head4 INPUT
+</span><span class="">  610: 
+</span><span class="">  611: 	[
+</span><span class="">  612: 		{ name =&gt; &#39;root&#39;,   type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  613: 		{ name =&gt; &#39;repo&#39;,   type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  614: 		{ name =&gt; &#39;config&#39;, type =&gt; &#39;hashref&#39; },
+</span><span class="">  615: 	]
+</span><span class="">  616: 
+</span><span class="">  617: =head4 OUTPUT
+</span><span class="">  618: 
+</span><span class="">  619: 	{ type =&gt; &#39;string&#39;, min =&gt; 1 }
+</span><span class="">  620: 
+</span><span class="">  621: =head3 MESSAGES
+</span><span class="">  622: 
+</span><span class="">  623: 	Key               Meaning                       Resolution
+</span><span class="">  624: 	config.bad_repo   the name is not a valid id    use letters, digits, . _ -
+</span><span class="">  625: 	io.mkdir          the directory cannot be made  check permissions
+</span><span class="">  626: 	io.temp           no temporary file can be made check permissions and space
+</span><span class="">  627: 	io.write          the file cannot be written    check permissions and space
+</span><span class="">  628: 	io.rename         the new file cannot replace   check permissions
+</span><span class="">  629: 	                  the old one
+</span><span class="">  630: 
+</span><span class="">  631: =head3 FORMAL SPECIFICATION
+</span><span class="">  632: 
+</span><span class="">  633: 	&Icirc;&#148;FS
+</span><span class="">  634: 	FS&#39;(repo_config_path(r, n)) = json(config) &acirc;&#129;&#128; &quot;\n&quot;
+</span><span class="">  635: 
+</span><span class="">  636: =cut
+</span><span class="">  637: 
+</span><span class="">  638: sub save_repo {
+</span><span class="">  639: 	my $args = positional(\@_, [qw(root repo config)], {
+</span><span class="">  640: 		%ROOT_REPO,
+</span><span class="">  641: 		config =&gt; { type =&gt; &#39;hashref&#39; },
+</span><span class="">  642: 	}, &#39;save_repo&#39;);
+</span><span class="">  643: 	my ($root, $repo) = @{$args}{qw(root repo)};
+</span><span class="">  644: 	_check_repo($repo);
+</span><span class="">  645: 
+</span><span class="">  646: 	ensure_dir(repo_meta_dir($root, $repo));
+</span><span class="">  647: 	my $path = repo_config_path($root, $repo);
+</span><span class="">  648: 	write_atomic($path, json_encode($args-&gt;{config}) . &quot;\n&quot;);
+</span><span class="">  649: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  650: 	return $path;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  651: }
+</span><span class="">  652: 
+</span><span class="">  653: # _check_repo
+</span><span class="">  654: # Purpose:     refuse a repo name that is not a plain id.
+</span><span class="">  655: # Entry:       $repo is the caller&#39;s name.
+</span><span class="">  656: # Exit:        returns 1, or raises config.bad_repo: the name becomes a
+</span><span class="">  657: #              directory under the server root, so &quot;../x&quot; would leave it.
+</span><span class="">  658: # Side effects: none.
+</span><span class="">  659: sub _check_repo :Private {
+</span><span class="">  660: 	my ($repo) = @_;
+</span><span class="">  661: 
+</span><span class="">  662: 	my ($ok, $reason) = validate_repo_name($repo);
+</span><span class="">  663: 	throw(&#39;config.bad_repo&#39;, { reason =&gt; $reason }) unless $ok;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  664: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  665: }
+</span><span class="">  666: 
+</span><span class="">  667: # _load_object
+</span><span class="">  668: # Purpose:     read a JSON file that must hold an object.
+</span><span class="">  669: # Entry:       $path exists.
+</span><span class="">  670: # Exit:        returns the decoded hashref.
+</span><span class="">  671: # Side effects: raises config.parse or config.not_object.
+</span><span class="">  672: sub _load_object :Private {
+</span><span class="">  673: 	my ($path) = @_;
+</span><span class="">  674: 	local $@;	# its evals must not clear the caller&#39;s $@
+</span><span class="">  675: 
+</span><span class="">  676: 	my $text = read_text($path);
+</span><span class="">  677: 	my $data = eval { json_decode($text) };
+</span><span class="">  678: 	throw(&#39;config.parse&#39;, { path =&gt; $path, error =&gt; strip_location($@) }) if $@;
+</span><span class="">  679: 	throw(&#39;config.not_object&#39;, { path =&gt; $path }) unless ref($data) eq &#39;HASH&#39;;
+</span><span class="">  680: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  681: 	return $data;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  682: }
+</span><span class="">  683: 
+</span><span class="">  684: # _default_ssh
+</span><span class="">  685: # Purpose:     the ssh section of a client config that has none.
+</span><span class="">  686: # Entry:       none.
+</span><span class="">  687: # Exit:        returns a new hashref.
+</span><span class="">  688: # Side effects: none.
+</span><span class="">  689: sub _default_ssh :Private {
+</span><span class="">  690: 	return { command =&gt; &#39;ssh&#39;, extra_args =&gt; [] };
+</span><span class="">  691: }
+</span><span class="">  692: 
+</span><span class="">  693: # _env
+</span><span class="">  694: # Purpose:     an environment variable, treating empty as unset.
+</span><span class="">  695: # Entry:       $name is the variable&#39;s name.
+</span><span class="">  696: # Exit:        returns the value, or undef when unset or empty.
+</span><span class="">  697: # Side effects: none.
+</span><span class="">  698: sub _env :Private {
+</span><span class="">  699: 	my ($name) = @_;
+</span><span class="">  700: 
+</span><span class="">  701: 	my $value = $ENV{$name};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  702: 	return (defined $value &amp;&amp; length $value) ? $value : undef;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  703: }
+</span><span class="">  704: 
+</span><span class="">  705: # _or_default
+</span><span class="">  706: # Purpose:     use a given path, or compute the default one.
+</span><span class="">  707: # Entry:       $given may be undef or empty; $default is a coderef.
+</span><span class="">  708: # Exit:        returns the path to use.
+</span><span class="">  709: # Side effects: whatever $default does (reads %ENV).
+</span><span class="">  710: sub _or_default :Private {
+</span><span class="">  711: 	my ($given, $default) = @_;
+</span><span class="">  712: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  713: 	return (defined $given &amp;&amp; length $given) ? $given : $default-&gt;();
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  714: }
+</span><span class="">  715: 
+</span><span class="">  716: 1;
+</span><span class="">  717: 
+</span><span class="">  718: __END__
+</span><span class="">  719: 
+</span><span class="">  720: =head1 LIMITATIONS
+</span><span class="">  721: 
+</span><span class="">  722: =over 4
+</span><span class="">  723: 
+</span><span class="">  724: =item * Configuration is JSON only.  The process-wide settings (log level,
+</span><span class="">  725: SSH defaults) go through L&lt;Object::Configure&gt; instead; see
+</span><span class="">  726: L&lt;App::FileSync::Settings&gt;.  Two mechanisms is one too many, but the repo
+</span><span class="">  727: list is written by C&lt;filesync init&gt; and must round-trip exactly, which
+</span><span class="">  728: Object::Configure&#39;s layered merge does not promise.
+</span><span class="">  729: 
+</span><span class="">  730: =item * A config written by a newer release is read as-is: unknown keys are
+</span><span class="">  731: kept and ignored, and there is no schema version check beyond C&lt;version&gt;.
+</span><span class="">  732: 
+</span><span class="">  733: =back
+</span><span class="">  734: 
+</span><span class="">  735: =head1 AUTHOR
+</span><span class="">  736: 
+</span><span class="">  737: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  738: 
+</span><span class="">  739: =head1 LICENCE AND COPYRIGHT
+</span><span class="">  740: 
+</span><span class="">  741: Copyright 2026 Nigel Horne.
+</span><span class="">  742: 
+</span><span class="">  743: Usage is subject to the GPL2 licence terms.
+</span><span class="">  744: If you use it,
+</span><span class="">  745: please let me know.
+</span><span class="">  746: 
+</span><span class="">  747: =cut
+</span></pre>
+
+<script>
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+}
+
+(function() {
+    const saved = localStorage.getItem('theme');
+    if(saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+    }
+})();
+
+document.addEventListener("mousemove", function(e) {
+	document.querySelectorAll(".lcsaj-tip-text, .cpd-tip-text").forEach(function(tip) {
+		tip.style.left = (e.clientX + 12) + "px";
+		tip.style.top  = (e.clientY + 12) + "px";
+	});
+});
+</script>
+</body>
+</html>
+	
