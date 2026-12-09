@@ -24,6 +24,7 @@ use parent 'App::FileSync::Base';
 
 use App::FileSync qw(validate_relpath validate_client_id validate_repo_name name_with_suffix);
 use App::FileSync::Args qw(named);
+use App::FileSync::Config;
 use App::FileSync::Constants qw(
 	$PROTOCOL_VERSION $ROLE_CLIENT @ROLES $TYPE_FILE $TYPE_DIR
 	$MODE_MASK $DEFAULT_FILE_MODE $MAX_CHUNK_BYTES $SHA256_HEX
@@ -32,7 +33,7 @@ use App::FileSync::Constants qw(
 );
 use App::FileSync::Delta;
 use App::FileSync::I18N qw(message os_error strip_location);
-use App::FileSync::IO qw(list_dir);
+use App::FileSync::IO qw(defer_dir_syncs list_dir);
 use App::FileSync::Merge;
 use App::FileSync::Protocol;
 use App::FileSync::Settings;
@@ -472,12 +473,23 @@ sub run {
 			proto  => $PROTO,
 			server => { os => $^O },
 			repo   => { name => $self->{repo} },
-			policy => { map { $_ => $policy->{$_} } qw(ignore trash_days max_deletes max_delete_percent) },
+			# With the reserved names, so a client older than the server
+			# never syncs a temporary file a killed transfer left behind.
+			policy => {
+				(map { $_ => $policy->{$_} } qw(trash_days max_deletes max_delete_percent)),
+				ignore => App::FileSync::Config::with_reserved_ignore($policy->{ignore}),
+			},
 		});
 
+		# Each installed file is flushed as it lands; the directories that
+		# hold them are flushed once, in _finish, before the base records them.
+		$self->{dir_syncs} = defer_dir_syncs();
 		$self->_loop();
 		1;
 	};
+	# A failed session records nothing, so its batch is dropped unflushed;
+	# either way it must not outlive run.
+	delete $self->{dir_syncs};
 
 	return 1 if $ok;
 
@@ -1342,7 +1354,8 @@ sub _journal_conflict :Private {
 }
 
 # _finish
-# Purpose:     end the session: save the index and the client's base.
+# Purpose:     end the session: flush the directories the session changed,
+#              then save the index and the client's base.
 # Entry:       every planned action has been applied (unless dry run).
 # Exit:        returns 1 after sending the summary.
 # Side effects: writes the index, the base and a session event; sets
@@ -1356,6 +1369,8 @@ sub _finish :Private {
 		my @unfinished = sort map { $_->{p} } grep { !$self->{applied}{ $_->{p} } } @actions;
 		$self->_throw('server.unfinished', { paths => join(', ', @unfinished) }) if @unfinished;
 
+		# What the index and base record must be on the disk first.
+		$self->{dir_syncs}->flush() if $self->{dir_syncs};
 		$self->{store}->save_index($self->{index});
 		$self->{store}->save_base($self->{client}, $self->{base_after});
 	}

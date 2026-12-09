@@ -120,7 +120,7 @@ sub new {
 		repo     => $args->{repo},
 		language => $args->{language},
 		config   => $config,
-		ignore   => App::FileSync::Ignore->new(patterns => $config->{ignore}),
+		ignore   => App::FileSync::Ignore->new(patterns => App::FileSync::Config::with_reserved_ignore($config->{ignore})),
 	}, $class;
 }
 

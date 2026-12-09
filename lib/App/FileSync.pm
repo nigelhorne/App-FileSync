@@ -67,8 +67,12 @@ package App::FileSync;
 #	round-trip time.
 # TODO: stream the plan as JSON lines instead of one huge line, which also
 #	bounds message size.
-# TODO: fsync: renames are atomic between processes but not durable across a
-#	power cut.
+# TODO: save the applied part of the client's base when a session fails
+#	(and, against a server crash, as it goes): the base is written only at
+#	done, so after a killed sync a path both sides already agree on is
+#	replanned from the older base.  If another client changed it in
+#	between, that is a conflict with a redundant copy (a TODO test in
+#	t/reboot.t).  Nothing is lost either way.
 # TODO: an optional native rolling checksum (Inline::C or XS) to lift the
 #	8 MiB scan window; pure Perl manages about 2.5 MB/s when nothing matches.
 
@@ -1260,8 +1264,14 @@ round-trip time on a high-latency link.
 newer mtime wins (the master wins ties within 2 seconds).  A client with a
 wrong clock picks the wrong winner; the loser is still kept as a conflict copy.
 
-=item * B<No fsync.>  Renames are atomic between processes but not durable
-across a power cut; see L<App::FileSync::IO/LIMITATIONS>.
+=item * B<Every installed file is flushed to the disk.>  Each pulled or
+pushed file is flushed before its rename, and the directories a session
+changed are flushed before the client's base or cache that records them is
+written, so a power cut cannot leave a record that makes the next sync copy a
+damaged file over a good one.  That costs one disk flush per transferred file
+(a first sync of 2,000 small files took 8.7 seconds instead of 2.2 on an
+ext4 SSD) and nothing for unchanged files; see
+L<App::FileSync::IO/LIMITATIONS>.
 
 =item * B<Pure-Perl deltas are bounded.>  Only the first 8 MiB after the
 unchanged prefix are scanned for moved blocks; later changes go as literals.

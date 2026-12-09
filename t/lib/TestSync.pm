@@ -34,6 +34,7 @@ sub new_env {
 	$admin->repo_create(
 		name        => 'docs',
 		(defined $args{max_deletes} ? (max_deletes => $args{max_deletes}) : ()),
+		($args{ignore} ? (ignore => $args{ignore}) : ()),
 	);
 
 	my $client_id = $args{client_id} || 'test-1';

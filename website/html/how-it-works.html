@@ -134,8 +134,11 @@
 	file; larger remainders fall back to whole-file transfer.</p>
 
 	<p>Writing is atomic between processes: every file is written to a temporary
-	name and renamed into place. Nothing is <code>fsync</code>ed, so a rename
-	survives a crash as a name but not necessarily as durable data.</p>
+	name, flushed to the disk (<code>fsync</code>) and renamed into place; the
+	directories a session changed are flushed before it ends. The master index
+	and each client's base are written the same way, and only after every file
+	they describe, so after a power cut they never claim a file the disk does
+	not hold.</p>
 
 	<h2 id="conflicts">Conflicts</h2>
 

@@ -918,8 +918,14 @@ round-trip time on a high-latency link.
 - **Clock-dependent tie-breaks.**  When both sides changed a file, the
 newer mtime wins (the master wins ties within 2 seconds).  A client with a
 wrong clock picks the wrong winner; the loser is still kept as a conflict copy.
-- **No fsync.**  Renames are atomic between processes but not durable
-across a power cut; see ["LIMITATIONS" in App::FileSync::IO](https://metacpan.org/pod/App%3A%3AFileSync%3A%3AIO#LIMITATIONS).
+- **Every installed file is flushed to the disk.**  Each pulled or
+pushed file is flushed before its rename, and the directories a session
+changed are flushed before the client's base or cache that records them is
+written, so a power cut cannot leave a record that makes the next sync copy a
+damaged file over a good one.  That costs one disk flush per transferred file
+(a first sync of 2,000 small files took 8.7 seconds instead of 2.2 on an
+ext4 SSD) and nothing for unchanged files; see
+["LIMITATIONS" in App::FileSync::IO](https://metacpan.org/pod/App%3A%3AFileSync%3A%3AIO#LIMITATIONS).
 - **Pure-Perl deltas are bounded.**  Only the first 8 MiB after the
 unchanged prefix are scanned for moved blocks; later changes go as literals.
 See [App::FileSync::Delta](https://metacpan.org/pod/App%3A%3AFileSync%3A%3ADelta).

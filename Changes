@@ -1,5 +1,41 @@
 Revision history for App-FileSync
 
+0.004.0
+	[ Bug Fixes ]
+	- A power cut during or soon after a sync could lose a file.  Nothing
+	  was flushed to the disk, so the client's base on the server (or its
+	  cache) could survive while a file it described came back empty or
+	  old; the next sync then copied that damaged file over the good copy
+	  on the other side, with no conflict copy and nothing in the trash.
+	  An index or base left empty refused every later session until it was
+	  repaired by hand.  Each installed file is now flushed (fsync) before
+	  it is renamed into place, the directories a session changed are
+	  flushed before the base and index are written, and those are flushed
+	  too.  This costs one disk flush per transferred file: a first sync
+	  of 2,000 small files took 8.7 seconds instead of 2.2 on an ext4 SSD.
+	  Unchanged files cost nothing.
+	- A repo created with --ignore replaced the whole default ignore list,
+	  including the reserved names.  After a sync was killed mid-transfer
+	  (a reboot, say), the temporary file it left behind was synced to the
+	  master and every client as an ordinary file, and the client's
+	  .filesync-root marker went to the master.  The root marker,
+	  .filesync-tmp-* and .filesync-snapshots are now ignored whatever the
+	  repo's list says, as the documentation already stated; the server
+	  also sends them in its policy, so older clients skip them too.
+
+	[ Testing ]
+	- t/reboot.t kills the client and the server together part way through
+	  a sync whose plan holds every kind of action, then checks that the
+	  next syncs lose nothing, converge and leave no temporary files.  It
+	  tries one crash point per request type by default and all of them
+	  under EXTENDED_TESTING (and on CI).  A TODO test records a known
+	  weakness: a killed sync can leave a redundant conflict copy if
+	  another client edits the same file before the next run.
+	- A regression test traces the flushes and renames inside the server
+	  process (t/lib/SyncTrace.pm, loaded through PERL5OPT) and checks that
+	  every file and directory a sync installs is on the disk before the
+	  base, index or client cache that records it is written.
+
 0.003.1	Mon Nov 30 12:15:17 PM EST 2026
 	[ Bug Fixes ]
 	- When ssh failed at once (a rejected key, a bad option), the client
