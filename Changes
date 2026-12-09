@@ -1,6 +1,6 @@
 Revision history for App-FileSync
 
-0.004.0
+0.004.0	Wed Dec  9 09:25:12 AM EST 2026
 	[ Bug Fixes ]
 	- A power cut during or soon after a sync could lose a file.  Nothing
 	  was flushed to the disk, so the client's base on the server (or its
