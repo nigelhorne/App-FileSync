@@ -1,5 +1,13 @@
 Revision history for App-FileSync
 
+0.004.1
+	[ Testing ]
+	- The test suite needed over 1.3 GB of memory at its peak (t/unit.t
+	  built an 8 MB test payload one Perl scalar per byte), so on small
+	  machines without swap the out-of-memory killer stopped "cpan" during
+	  "make test" and nothing was installed.  Test content is now built a
+	  piece at a time, and no test file needs more than about 150 MB.
+
 0.004.0	Wed Dec  9 09:25:12 AM EST 2026
 	[ Bug Fixes ]
 	- A power cut during or soon after a sync could lose a file.  Nothing

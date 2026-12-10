@@ -1738,7 +1738,7 @@ sub reference_weak {
 sub noise {
 	my ($length, $seed) = @_;
 	srand($seed);
-	return join '', map { chr int rand 256 } 1 .. $length;
+	return TestSync->bytes($length, sub { int rand 256 });
 }
 
 # Purpose: diff $new against a signature of $old, apply the delta to $old,
