@@ -1,6 +1,6 @@
 Revision history for App-FileSync
 
-0.004.1
+0.004.1	Wed Dec  9 09:26:20 PM EST 2026
 	[ Testing ]
 	- The test suite needed over 1.3 GB of memory at its peak (t/unit.t
 	  built an 8 MB test payload one Perl scalar per byte), so on small

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changes &mdash; App::FileSync</title>
-<meta name="description" content="Release history for App::FileSync, from the first draft to 0.004.0.">
+<meta name="description" content="Release history for App::FileSync, from the first draft to 0.004.1.">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12161b" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="changelog.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="App::FileSync">
 <meta property="og:title" content="Changes &mdash; App::FileSync">
-<meta property="og:description" content="Release history for App::FileSync, from the first draft to 0.004.0.">
+<meta property="og:description" content="Release history for App::FileSync, from the first draft to 0.004.1.">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="../css/site.css">
 </head>
@@ -42,6 +42,18 @@
 
 	<p class="lede">Revision history, newest first. The authoritative list is the
 	<code>Changes</code> file in the distribution.</p>
+
+	<h2 id="v0-004-1">0.004.1 <span class="muted">&mdash; unreleased</span></h2>
+
+	<h3>Testing</h3>
+	<ul>
+		<li>The test suite needed over 1.3 GB of memory at its peak
+		(<code>t/unit.t</code> built an 8 MB test payload one Perl scalar per byte),
+		so on small machines without swap the out-of-memory killer stopped
+		<code>cpan</code> during <code>make test</code> and nothing was installed.
+		Test content is now built a piece at a time, and no test file needs more
+		than about 150 MB.</li>
+	</ul>
 
 	<h2 id="v0-004-0">0.004.0 <span class="muted">&mdash; 9 December 2026</span></h2>
 
@@ -543,7 +555,7 @@
 
 <footer class="site-footer">
 	<div class="wrap">
-		<p>App::FileSync 0.004.0 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
+		<p>App::FileSync 0.004.1 &middot; Copyright 2026 Nigel Horne &middot; GPL-2.0</p>
 		<p><a href="https://metacpan.org/dist/App-FileSync">CPAN</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync">GitHub</a> &middot;
 		<a href="https://github.com/nigelhorne/App-FileSync/issues">Issues</a> &middot;

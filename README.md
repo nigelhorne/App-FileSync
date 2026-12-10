@@ -4,7 +4,7 @@ App::FileSync - cron-driven file synchronisation without a daemon
 
 ## Version
 
-0.004.0
+0.004.1
 
 ## Synopsis
 
